@@ -10,8 +10,15 @@ const intlMiddleware = createMiddleware({
   localePrefix: "always",
 });
 
-// Define protected routes
-const isProtectedRoute = createRouteMatcher(["/calendar(.*)", "/habits(.*)"]);
+// Define protected routes.
+// `localePrefix: "always"` means real URLs carry a locale segment (/en/calendar),
+// so the patterns must accept an optional leading locale — without it
+// `auth.protect()` never fired on any real request.
+const localeSegment = `(?:/(?:${locales.join("|")}))?`;
+const isProtectedRoute = createRouteMatcher([
+  new RegExp(`^${localeSegment}/calendars?(?:/.*)?$`),
+  new RegExp(`^${localeSegment}/habits(?:/.*)?$`),
+]);
 
 export default clerkMiddleware(async (auth, req: NextRequest) => {
   const { pathname } = req.nextUrl;

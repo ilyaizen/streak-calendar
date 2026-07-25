@@ -2,6 +2,28 @@
 
 All notable changes to this project will be documented in this file.
 
+## [Unreleased]
+
+### Security
+
+- Convex JWT issuer is now environment-driven (`CLERK_JWT_ISSUER_DOMAIN`) instead of two
+  hard-coded domains in `convex/auth.config.ts`. The old list trusted
+  `clerk.streakcalendar.com` — a domain the project no longer controls, so anyone
+  re-registering it could have minted tokens for any user — and also trusted the public
+  development instance, meaning production accepted dev-instance tokens. Each deployment
+  now trusts only its own instance, and `auth.config.ts` throws at deploy time if the
+  variable is unset.
+- `migrations.addPositionsToHabits` is now an `internalMutation`. As a public `mutation` it
+  was callable by anyone holding `NEXT_PUBLIC_CONVEX_URL` (which ships in the client
+  bundle) and rewrote the `position` field on every habit row.
+- Fixed `src/middleware.ts` route protection. The matcher used unprefixed paths
+  (`/calendar(.*)`) while `localePrefix: "always"` makes every real URL locale-prefixed
+  (`/en/calendar`), so `auth.protect()` never fired on any request. Patterns now accept an
+  optional locale segment.
+- Upgraded `next` `15.1.11` → `^15.5.21`, patching CVE-2025-29927 (middleware authorization
+  bypass) and the bulk of the outstanding high-severity advisories. The dependency was
+  previously hard-pinned with no range, so it never received patch releases.
+
 ## [2.0.12] - 2025-01-26
 
 Commit Summary: `feat: enhance timer functionality and UI adjustments`

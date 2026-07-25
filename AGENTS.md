@@ -1,6 +1,6 @@
 # AGENTS.md
 
-> For AI coding agents (Hermes-Agent, Claude Code, Cursor, OpenCode, etc.)
+> For AI coding agents (ZCode, Pi, Hermes-Agent, Claude Code, Cursor, OpenCode, etc.)
 
 ## Project
 
@@ -183,15 +183,15 @@ src/
 
 > Addressed on branch `fix/security-audit-top10`.
 
-| # | Issue | Severity | File(s) |
-|---|-------|----------|---------|
-| 1 | `cancelScheduledIncrement` — no auth check | Critical | `convex/habits.ts` |
-| 2 | `habits.get()` / `calendars.get()` — no ownership check | Critical | `convex/habits.ts`, `convex/calendars.ts` |
-| 3 | Timer negative delay — no clamp | Critical | `convex/habits.ts` |
-| 4 | Middleware bypass — `pathname.includes('.')` too broad | Major | `src/middleware.ts` |
-| 5 | `importData` — `v.any()` fallback disables validation | Major | `convex/calendar_sync.ts` |
-| 6 | `markComplete` — unbounded count param | Major | `convex/habits.ts` |
-| 7 | Non-atomic cascade delete (N+1 queries) | Major | `convex/calendars.ts`, `convex/habits.ts` |
-| 8 | Timezone mixing (UTC frontend, local backend) | Major | `convex/habits.ts`, `src/hooks/use-calendar-data.ts` |
-| 9 | Tailwind v4 dep with v3 config — half-migrated | Major | `package.json`, `tailwind.config.ts` |
-| 10 | Dual package managers (npm + pnpm lock files) | Major | `package-lock.json`, `pnpm-lock.yaml` |
+| #   | Issue                                                   | Severity | File(s)                                              |
+| --- | ------------------------------------------------------- | -------- | ---------------------------------------------------- |
+| 1   | `cancelScheduledIncrement` — no auth check              | Critical | `convex/habits.ts`                                   |
+| 2   | `habits.get()` / `calendars.get()` — no ownership check | Critical | `convex/habits.ts`, `convex/calendars.ts`            |
+| 3   | Timer negative delay — no clamp                         | Critical | `convex/habits.ts`                                   |
+| 4   | Middleware bypass — `pathname.includes('.')` too broad  | Major    | `src/middleware.ts`                                  |
+| 5   | `importData` — `v.any()` fallback disables validation   | Major    | `convex/calendar_sync.ts`                            |
+| 6   | `markComplete` — unbounded count param                  | Major    | `convex/habits.ts`                                   |
+| 7   | Non-atomic cascade delete (N+1 queries)                 | Major    | `convex/calendars.ts`, `convex/habits.ts`            |
+| 8   | Timezone mixing (UTC frontend, local backend)           | Major    | `convex/habits.ts`, `src/hooks/use-calendar-data.ts` |
+| 9   | Tailwind v4 dep with v3 config — half-migrated          | Major    | `package.json`, `tailwind.config.ts`                 |
+| 10  | Dual package managers (npm + pnpm lock files)           | Major    | `package-lock.json`, `pnpm-lock.yaml`                |

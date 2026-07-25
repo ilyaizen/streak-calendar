@@ -12,8 +12,27 @@ All notable changes to this project will be documented in this file.
   `next build`.
 - `.nvmrc`, `packageManager`, and `engines.node`, so local, CI, and Vercel all resolve the
   same Node (22.23.1) and pnpm (11.15.1).
+- `loading.tsx` and `error.tsx` for the locale segment and a global `not-found.tsx`. None
+  existed, so `notFound()` in the locale layout fell through to the framework default.
 
 ### Changed
+
+- **Collapsed the UI to English.** next-intl and the `[locale]` segment stay, so the other
+  locales can return without moving every route; their message files are removed from the
+  working tree and remain in git history.
+- `localePrefix` is now `as-needed`, making `/calendar` the canonical URL. `/en/calendar`
+  redirects to it, so existing bookmarks keep working.
+- `src/i18n/routing.ts` is the single source of truth for locale config; `src/i18n/settings.ts`
+  duplicated the locale list and is gone. `src/middleware.ts` consumes `routing` directly.
+- `<html>` and `<body>` are both rendered by `src/app/layout.tsx`. They were split across the
+  root and locale layouts, so no single component owned the document shell.
+- `metadataBase` and the Open Graph URL are env-driven via `NEXT_PUBLIC_SITE_URL` (falling
+  back to `VERCEL_URL`, then localhost). They were hard-coded to the expired
+  `www.streakcalendar.com`.
+- Font preloading is down to Inter and Noto Sans from five families. Noto Hebrew, Arabic and
+  SC were preloaded for every visitor and return with their locales.
+- README documents pnpm and the `npx convex dev` step, both previously missing or wrong
+  (it said `npm install`).
 
 - Committed `pnpm-lock.yaml` and `pnpm-workspace.yaml`; both were git-ignored, so no build
   was reproducible.
@@ -25,6 +44,24 @@ All notable changes to this project will be documented in this file.
   - the `folder-naming-convention` glob `"src/**/!^[.*"` was malformed and matched nothing.
     It is now `"src/**/"` with `NEXT_JS_APP_ROUTER_CASE`, which permits the App Router's
     dynamic segments.
+
+### Removed
+
+- `src/components/calendar/yearly-overview.tsx` (self-labeled DEPRECATED, import already
+  commented out), `src/hooks/use-calendar-state.ts` and `src/hooks/use-debounce.ts` (both
+  unreferenced).
+- Duplicate mounts: `ThemeProvider` was mounted in both `src/app/providers.tsx` and
+  `src/components/root-wrapper.tsx`; `<Toaster />` in both `src/app/[locale]/layout.tsx` and
+  `root-wrapper.tsx`. One of each remains.
+- `react-hot-toast`. Two toast systems shipped and the Radix one is kept.
+- `taurify` devDependency — no Tauri config exists in the repo.
+- The footer language switcher, while the app is English-only.
+
+### Fixed
+
+- Calendar and habit toasts now actually appear. They called `react-hot-toast`, whose
+  `<Toaster />` was never mounted, so every "Calendar created" / "Habit deleted" message was
+  silently dropped.
 
 ### Security
 

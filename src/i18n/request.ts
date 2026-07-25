@@ -1,7 +1,6 @@
 import { getRequestConfig } from "next-intl/server";
 
-import { routing } from "./routing";
-import { Locale } from "./settings";
+import { Locale, routing } from "./routing";
 
 export default getRequestConfig(async ({ requestLocale }) => {
   // This typically corresponds to the `[locale]` segment
@@ -18,5 +17,3 @@ export default getRequestConfig(async ({ requestLocale }) => {
     timeZone: "UTC",
   };
 });
-
-export const dynamic = "force-dynamic";

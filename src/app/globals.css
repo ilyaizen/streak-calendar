@@ -72,11 +72,12 @@
   }
 }
 
-/* RTL Support */
+/* RTL Support — structural rules kept as a no-op; `he` and `ar` return later.
+   The script-specific font stacks are gone with the Noto Hebrew/Arabic/SC
+   preloads and come back with them. */
 .rtl {
   direction: rtl;
   text-align: right;
-  font-family: var(--font-noto-arabic), var(--font-noto-hebrew), var(--font-noto), var(--font-inter), sans-serif;
 }
 
 .rtl .grid-background {
@@ -93,7 +94,8 @@
 
 /* Grid Background */
 .grid-background {
-  background: linear-gradient(90deg, hsl(var(--border) / 50%) 1px, transparent 1px),
+  background:
+    linear-gradient(90deg, hsl(var(--border) / 50%) 1px, transparent 1px),
     linear-gradient(hsl(var(--border) / 50%) 1px, transparent 1px);
   background-size: 32px 32px;
   background-position: 0 0;
@@ -113,13 +115,4 @@
 
 .animate-completion {
   animation: completion 1s cubic-bezier(0, 0.7, 0.1, 1) forwards;
-}
-
-[dir="rtl"] {
-  font-family: var(--font-noto-arabic), var(--font-noto-hebrew), var(--font-noto-chinese), var(--font-noto),
-    var(--font-inter), sans-serif;
-}
-
-[lang="zh"] {
-  font-family: var(--font-noto-chinese), var(--font-noto), var(--font-inter), sans-serif;
 }

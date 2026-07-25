@@ -18,7 +18,8 @@ Explore a range of features designed to help you stay motivated and organized:
 - **Flexible Habit Duration**: Set custom durations for habits to match your needs
 - **Responsive Design**: Fully responsive UI that works seamlessly on mobile, tablet, and desktop
 - **Dark/Light Mode**: Built-in theme support for comfortable viewing in any lighting
-- **Internationalization**: Support for multiple languages and locales
+- **Internationalization**: next-intl plumbing is in place; English-only while the UI is
+  being rewritten, with the other locales returning afterwards
 - **Open Source**: A tool built for the community, by the community
 
 ## Technologies Used
@@ -35,6 +36,8 @@ Also used: [Canvas Confetti](https://www.kirilv.com/canvas-confetti/), [Chart.js
 
 ## Getting Started
 
+Requires Node 22.11+ (see `.nvmrc`) and pnpm 11.
+
 ```bash
 # Clone the repository
 git clone https://github.com/ilyaizen/streak-calendar.git
@@ -43,16 +46,36 @@ git clone https://github.com/ilyaizen/streak-calendar.git
 cd streak-calendar
 
 # Install dependencies
-npm install
+pnpm install
 
 # Set up environment variables
 cp .env.example .env.local
 
-# Start the development server
-npm run dev
+# Provision the Convex backend and generate convex/_generated
+# Leave this running in its own terminal; it watches convex/ and pushes changes
+npx convex dev
+
+# Start the development server (separate terminal)
+pnpm dev
 ```
 
 Visit `http://localhost:3000` to see the app running.
+
+`npx convex dev` prints a deployment URL — put it in `.env.local` as
+`NEXT_PUBLIC_CONVEX_URL`. Convex reads its own environment separately from
+`.env.local`: set the trusted Clerk JWT issuer on the deployment itself with
+`npx convex env set CLERK_JWT_ISSUER_DOMAIN https://<your-instance>.clerk.accounts.dev`.
+Without it, Convex refuses to deploy.
+
+### Checks
+
+```bash
+pnpm typecheck   # tsc --noEmit
+pnpm lint        # eslint .
+pnpm build       # next build
+```
+
+These three are what CI runs on every pull request.
 
 ## Project Structure
 
@@ -79,7 +102,7 @@ streak-calendar/
 │   ├── hooks/             # Custom React hooks
 │   ├── i18n/              # Internationalization configuration
 │   ├── lib/               # Utility functions and configurations
-│   ├── messages/          # Translation files
+│   ├── messages/          # Translation files (en only for now)
 │   ├── types.ts           # TypeScript type definitions
 │   └── utils/             # Helper functions and utilities
 ├── .env.example           # Example environment variables

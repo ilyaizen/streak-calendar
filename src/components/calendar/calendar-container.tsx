@@ -4,6 +4,7 @@ import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { ViewControls } from "@/components/ui/view-controls";
 import { useDialogState } from "@/hooks/use-dialog-state";
+import { toast } from "@/hooks/use-toast";
 import { useToastMessages } from "@/hooks/use-toast-messages";
 import { useRouter } from "@/i18n/routing";
 import { Calendar, Completion, Day, Habit, Id } from "@/types";
@@ -11,7 +12,6 @@ import { AnimatePresence, motion } from "framer-motion";
 import { PlusCircle } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useCallback } from "react";
-import { toast } from "react-hot-toast";
 
 import { CalendarSkeletons } from "./calendar-skeletons";
 
@@ -149,7 +149,7 @@ export function CalendarContainer({
       resetHabitState();
     } catch (error) {
       console.error(error);
-      toast.error("Failed to add habit");
+      toast({ variant: "destructive", description: "Failed to add habit" });
     }
   }, [monthViewData, state.habit, toastMessages, resetHabitState]);
 

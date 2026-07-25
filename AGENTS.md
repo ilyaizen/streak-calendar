@@ -59,10 +59,13 @@ Streak Calendar - open-source habit tracking app with GitHub-style activity grid
 - DON'T commit changes without explicit user confirmation.
 - Before ending task, ask whether to run checks and commit.
 - If user confirms committing, generate Conventional Commits message summarizing diff concisely.
-- `npm run lint` - ESLint
-- `npm run format` - Prettier
-- `npm run build` - Next.js production build
-- `npm run dev` - development server
+- Package manager is **pnpm** (pinned via `packageManager`). Never run `npm install`.
+- `pnpm typecheck` - `tsc --noEmit`
+- `pnpm lint` - ESLint
+- `pnpm format` - Prettier
+- `pnpm build` - Next.js production build
+- `pnpm dev` - development server
+- CI (`.github/workflows/ci.yml`) runs typecheck → lint → build on every PR.
 
 ### Code Style
 
@@ -116,6 +119,9 @@ Reference: `.cursorrules` — read this for project-specific code conventions.
 - **Every Convex `query` and `mutation` MUST call `ctx.auth.getUserIdentity()` and verify `userId` ownership.** No exceptions. Even `get`-by-ID queries.
 - **No `v.any()` in validation schemas.** Always validate input shape explicitly.
 - **Middleware auth bypass:** Only `/_next/*` and known static extensions skip auth. Never use `pathname.includes('.')`.
+- **Protected-route patterns must allow an optional locale segment.** `localePrefix: "as-needed"` serves both `/calendar` and `/en/calendar`; a matcher covering only one of them silently protects nothing.
+- **No hard-coded auth domains.** `convex/auth.config.ts` reads `CLERK_JWT_ISSUER_DOMAIN` from the Convex deployment so each deployment trusts only its own Clerk instance.
+- **Migrations are `internalMutation`, never `mutation`.** `NEXT_PUBLIC_CONVEX_URL` ships in the client bundle, so a public mutation is world-callable.
 - **Rate limits:** Add upper bounds on count parameters (e.g., `count > 100` → reject).
 - **Import size caps:** Max ~50 calendars, ~200 habits, ~10K completions per import.
 
@@ -173,25 +179,21 @@ src/
   hooks/                  # Custom React hooks (calendar data, dialog state, import/export)
   i18n/                   # Internationalization config + metadata
   lib/                    # Utilities (metadata, request, routing, settings)
-  messages/               # Translation JSON files (en, ar, de, es, fr, he, hi, ru, zh)
+  messages/               # Translation JSON files (en only; other locales in git history)
   utils/                  # Color utilities, completion helpers
   middleware.ts            # Clerk auth middleware
   types.ts                # TypeScript types (Calendar, Habit, Completion, branded Id)
 ```
 
-## Known Issues (From Security Audit)
+## Known Issues
 
-> Addressed on branch `fix/security-audit-top10`.
+The 2026-07 security audit items are fixed. Remaining open work is tracked in
+`REVIVAL_PLAN.md`; the still-open items are:
 
-| #   | Issue                                                   | Severity | File(s)                                              |
-| --- | ------------------------------------------------------- | -------- | ---------------------------------------------------- |
-| 1   | `cancelScheduledIncrement` — no auth check              | Critical | `convex/habits.ts`                                   |
-| 2   | `habits.get()` / `calendars.get()` — no ownership check | Critical | `convex/habits.ts`, `convex/calendars.ts`            |
-| 3   | Timer negative delay — no clamp                         | Critical | `convex/habits.ts`                                   |
-| 4   | Middleware bypass — `pathname.includes('.')` too broad  | Major    | `src/middleware.ts`                                  |
-| 5   | `importData` — `v.any()` fallback disables validation   | Major    | `convex/calendar_sync.ts`                            |
-| 6   | `markComplete` — unbounded count param                  | Major    | `convex/habits.ts`                                   |
-| 7   | Non-atomic cascade delete (N+1 queries)                 | Major    | `convex/calendars.ts`, `convex/habits.ts`            |
-| 8   | Timezone mixing (UTC frontend, local backend)           | Major    | `convex/habits.ts`, `src/hooks/use-calendar-data.ts` |
-| 9   | Tailwind v4 dep with v3 config — half-migrated          | Major    | `package.json`, `tailwind.config.ts`                 |
-| 10  | Dual package managers (npm + pnpm lock files)           | Major    | `package-lock.json`, `pnpm-lock.yaml`                |
+| #   | Issue                                                                                     | Severity | File(s)                                                     | Planned in  |
+| --- | ----------------------------------------------------------------------------------------- | -------- | ----------------------------------------------------------- | ----------- |
+| 1   | Timezone mixing (UTC frontend, local backend) — changes which day a completion belongs to | Major    | `convex/habits.ts`, `src/hooks/use-calendar-data.ts`        | PR #7       |
+| 2   | Tailwind 3 → 4 migration                                                                  | Major    | `package.json`, `tailwind.config.ts`, `src/app/globals.css` | PR #8       |
+| 3   | Clerk 6 → 7 plus the instance switch and `userId` remap                                   | Major    | `src/app/providers.tsx`, `convex/schema.ts`                 | PR #4       |
+| 4   | Grid view renders 365 day cells but only fetches 40 days of completions                   | Major    | `src/app/[locale]/calendar/page.tsx`                        | unscheduled |
+| 5   | `/pricing` advertises paid tiers with no Stripe integration behind them                   | Minor    | `src/app/[locale]/pricing/page.tsx`                         | PR #9       |

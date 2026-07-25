@@ -2,18 +2,14 @@ import { clerkMiddleware, createRouteMatcher } from "@clerk/nextjs/server";
 import createMiddleware from "next-intl/middleware";
 import { NextRequest } from "next/server";
 
-import { defaultLocale, locales } from "./i18n/settings";
+import { locales, routing } from "./i18n/routing";
 
-const intlMiddleware = createMiddleware({
-  locales,
-  defaultLocale,
-  localePrefix: "always",
-});
+const intlMiddleware = createMiddleware(routing);
 
 // Define protected routes.
-// `localePrefix: "always"` means real URLs carry a locale segment (/en/calendar),
-// so the patterns must accept an optional leading locale — without it
-// `auth.protect()` never fired on any real request.
+// Patterns accept an optional leading locale segment: `localePrefix: "as-needed"`
+// serves `/calendar` canonically but still resolves the prefixed `/en/calendar`,
+// and both have to be protected.
 const localeSegment = `(?:/(?:${locales.join("|")}))?`;
 const isProtectedRoute = createRouteMatcher([
   new RegExp(`^${localeSegment}/calendars?(?:/.*)?$`),

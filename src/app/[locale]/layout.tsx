@@ -3,72 +3,27 @@ import { ThirdPartyScripts } from "@/components/analytics/third-party-scripts";
 import { RootWrapper } from "@/components/root-wrapper";
 import { Toaster } from "@/components/ui/toaster";
 import { metadata as i18nMetadata } from "@/i18n/metadata";
-import { Locale, defaultLocale, locales } from "@/i18n/settings";
-import { cn } from "@/lib/utils";
+import { Locale, defaultLocale, locales } from "@/i18n/routing";
+import { getSiteUrl } from "@/lib/site-url";
 import { Analytics } from "@vercel/analytics/react";
 import { SpeedInsights } from "@vercel/speed-insights/next";
 import type { Metadata } from "next";
 import { getMessages, setRequestLocale } from "next-intl/server";
-import { Inter, Noto_Sans, Noto_Sans_Arabic, Noto_Sans_Hebrew, Noto_Sans_SC } from "next/font/google";
 import { notFound } from "next/navigation";
 
 /**
- * Root layout component for locale-specific routes
- * Handles internationalization setup, font loading, and base layout structure
+ * Layout for locale-specific routes.
+ * Owns locale validation, message loading and the provider tree. The document
+ * shell (`<html>`, `<body>`, fonts) lives in `src/app/layout.tsx`.
  */
 
-// Load and configure Inter font with Latin subset for optimal performance
-const inter = Inter({
-  variable: "--font-inter",
-  subsets: ["latin"],
-  display: "swap",
-  preload: true,
-});
-
-const noto = Noto_Sans({
-  variable: "--font-noto",
-  subsets: ["latin", "latin-ext", "cyrillic", "devanagari"],
-  display: "swap",
-  preload: true,
-});
-
-const notoHebrew = Noto_Sans_Hebrew({
-  variable: "--font-noto-hebrew",
-  subsets: ["hebrew"],
-  display: "swap",
-  preload: true,
-});
-
-const notoArabic = Noto_Sans_Arabic({
-  variable: "--font-noto-arabic",
-  subsets: ["arabic"],
-  display: "swap",
-  preload: true,
-});
-
-const notoChinese = Noto_Sans_SC({
-  variable: "--font-noto-chinese",
-  subsets: ["latin"],
-  display: "swap",
-  preload: true,
-});
-
 /**
- * Generate static paths for non-default locales at build time
- * Improves performance by pre-rendering locale-specific pages
+ * Pre-render the locale segment at build time.
  */
 export function generateStaticParams() {
-  return locales.filter((locale) => locale !== defaultLocale).map((locale) => ({ locale }));
+  return locales.map((locale) => ({ locale }));
 }
 
-/**
- * Layout component that wraps all pages within a locale segment
- * Handles:
- * - Locale validation and setup
- * - Message loading for translations
- * - Base styling and RTL support
- * - NoScript fallback
- */
 export default async function LocaleLayout({
   children,
   params,
@@ -88,19 +43,7 @@ export default async function LocaleLayout({
   const messages = await getMessages({ locale });
 
   return (
-    <body
-      className={cn(
-        inter.variable,
-        noto.variable,
-        notoHebrew.variable,
-        notoArabic.variable,
-        notoChinese.variable,
-        "min-h-screen bg-background font-sans antialiased",
-        "grid-background",
-        // Enable RTL layout for Hebrew and Arabic locales
-        (locale === "he" || locale === "ar") && "rtl"
-      )}
-    >
+    <>
       <ThirdPartyScripts />
       {/* NoScript fallback for users with JavaScript disabled */}
       <noscript>
@@ -122,7 +65,7 @@ export default async function LocaleLayout({
         <SpeedInsights />
         <Analytics />
       </Providers>
-    </body>
+    </>
   );
 }
 
@@ -134,9 +77,10 @@ type Props = {
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { locale } = await params;
   const meta = i18nMetadata[locale] ?? i18nMetadata.en;
+  const siteUrl = getSiteUrl();
 
   return {
-    metadataBase: new URL("https://www.streakcalendar.com"),
+    metadataBase: siteUrl,
     title: meta.title,
     description: meta.description,
     keywords: meta.keywords,
@@ -146,7 +90,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       images: ["/og-image.png"],
       type: "website",
       siteName: meta.title.split(" - ")[0],
-      url: `https://www.streakcalendar.com/${locale}`,
+      // `localePrefix: "as-needed"` means the default locale is served unprefixed
+      url: new URL(locale === defaultLocale ? "/" : `/${locale}`, siteUrl).toString(),
     },
     twitter: {
       card: "summary_large_image",

@@ -41,6 +41,4 @@ yarn-error.log*
 next-env.d.ts
 
 .vercel
-pnpm-workspace.yaml
-pnpm-lock.yaml
 /.cursor

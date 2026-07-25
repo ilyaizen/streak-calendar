@@ -4,6 +4,28 @@ All notable changes to this project will be documented in this file.
 
 ## [Unreleased]
 
+### Added
+
+- GitHub Actions CI (`.github/workflows/ci.yml`) running `typecheck` → `lint` → `build` on
+  every pull request and on pushes to `main`.
+- `typecheck` script (`tsc --noEmit`). Type errors previously surfaced only during
+  `next build`.
+- `.nvmrc`, `packageManager`, and `engines.node`, so local, CI, and Vercel all resolve the
+  same Node (22.23.1) and pnpm (11.15.1).
+
+### Changed
+
+- Committed `pnpm-lock.yaml` and `pnpm-workspace.yaml`; both were git-ignored, so no build
+  was reproducible.
+- `lint` now runs `eslint .` instead of `next lint` (removed in Next 16).
+- Rewrote `eslint.config.mjs`, fixing three bugs that made parts of it inert:
+  - the default export was a Promise, not a config array;
+  - `eslint-plugin-check-file` was imported as a module namespace instead of its default
+    export, so every `check-file/*` rule failed to resolve;
+  - the `folder-naming-convention` glob `"src/**/!^[.*"` was malformed and matched nothing.
+    It is now `"src/**/"` with `NEXT_JS_APP_ROUTER_CASE`, which permits the App Router's
+    dynamic segments.
+
 ### Security
 
 - Convex JWT issuer is now environment-driven (`CLERK_JWT_ISSUER_DOMAIN`) instead of two

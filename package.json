@@ -4,11 +4,16 @@
   "author": "Ilya Aizenberg",
   "license": "MIT",
   "private": false,
+  "packageManager": "pnpm@11.15.1",
+  "engines": {
+    "node": ">=22.11"
+  },
   "scripts": {
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "next lint",
+    "lint": "eslint .",
+    "typecheck": "tsc --noEmit",
     "format": "prettier --write ."
   },
   "dependencies": {

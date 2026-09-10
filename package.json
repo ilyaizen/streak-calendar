@@ -1,20 +1,18 @@
 {
   "name": "streak-calendar",
   "version": "2.0.12",
-  "author": "Ilya Aizenberg",
-  "license": "MIT",
   "private": false,
-  "packageManager": "pnpm@11.15.1",
-  "engines": {
-    "node": ">=22.11"
-  },
+  "license": "MIT",
+  "author": "Ilya Aizenberg",
   "scripts": {
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint .",
+    "check": "vp check && pnpm typecheck && pnpm lint:next",
+    "lint": "vp lint && pnpm lint:next",
+    "lint:next": "eslint .",
     "typecheck": "tsc --noEmit",
-    "format": "prettier --write ."
+    "format": "vp fmt"
   },
   "dependencies": {
     "@clerk/nextjs": "^6.12.12",
@@ -52,6 +50,7 @@
   },
   "devDependencies": {
     "@eslint/eslintrc": "^3",
+    "@oxlint/plugins": "1.82.0",
     "@trivago/prettier-plugin-sort-imports": "^5.2.2",
     "@types/canvas-confetti": "^1.9.0",
     "@types/node": "^22",
@@ -61,10 +60,16 @@
     "eslint-config-next": "15.2.4",
     "eslint-config-prettier": "^10.1.1",
     "eslint-plugin-check-file": "^3.1.0",
+    "oxlint": "1.82.0",
     "postcss": "^8",
     "prettier": "^3.5.3",
     "prettier-plugin-tailwindcss": "^0.6.11",
     "tailwindcss": "^3.4.17",
-    "typescript": "^5"
-  }
+    "typescript": "^5",
+    "vite-plus": "0.3.1"
+  },
+  "engines": {
+    "node": ">=22.11"
+  },
+  "packageManager": "pnpm@11.15.1"
 }

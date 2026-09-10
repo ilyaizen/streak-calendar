@@ -6,6 +6,8 @@ All notable changes to this project will be documented in this file.
 
 ### Added
 
+- Vite+ quality gates and all 15 generic anti-slop lint rules; Next.js still owns dev/build,
+  and the TypeScript and Next ESLint checks remain required.
 - GitHub Actions CI (`.github/workflows/ci.yml`) running `typecheck` → `lint` → `build` on
   every pull request and on pushes to `main`.
 - `typecheck` script (`tsc --noEmit`). Type errors previously surfaced only during

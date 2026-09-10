@@ -1,7 +1,14 @@
 "use client";
 
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardFooter,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
 import { SignUpButton, SignedIn, SignedOut } from "@clerk/nextjs";
 import NumberFlow from "@number-flow/react";
 import { motion } from "framer-motion";
@@ -78,7 +85,12 @@ const PRICING_TIERS: PricingTier[] = [
       monthly: 2.99,
       yearly: 19.99,
     },
-    features: ["premium.features.0", "premium.features.1", "premium.features.2", "premium.features.3"],
+    features: [
+      "premium.features.0",
+      "premium.features.1",
+      "premium.features.2",
+      "premium.features.3",
+    ],
     cta: {
       text: "premium.cta",
     },
@@ -95,7 +107,13 @@ const PRICING_TIERS: PricingTier[] = [
  * - Savings badge for yearly billing
  * - Internationalized labels
  */
-function FrequencyToggle({ frequency, onChange }: { frequency: Frequency; onChange: (f: Frequency) => void }) {
+function FrequencyToggle({
+  frequency,
+  onChange,
+}: {
+  frequency: Frequency;
+  onChange: (f: Frequency) => void;
+}) {
   const t = useTranslations("pricing.billing");
 
   return (
@@ -171,7 +189,9 @@ export default function PricingPage() {
             {/* Pricing card with hover and premium styling effects */}
             <Card
               className={`relative flex flex-col overflow-hidden border transition-all duration-300 ${
-                tier.isComingSoon ? "border-2 border-primary shadow-lg hover:shadow-xl" : "shadow hover:shadow-lg"
+                tier.isComingSoon
+                  ? "border-2 border-primary shadow-lg hover:shadow-xl"
+                  : "shadow hover:shadow-lg"
               }`}
             >
               {/* Decorative gradient background for premium tiers */}
@@ -200,7 +220,9 @@ export default function PricingPage() {
                       }}
                       value={tier.price[frequency]}
                     />
-                    <span className="text-lg font-normal text-muted-foreground">/{t(`billing.${frequency}`)}</span>
+                    <span className="text-lg font-normal text-muted-foreground">
+                      /{t(`billing.${frequency}`)}
+                    </span>
                   </div>
 
                   {/* Display monthly price calculation for yearly plans */}

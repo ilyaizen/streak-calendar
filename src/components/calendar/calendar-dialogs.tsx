@@ -2,7 +2,13 @@ import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { useTranslations } from "next-intl";
 
 /**
@@ -205,7 +211,9 @@ export const NewHabitDialog = ({
             <Label>{t("habit.new.timer.label")}</Label>
             <Select
               value={timerDuration?.toString() ?? "none"}
-              onValueChange={(value) => onTimerDurationChange(value === "none" ? undefined : parseInt(value))}
+              onValueChange={(value) =>
+                onTimerDurationChange(value === "none" ? undefined : parseInt(value))
+              }
             >
               <SelectTrigger>
                 <SelectValue placeholder={t("habit.new.timer.placeholder")} />

@@ -30,11 +30,29 @@ export function getCompletionCount(
 
   // Use UTC for date boundaries
   const day = new Date(date);
-  const dayStartTime = Date.UTC(day.getUTCFullYear(), day.getUTCMonth(), day.getUTCDate(), 0, 0, 0, 0);
-  const dayEndTime = Date.UTC(day.getUTCFullYear(), day.getUTCMonth(), day.getUTCDate(), 23, 59, 59, 999);
+  const dayStartTime = Date.UTC(
+    day.getUTCFullYear(),
+    day.getUTCMonth(),
+    day.getUTCDate(),
+    0,
+    0,
+    0,
+    0
+  );
+  const dayEndTime = Date.UTC(
+    day.getUTCFullYear(),
+    day.getUTCMonth(),
+    day.getUTCDate(),
+    23,
+    59,
+    59,
+    999
+  );
 
   return completions.filter(
     (completion) =>
-      completion.habitId === habitId && completion.completedAt >= dayStartTime && completion.completedAt <= dayEndTime
+      completion.habitId === habitId &&
+      completion.completedAt >= dayStartTime &&
+      completion.completedAt <= dayEndTime
   ).length;
 }

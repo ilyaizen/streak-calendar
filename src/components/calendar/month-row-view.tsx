@@ -65,7 +65,9 @@ export function MonthRowView({
 }: MonthRowViewProps) {
   const locale = useLocale();
   const t = useTranslations("calendar");
-  const [loadingState, setLoadingState] = useState<{ habitId: Id<"habits">; date: string } | null>(null);
+  const [loadingState, setLoadingState] = useState<{ habitId: Id<"habits">; date: string } | null>(
+    null
+  );
   // Check if current locale is RTL (Hebrew or Arabic)
   const isRTL = ["he", "ar"].includes(locale);
 
@@ -94,7 +96,9 @@ export function MonthRowView({
         />
         {/* Day name labels (Mo, Tu, We, etc.) */}
         <div className="flex flex-1 gap-px overflow-hidden">
-          <div className={`flex w-full justify-end gap-px ${isRTL ? "pl-[104px] md:pl-28" : "pr-[104px] md:pr-28"}`}>
+          <div
+            className={`flex w-full justify-end gap-px ${isRTL ? "pl-[104px] md:pl-28" : "pr-[104px] md:pr-28"}`}
+          >
             {days.map((day) => {
               const date = new Date(day);
               const dayOfWeek = format(date, "eee").toLowerCase();
@@ -105,7 +109,9 @@ export function MonthRowView({
                 <div key={day} className="w-6">
                   <div
                     className={`relative h-6 w-6 ${
-                      isSaturday ? `${isRTL ? "border-l-2" : "border-r-2"} border-dotted border-primary/20` : ""
+                      isSaturday
+                        ? `${isRTL ? "border-l-2" : "border-r-2"} border-dotted border-primary/20`
+                        : ""
                     }`}
                   >
                     <span className="absolute inset-0 flex scale-90 items-center justify-center text-xs font-medium text-foreground text-zinc-600 dark:text-zinc-400">
@@ -128,7 +134,9 @@ export function MonthRowView({
             const today = new Date().toISOString().split("T")[0];
             const todayCount = Array.isArray(completions)
               ? completions.filter(
-                  (c) => c.habitId === habit._id && new Date(c.completedAt).toISOString().split("T")[0] === today
+                  (c) =>
+                    c.habitId === habit._id &&
+                    new Date(c.completedAt).toISOString().split("T")[0] === today
                 ).length
               : 0;
 
@@ -137,7 +145,9 @@ export function MonthRowView({
                 {/* Calendar view grid for the habit */}
                 <div className="flex-1">
                   <div className="flex justify-end">
-                    <div className={`flex gap-px ${isRTL ? "pl-[104px] md:pl-28" : "pr-[104px] md:pr-28"}`}>
+                    <div
+                      className={`flex gap-px ${isRTL ? "pl-[104px] md:pl-28" : "pr-[104px] md:pr-28"}`}
+                    >
                       {days.map((date) => (
                         <DayCell
                           key={date}
@@ -147,7 +157,9 @@ export function MonthRowView({
                           onCountChange={(newCount) => handleToggle(habit._id, date, newCount)}
                           colorClass={color}
                           size="small"
-                          isUpdating={loadingState?.habitId === habit._id && loadingState?.date === date}
+                          isUpdating={
+                            loadingState?.habitId === habit._id && loadingState?.date === date
+                          }
                         />
                       ))}
                     </div>
@@ -170,7 +182,9 @@ export function MonthRowView({
                         <span className="cursor-pointer truncate">{habit.name}</span>
                       </h3>
                       {habit.timerDuration && (
-                        <span className={`${isRTL ? "mx-1" : "ml-1"} text-sm text-muted-foreground/50`}>
+                        <span
+                          className={`${isRTL ? "mx-1" : "ml-1"} text-sm text-muted-foreground/50`}
+                        >
                           ({habit.timerDuration}m)
                         </span>
                       )}

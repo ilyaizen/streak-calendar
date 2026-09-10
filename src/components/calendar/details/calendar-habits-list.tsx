@@ -24,7 +24,10 @@ export function CalendarHabitsList({ habits }: CalendarHabitsListProps) {
         <h2 className="mb-6 text-lg font-semibold">Associated Habits</h2>
         <div className="space-y-2">
           {habits?.map((habit) => (
-            <div key={habit._id} className="flex items-center justify-between rounded-lg border p-3">
+            <div
+              key={habit._id}
+              className="flex items-center justify-between rounded-lg border p-3"
+            >
               <span>{habit.name}</span>
               <Button variant="ghost" size="sm" onClick={() => router.push(`/habits/${habit._id}`)}>
                 View Details
@@ -32,7 +35,9 @@ export function CalendarHabitsList({ habits }: CalendarHabitsListProps) {
             </div>
           ))}
           {habits?.length === 0 && (
-            <p className="text-center text-sm text-muted-foreground">No habits in this calendar yet.</p>
+            <p className="text-center text-sm text-muted-foreground">
+              No habits in this calendar yet.
+            </p>
           )}
         </div>
       </div>

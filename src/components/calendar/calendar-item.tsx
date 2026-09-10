@@ -68,13 +68,18 @@ export const CalendarItem = ({
   const router = useRouter();
 
   // Ensure color theme has proper Tailwind prefix
-  const colorTheme = calendar.colorTheme.startsWith("bg-") ? calendar.colorTheme : `bg-${calendar.colorTheme}-500`;
+  const colorTheme = calendar.colorTheme.startsWith("bg-")
+    ? calendar.colorTheme
+    : `bg-${calendar.colorTheme}-500`;
 
   return (
     <div className="space-y-8">
       {/* Calendar Header - Displays calendar name with themed underline decoration */}
       <div className="flex justify-center">
-        <div className="cursor-pointer pt-4" onClick={() => router.push(`/calendars/${calendar._id}`)}>
+        <div
+          className="cursor-pointer pt-4"
+          onClick={() => router.push(`/calendars/${calendar._id}`)}
+        >
           <h2
             className={`select-none text-4xl font-semibold underline decoration-wavy decoration-2 ${colorTheme.replace(
               "bg-",

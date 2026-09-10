@@ -62,7 +62,9 @@ export function MonthGridView({
   onAddHabit,
 }: MonthGridViewProps) {
   const t = useTranslations("calendar");
-  const [loadingState, setLoadingState] = useState<{ habitId: Id<"habits">; date: string } | null>(null);
+  const [loadingState, setLoadingState] = useState<{ habitId: Id<"habits">; date: string } | null>(
+    null
+  );
 
   const handleToggle = async (habitId: Id<"habits">, date: string, count: number) => {
     setLoadingState({ habitId, date });
@@ -82,7 +84,9 @@ export function MonthGridView({
           const today = new Date().toISOString().split("T")[0];
           const todayCount = Array.isArray(completions)
             ? completions.filter(
-                (c) => c.habitId === habit._id && new Date(c.completedAt).toISOString().split("T")[0] === today
+                (c) =>
+                  c.habitId === habit._id &&
+                  new Date(c.completedAt).toISOString().split("T")[0] === today
               ).length
             : 0;
 
@@ -103,7 +107,9 @@ export function MonthGridView({
                     </h3>
                   </div>
                   {habit.timerDuration && (
-                    <span className="ml-1 text-sm text-muted-foreground">({habit.timerDuration}m)</span>
+                    <span className="ml-1 text-sm text-muted-foreground">
+                      ({habit.timerDuration}m)
+                    </span>
                   )}
                 </div>
               </div>
@@ -171,7 +177,14 @@ interface MonthGridCalendarProps {
  * Subcomponent that renders the actual calendar grid for a habit
  * Handles month calculation, day padding, and responsive layout
  */
-function MonthGridCalendar({ habit, color, days, completions, onToggle, loadingState }: MonthGridCalendarProps) {
+function MonthGridCalendar({
+  habit,
+  color,
+  days,
+  completions,
+  onToggle,
+  loadingState,
+}: MonthGridCalendarProps) {
   const isMobile = useMobile();
   const t = useTranslations("calendar");
 
@@ -184,7 +197,11 @@ function MonthGridCalendar({ habit, color, days, completions, onToggle, loadingS
   for (let i = 0; i < monthsToShow; i++) {
     const currentDate = new Date(mostRecentDate.getFullYear(), mostRecentDate.getMonth() - i, 1);
     const monthKey = format(currentDate, "yyyy-MM");
-    const daysInMonth = new Date(currentDate.getFullYear(), currentDate.getMonth() + 1, 0).getDate();
+    const daysInMonth = new Date(
+      currentDate.getFullYear(),
+      currentDate.getMonth() + 1,
+      0
+    ).getDate();
 
     // Create array of dates for the month
     months[monthKey] = Array.from({ length: daysInMonth }, (_, j) => {
@@ -210,7 +227,9 @@ function MonthGridCalendar({ habit, color, days, completions, onToggle, loadingS
         const emptyEndDays = Array(endPadding).fill(null);
 
         // Get localized day and month names
-        const dayLabels = ["sun", "mon", "tue", "wed", "thu", "fri", "sat"].map((d) => t(`weekDays.${d}`));
+        const dayLabels = ["sun", "mon", "tue", "wed", "thu", "fri", "sat"].map((d) =>
+          t(`weekDays.${d}`)
+        );
         const monthName = t(`monthNames.${format(firstDay, "MMMM").toLowerCase()}`);
         const year = format(firstDay, "yyyy");
 
@@ -248,7 +267,9 @@ function MonthGridCalendar({ habit, color, days, completions, onToggle, loadingS
                         colorClass={color}
                         size="large"
                         disabled={!isInRange}
-                        isUpdating={loadingState?.habitId === habit._id && loadingState?.date === dateStr}
+                        isUpdating={
+                          loadingState?.habitId === habit._id && loadingState?.date === dateStr
+                        }
                       />
                     </div>
                   </div>

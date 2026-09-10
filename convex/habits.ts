@@ -122,19 +122,27 @@ export const markComplete = mutation({
       date.getUTCFullYear(),
       date.getUTCMonth(),
       date.getUTCDate(),
-      0, 0, 0, 0
+      0,
+      0,
+      0,
+      0
     );
     const endOfDay = Date.UTC(
       date.getUTCFullYear(),
       date.getUTCMonth(),
       date.getUTCDate(),
-      23, 59, 59, 999
+      23,
+      59,
+      59,
+      999
     );
 
     const existingCompletions = await ctx.db
       .query("completions")
       .filter((q) => q.eq(q.field("habitId"), args.habitId))
-      .filter((q) => q.and(q.gte(q.field("completedAt"), startOfDay), q.lte(q.field("completedAt"), endOfDay)))
+      .filter((q) =>
+        q.and(q.gte(q.field("completedAt"), startOfDay), q.lte(q.field("completedAt"), endOfDay))
+      )
       .collect();
 
     const currentCount = existingCompletions.length;
@@ -151,7 +159,9 @@ export const markComplete = mutation({
       const now = new Date();
       const todayStart = Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate());
       const completionDayStart = Date.UTC(
-        date.getUTCFullYear(), date.getUTCMonth(), date.getUTCDate()
+        date.getUTCFullYear(),
+        date.getUTCMonth(),
+        date.getUTCDate()
       );
       const isToday = todayStart === completionDayStart;
 
@@ -163,7 +173,9 @@ export const markComplete = mutation({
         userId: identity.subject,
         completedAt: baseTimestamp + index * 1000, // Add 1 second between each completion if multiple
       }));
-      await Promise.all(newCompletions.map((completion) => ctx.db.insert("completions", completion)));
+      await Promise.all(
+        newCompletions.map((completion) => ctx.db.insert("completions", completion))
+      );
     }
 
     return null;
@@ -208,7 +220,10 @@ export const getCompletions = query({
     const queryBuilder = ctx.db
       .query("completions")
       .withIndex("by_user_and_date", (q) =>
-        q.eq("userId", identity.subject).gte("completedAt", args.startDate).lte("completedAt", args.endDate)
+        q
+          .eq("userId", identity.subject)
+          .gte("completedAt", args.startDate)
+          .lte("completedAt", args.endDate)
       )
       .order("desc");
 

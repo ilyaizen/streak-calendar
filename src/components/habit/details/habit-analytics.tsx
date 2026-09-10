@@ -115,7 +115,9 @@ export function HabitAnalytics({ colorTheme, completions }: HabitAnalyticsProps)
     if (!completions) return { labels: [], activeData: [], offData: [] };
 
     // Convert timestamps to date strings and sort chronologically
-    const dates = completions.map((c) => new Date(c.completedAt).toISOString().split("T")[0]).sort();
+    const dates = completions
+      .map((c) => new Date(c.completedAt).toISOString().split("T")[0])
+      .sort();
     const uniqueDates = [...new Set(dates)];
     const streaks: { date: string; length: number; type: "active" | "off" }[] = [];
 
@@ -129,9 +131,15 @@ export function HabitAnalytics({ colorTheme, completions }: HabitAnalyticsProps)
     const firstCompletionDate = new Date(uniqueDates[0]);
     const today = new Date();
     today.setHours(0, 0, 0, 0);
-    const daysSinceStart = Math.floor((firstCompletionDate.getTime() - today.getTime()) / (1000 * 60 * 60 * 24));
+    const daysSinceStart = Math.floor(
+      (firstCompletionDate.getTime() - today.getTime()) / (1000 * 60 * 60 * 24)
+    );
     if (daysSinceStart < -1) {
-      streaks.push({ date: today.toISOString().split("T")[0], length: Math.abs(daysSinceStart), type: "off" });
+      streaks.push({
+        date: today.toISOString().split("T")[0],
+        length: Math.abs(daysSinceStart),
+        type: "off",
+      });
     }
 
     // Calculate streaks by analyzing consecutive dates
@@ -234,7 +242,9 @@ export function HabitAnalytics({ colorTheme, completions }: HabitAnalyticsProps)
     return {
       labels: sortedEntries.map(([month]) => {
         const [year, monthNum] = month.split("-");
-        const monthStr = new Date(0, Number(monthNum) - 1).toLocaleString("default", { month: "short" });
+        const monthStr = new Date(0, Number(monthNum) - 1).toLocaleString("default", {
+          month: "short",
+        });
         return isMobile ? monthStr : `${monthStr} ${year}`;
       }),
       data: sortedEntries.map(([, count]) => count),

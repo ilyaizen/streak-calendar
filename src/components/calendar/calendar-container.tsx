@@ -33,7 +33,11 @@ type CalendarView = "monthRow" | "monthGrid";
  */
 interface CalendarData {
   handleAddCalendar: (name: string, color: string) => Promise<void>;
-  handleAddHabit: (name: string, calendarId: Id<"calendars">, timerDuration?: number) => Promise<void>;
+  handleAddHabit: (
+    name: string,
+    calendarId: Id<"calendars">,
+    timerDuration?: number
+  ) => Promise<void>;
   handleToggleHabit: (habitId: Id<"habits">, date: string, count: number) => Promise<void>;
 }
 
@@ -58,7 +62,8 @@ interface CalendarContainerProps {
  */
 function EmptyState({ monthViewData }: { monthViewData: CalendarData }) {
   const t = useTranslations("calendar.container");
-  const { state, openNewCalendar, updateCalendarName, updateCalendarColor, resetCalendarState } = useDialogState();
+  const { state, openNewCalendar, updateCalendarName, updateCalendarColor, resetCalendarState } =
+    useDialogState();
   const toastMessages = useToastMessages();
 
   const handleAddCalendar = useCallback(async () => {

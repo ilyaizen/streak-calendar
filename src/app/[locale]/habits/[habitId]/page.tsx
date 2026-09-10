@@ -49,7 +49,11 @@ export default function HabitPage() {
     <div className="container mx-auto max-w-7xl">
       {habit && calendar ? (
         // Render habit details when data is available
-        <HabitDetails habit={habit} calendar={calendar} onDelete={() => router.replace("/calendar")} />
+        <HabitDetails
+          habit={habit}
+          calendar={calendar}
+          onDelete={() => router.replace("/calendar")}
+        />
       ) : (
         // Show skeleton loading state while data is being fetched
         <>

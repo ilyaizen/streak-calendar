@@ -1,8 +1,15 @@
 export const metadata = {
   en: {
     title: "Streak Calendar - Build Better Habits",
-    description: "Track your daily habits, build streaks, and achieve your goals with visual progress tracking",
-    keywords: ["habit tracking", "streak calendar", "productivity", "goal tracking", "daily routine"],
+    description:
+      "Track your daily habits, build streaks, and achieve your goals with visual progress tracking",
+    keywords: [
+      "habit tracking",
+      "streak calendar",
+      "productivity",
+      "goal tracking",
+      "daily routine",
+    ],
   },
   es: {
     title: "Calendario de Hábitos - Desarrolla Mejores Hábitos",
@@ -32,13 +39,25 @@ export const metadata = {
     title: "Gewohnheits-Kalender - Bessere Gewohnheiten entwickeln",
     description:
       "Verfolgen Sie Ihre täglichen Gewohnheiten, bauen Sie Serien auf und erreichen Sie Ihre Ziele mit visueller Fortschrittsverfolgung",
-    keywords: ["Gewohnheitsverfolgung", "Serienkalender", "Produktivität", "Zielverfolgung", "Tagesablauf"],
+    keywords: [
+      "Gewohnheitsverfolgung",
+      "Serienkalender",
+      "Produktivität",
+      "Zielverfolgung",
+      "Tagesablauf",
+    ],
   },
   ru: {
     title: "Календарь Привычек - Формируйте Лучшие Привычки",
     description:
       "Отслеживайте ежедневные привычки, создавайте серии и достигайте целей с визуальным отслеживанием прогресса",
-    keywords: ["отслеживание привычек", "календарь серий", "продуктивность", "отслеживание целей", "ежедневная рутина"],
+    keywords: [
+      "отслеживание привычек",
+      "календарь серий",
+      "продуктивность",
+      "отслеживание целей",
+      "ежедневная рутина",
+    ],
   },
   he: {
     title: "יומן הרצף - פתח הרגלים טובים יותר",

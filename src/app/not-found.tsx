@@ -9,7 +9,10 @@ export default function NotFound() {
     <div className="container mx-auto flex max-w-md flex-col items-center gap-4 pt-32 text-center">
       <h1 className="text-lg font-semibold">Page not found</h1>
       <p className="text-sm text-muted-foreground">That page does not exist or has moved.</p>
-      <Link href="/" className="text-sm font-medium underline underline-offset-4 hover:text-foreground">
+      <Link
+        href="/"
+        className="text-sm font-medium underline underline-offset-4 hover:text-foreground"
+      >
         Back to home
       </Link>
     </div>

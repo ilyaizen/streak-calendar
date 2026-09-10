@@ -38,7 +38,10 @@ export function useCalendarData(startDate: Date, endDate: Date) {
    * Setting calendarId to undefined retrieves habits from all calendars
    * Habits are ordered by their position within each calendar
    */
-  const habitsQuery = useQuery(api.habits.list, isAuthenticated ? { calendarId: undefined } : "skip");
+  const habitsQuery = useQuery(
+    api.habits.list,
+    isAuthenticated ? { calendarId: undefined } : "skip"
+  );
 
   /**
    * Fetches paginated habit completion records within the specified date range
@@ -126,7 +129,11 @@ export function useCalendarData(startDate: Date, endDate: Date) {
    * @param calendarId - Parent calendar ID
    * @param timerDuration - Optional duration in minutes for timed habits
    */
-  const handleAddHabit = async (name: string, calendarId: Id<"calendars">, timerDuration?: number) => {
+  const handleAddHabit = async (
+    name: string,
+    calendarId: Id<"calendars">,
+    timerDuration?: number
+  ) => {
     if (!name.trim()) return;
     await createHabit({
       name,
@@ -145,7 +152,12 @@ export function useCalendarData(startDate: Date, endDate: Date) {
    * @param colorTheme - New theme identifier
    * @param position - New position in the calendar list
    */
-  const handleEditCalendar = async (id: Id<"calendars">, name: string, colorTheme: string, position: number) => {
+  const handleEditCalendar = async (
+    id: Id<"calendars">,
+    name: string,
+    colorTheme: string,
+    position: number
+  ) => {
     if (!name.trim()) return;
     await updateCalendar({
       id,
@@ -223,7 +235,8 @@ export function useCalendarData(startDate: Date, endDate: Date) {
 
   // Loading state indicates if any required data is still being fetched
   // This helps prevent UI flicker and incomplete data display
-  const isLoading = calendarsQuery === undefined || habitsQuery === undefined || completionsQuery === undefined;
+  const isLoading =
+    calendarsQuery === undefined || habitsQuery === undefined || completionsQuery === undefined;
 
   return {
     isAuthenticated,

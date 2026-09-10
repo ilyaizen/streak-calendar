@@ -9,7 +9,12 @@ interface XIconProps extends React.SVGProps<SVGSVGElement> {
 
 export function XIcon({ className, ...props }: XIconProps) {
   return (
-    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 15 15" className={cn(className)} {...props}>
+    <svg
+      xmlns="http://www.w3.org/2000/svg"
+      viewBox="0 0 15 15"
+      className={cn(className)}
+      {...props}
+    >
       <path d={xIconPath} />
     </svg>
   );

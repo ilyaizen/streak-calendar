@@ -35,7 +35,10 @@ export function AppFooter() {
             {t("and")}{" "}
             <Tooltip>
               <TooltipTrigger asChild>
-                <span className="text-base font-extrabold text-destructive md:text-lg" aria-label={t("love")}>
+                <span
+                  className="text-base font-extrabold text-destructive md:text-lg"
+                  aria-label={t("love")}
+                >
                   ♥️
                 </span>
               </TooltipTrigger>

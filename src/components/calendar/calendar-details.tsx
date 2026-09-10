@@ -41,7 +41,8 @@ export function CalendarDetails({ calendarId }: CalendarDetailsProps) {
   }, [calendar]);
 
   // Sort calendars by position to ensure correct order
-  const sortedCalendars = calendars?.slice().sort((a, b) => (a.position ?? 0) - (b.position ?? 0)) ?? [];
+  const sortedCalendars =
+    calendars?.slice().sort((a, b) => (a.position ?? 0) - (b.position ?? 0)) ?? [];
 
   // Mutations
   const updateCalendar = useMutation(api.calendars.update);

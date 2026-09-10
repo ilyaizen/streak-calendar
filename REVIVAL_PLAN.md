@@ -18,14 +18,14 @@ Separately, route protection has never actually worked: `src/middleware.ts:14` m
 
 ### Decisions taken
 
-| Decision | Choice |
-|---|---|
-| Scope | Modernize **and** redesign the UI |
+| Decision         | Choice                                                                                          |
+| ---------------- | ----------------------------------------------------------------------------------------------- |
+| Scope            | Modernize **and** redesign the UI                                                               |
 | Design direction | Dense productivity tool (Linear/Height style) — compact rows, keyboard-first, ⌘K, tight density |
-| Safety net | CI gate first (typecheck + lint + build), then upgrade. No unit/e2e tests. |
-| Backend | Keep Convex + Clerk |
-| i18n | English only for now; locales return once the UI settles |
-| Domain | Vercel subdomain for now — **accepting the Clerk instance switch and full userId remap** |
+| Safety net       | CI gate first (typecheck + lint + build), then upgrade. No unit/e2e tests.                      |
+| Backend          | Keep Convex + Clerk                                                                             |
+| i18n             | English only for now; locales return once the UI settles                                        |
+| Domain           | Vercel subdomain for now — **accepting the Clerk instance switch and full userId remap**        |
 
 ### Accepted risk on the domain decision
 
@@ -75,6 +75,7 @@ Zero behavior change. Branch `chore/ci-and-lockfile`.
   - the glob `"src/**/!^[.*"` is malformed, so `folder-naming-convention` is silently a no-op.
 
   Stay on ESLint 9 here.
+
 - Scripts: `lint: "eslint ."` (replacing `next lint`, removed in Next 16), add `typecheck: "tsc --noEmit"`.
 - `.github/workflows/ci.yml` — on PR and push to `main`: `pnpm install --frozen-lockfile` → `typecheck` → `lint` → `next build`. The build needs placeholder `NEXT_PUBLIC_CONVEX_URL` and `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY` in the workflow `env:` block.
 - Enable branch protection on `main` requiring the check.
@@ -88,12 +89,14 @@ Zero behavior change. Branch `chore/ci-and-lockfile`.
 Do this **before** any upgrade so codemods never touch code about to be deleted. Branch `refactor/cleanup-and-en-only`.
 
 **Delete:**
+
 - `src/components/calendar/yearly-overview.tsx` (231 lines, self-labeled DEPRECATED; import already commented out)
 - `src/hooks/use-calendar-state.ts`, `src/hooks/use-debounce.ts` (both unreferenced — grep to confirm)
 - the commented JSX and the now-pointless `useDateRange(365)` in `src/app/[locale]/calendar/page.tsx` (lines 6–7, 21, 35, 56–63)
 - `taurify` devDependency (no Tauri config present)
 
 **De-duplicate:**
+
 - `ThemeProvider` is mounted twice — keep it in `src/app/providers.tsx`, drop from `src/components/root-wrapper.tsx`.
 - `<Toaster />` is rendered twice — `src/app/[locale]/layout.tsx` and `root-wrapper.tsx`.
 - Two toast systems ship. Keep Radix (`src/components/ui/toast.tsx`, `toaster.tsx`, `src/hooks/use-toast.ts`), drop `react-hot-toast`, update `src/hooks/use-toast-messages.ts`. The redesign needs design-system-consistent toasts.
@@ -109,6 +112,7 @@ Rationale for keeping rather than ripping out: 27 files import next-intl, and th
 - Remove the dead `export const dynamic = "force-dynamic"` at `src/i18n/request.ts:22` (no effect in a request-config module).
 
 **Also here:**
+
 - `src/app/[locale]/layout.tsx` preloads **5 font families** for every visitor. With only `en`, preload Inter and drop Noto Hebrew/Arabic/SC (restore with the locales).
 - Fix the `<html>`/`<body>` split — `src/app/layout.tsx` renders `<html>`, `src/app/[locale]/layout.tsx` renders `<body>`. With one locale, render both in `src/app/layout.tsx`. Cheapest moment to do it.
 - `src/app/[locale]/layout.tsx:139,149` — hard-coded `https://www.streakcalendar.com` → env-driven `metadataBase` / `openGraph.url` via `NEXT_PUBLIC_SITE_URL ?? VERCEL_URL`.
@@ -123,6 +127,7 @@ Rationale for keeping rather than ripping out: 27 files import next-intl, and th
 Nothing else ships in this PR. Branch `feat/clerk-v7-migration`.
 
 **Code changes (small):**
+
 - `src/app/providers.tsx` uses `afterSignUpUrl` / `afterSignInUrl` / `afterSignOutUrl`. The first two are removed in v7 → `signUpFallbackRedirectUrl` / `signInFallbackRedirectUrl`; `afterSignOutUrl` survives.
 - Check `src/components/authentication-wrapper.tsx` for `redirectUrl` props.
 - `clerkMiddleware` and `auth.protect()` are unchanged between v6 and v7.
@@ -164,6 +169,7 @@ The codebase already uses the modern surface (`getRequestConfig({requestLocale})
 **Cannot be isolated.** Next 16 defaults to Turbopack for `dev` and `build`; the next-intl v3 plugin in `next.config.mjs` doesn't support it, and Clerk 6 middleware isn't supported on 16. PRs #4 and #5 are hard prerequisites. Branch `chore/next-16`.
 
 Batch together:
+
 - `next` → 16.x
 - `eslint-config-next` `15.2.4` → 16 (ships native flat config → **delete `FlatCompat` and the `@eslint/eslintrc` dependency**)
 - `eslint` 9 → 10 (trivial once eslint-config-next 16 lands)
@@ -244,31 +250,31 @@ Revisit after the redesign stabilizes, as its own PR, introduced as a **non-bloc
 
 ## Batching verdict
 
-| Upgrade | Isolate or batch |
-|---|---|
-| `next` 15.1.11 → 15.5.x | **Isolate** (PR #1, security) |
-| Clerk 7 + instance switch | **Isolate** — highest risk, carries the data migration |
-| next-intl 4 | **Isolate** — small, but must be able to fail alone |
-| Next 16 + eslint-config-next 16 + ESLint 10 + react 19.2.8 + convex | **Batch** — Next 16 is unbuildable without the toolchain moving with it |
-| `lucide-react` 1.x | **Isolate** (micro-PR) — ~19 files, unrelated failure mode |
-| Tailwind 4 | **Isolate** — purely visual; needs working auth to verify logged-in views |
-| TypeScript 7 | **Defer** |
+| Upgrade                                                             | Isolate or batch                                                          |
+| ------------------------------------------------------------------- | ------------------------------------------------------------------------- |
+| `next` 15.1.11 → 15.5.x                                             | **Isolate** (PR #1, security)                                             |
+| Clerk 7 + instance switch                                           | **Isolate** — highest risk, carries the data migration                    |
+| next-intl 4                                                         | **Isolate** — small, but must be able to fail alone                       |
+| Next 16 + eslint-config-next 16 + ESLint 10 + react 19.2.8 + convex | **Batch** — Next 16 is unbuildable without the toolchain moving with it   |
+| `lucide-react` 1.x                                                  | **Isolate** (micro-PR) — ~19 files, unrelated failure mode                |
+| Tailwind 4                                                          | **Isolate** — purely visual; needs working auth to verify logged-in views |
+| TypeScript 7                                                        | **Defer**                                                                 |
 
 ---
 
 ## Version gap reference (captured 2026-07-25)
 
-| Package | Declared | Installed | Latest |
-|---|---|---|---|
-| `next` | `15.1.11` (pinned) | 15.1.11 | 16.2.11 |
-| `react` / `react-dom` | `^19.0.0` / `^19.1.0` | 19.2.7 | 19.2.8 |
-| `tailwindcss` | `^3.4.17` | 3.4.19 | 4.3.3 |
-| `@clerk/nextjs` | `^6.12.12` | 6.39.6 | 7.6.1 |
-| `next-intl` | `^3.26.3` | 3.26.5 | 4.13.4 |
-| `convex` | `^1.21.0` | 1.42.3 | 1.42.3 |
-| `eslint` | `^9` | 9.39.5 | 10.8.0 |
-| `typescript` | `^5` | 5.9.3 | 7.0.2 (deferred) |
-| `lucide-react` | `^0.473.0` | — | 1.26.0 |
+| Package               | Declared              | Installed | Latest           |
+| --------------------- | --------------------- | --------- | ---------------- |
+| `next`                | `15.1.11` (pinned)    | 15.1.11   | 16.2.11          |
+| `react` / `react-dom` | `^19.0.0` / `^19.1.0` | 19.2.7    | 19.2.8           |
+| `tailwindcss`         | `^3.4.17`             | 3.4.19    | 4.3.3            |
+| `@clerk/nextjs`       | `^6.12.12`            | 6.39.6    | 7.6.1            |
+| `next-intl`           | `^3.26.3`             | 3.26.5    | 4.13.4           |
+| `convex`              | `^1.21.0`             | 1.42.3    | 1.42.3           |
+| `eslint`              | `^9`                  | 9.39.5    | 10.8.0           |
+| `typescript`          | `^5`                  | 5.9.3     | 7.0.2 (deferred) |
+| `lucide-react`        | `^0.473.0`            | —         | 1.26.0           |
 
 Toolchain: node 22.23.1, pnpm 11.15.1.
 
@@ -276,9 +282,10 @@ Toolchain: node 22.23.1, pnpm 11.15.1.
 
 ## Verification
 
-**Baseline for every frontend phase:** Vercel deploys are immutable — instant rollback via promote-previous. Convex functions roll back by redeploying the prior git ref. **Convex *data* does not roll back** — the Phase 0 export is the only recovery path.
+**Baseline for every frontend phase:** Vercel deploys are immutable — instant rollback via promote-previous. Convex functions roll back by redeploying the prior git ref. **Convex _data_ does not roll back** — the Phase 0 export is the only recovery path.
 
 Per PR, before merge:
+
 - CI green (`typecheck`, `lint`, `next build`) — from PR #2 onward.
 - Vercel preview deploy; walk every route signed-out and signed-in: `/`, `/calendar`, `/calendars/[id]`, `/habits/[id]`, `/about`, `/pricing`.
 - Exercise the core loop: create calendar → create habit → mark complete → verify the grid cell fills → delete.
@@ -287,6 +294,7 @@ Per PR, before merge:
 - `pnpm audit` — confirm the count drops as expected.
 
 Phase-specific:
+
 - **PR #1** — confirm `auth.protect()` now fires: hit `/calendar` signed-out and verify the redirect. Confirm `api.migrations.addPositionsToHabits` no longer exists in `convex/_generated/api.d.ts`.
 - **PR #3** — verify `/en/calendar` redirects to `/calendar` in preview (`localePrefix: "as-needed"`).
 - **PR #4** — dry-run the full remap against the dev Convex deployment first. After each production remap, sign in as that user and confirm their calendars, habits, and completion history are all present.

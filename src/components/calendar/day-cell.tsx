@@ -116,10 +116,15 @@ export const DayCell = memo(
                   disabled={disabled}
                 >
                   {isUpdating ? (
-                    <Loader2 className={cn("animate-spin text-muted-foreground", loaderSizeClasses[size])} />
+                    <Loader2
+                      className={cn("animate-spin text-muted-foreground", loaderSizeClasses[size])}
+                    />
                   ) : count > 0 ? (
                     <div className="absolute">
-                      <XIcon key={`${count}-${fillClass}`} className={`${iconSizeClasses[size]} ${fillClass}`} />
+                      <XIcon
+                        key={`${count}-${fillClass}`}
+                        className={`${iconSizeClasses[size]} ${fillClass}`}
+                      />
                     </div>
                   ) : (
                     <span

@@ -21,8 +21,14 @@ export function useImportExport() {
   const [importFile, setImportFile] = useState<File | null>(null);
 
   // Fetch data when authenticated
-  const calendarsAndHabits = useQuery(api.calendar_sync.exportCalendarsAndHabits, isAuthenticated ? undefined : "skip");
-  const completions = useQuery(api.calendar_sync.exportCompletions, isAuthenticated ? undefined : "skip");
+  const calendarsAndHabits = useQuery(
+    api.calendar_sync.exportCalendarsAndHabits,
+    isAuthenticated ? undefined : "skip"
+  );
+  const completions = useQuery(
+    api.calendar_sync.exportCompletions,
+    isAuthenticated ? undefined : "skip"
+  );
 
   const handleExportConfirm = async () => {
     setShowExportDialog(false);
@@ -32,7 +38,9 @@ export function useImportExport() {
         hasCalendars: !!calendarsAndHabits?.calendars,
         numCalendars: calendarsAndHabits?.calendars?.length,
         hasCompletions: !!completions?.completionsByHabit,
-        completionsKeys: completions?.completionsByHabit ? Object.keys(completions.completionsByHabit) : [],
+        completionsKeys: completions?.completionsByHabit
+          ? Object.keys(completions.completionsByHabit)
+          : [],
       });
 
       const data = await new Promise((resolve, reject) => {
@@ -41,7 +49,11 @@ export function useImportExport() {
           attempts++;
           if (attempts > 80) {
             reject(
-              new Error(!calendarsAndHabits?.calendars ? "Failed to fetch calendars" : "Failed to fetch completions")
+              new Error(
+                !calendarsAndHabits?.calendars
+                  ? "Failed to fetch calendars"
+                  : "Failed to fetch completions"
+              )
             );
             return;
           }

@@ -123,7 +123,9 @@ export default function AboutPage() {
         <CardContent>
           <p className="mb-4 text-muted-foreground">{t("openSourceProject.description")}</p>
           <div className="flex items-end">
-            <div className={`mt-4 rounded-3xl ${isRTL ? "rounded-bl-none" : "rounded-br-none"} bg-muted p-4`}>
+            <div
+              className={`mt-4 rounded-3xl ${isRTL ? "rounded-bl-none" : "rounded-br-none"} bg-muted p-4`}
+            >
               <p className="italic text-muted-foreground">{t("openSourceProject.creatorQuote")}</p>
             </div>
 
@@ -135,7 +137,11 @@ export default function AboutPage() {
         </CardContent>
         <CardContent>
           <div className="flex justify-center">
-            <a href="https://www.buymeacoffee.com/ilyaizen" target="_blank" rel="noopener noreferrer">
+            <a
+              href="https://www.buymeacoffee.com/ilyaizen"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
               <Image
                 src="https://cdn.buymeacoffee.com/buttons/v2/default-yellow.png"
                 alt="Buy Me A Coffee"
@@ -148,7 +154,11 @@ export default function AboutPage() {
         </CardContent>
         <CardFooter className="flex gap-4">
           <Button asChild variant="outline" size="lg">
-            <NextLink href="https://github.com/ilyaizen/streak-calendar" target="_blank" rel="noopener noreferrer">
+            <NextLink
+              href="https://github.com/ilyaizen/streak-calendar"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
               {t("openSourceProject.viewOnGithub")}
             </NextLink>
           </Button>
@@ -183,12 +193,16 @@ export default function AboutPage() {
             </blockquote>
 
             {/* Detailed breakdown of why the strategy is successful */}
-            <h3 className="mb-6 mt-6 text-xl font-bold">{t("seinfeldStrategy.whyItWorks.title")}</h3>
+            <h3 className="mb-6 mt-6 text-xl font-bold">
+              {t("seinfeldStrategy.whyItWorks.title")}
+            </h3>
             <p className="text-muted-foreground">{t("seinfeldStrategy.whyItWorks.description")}</p>
 
             {/* Key principles summary box */}
             <div className="mt-6 rounded-3xl bg-muted p-4">
-              <h4 className="flex justify-center font-bold">{t("seinfeldStrategy.whyItWorks.principles.title")}</h4>
+              <h4 className="flex justify-center font-bold">
+                {t("seinfeldStrategy.whyItWorks.principles.title")}
+              </h4>
               <ul className={`mt-2 list-disc ${isRTL ? "pr-6" : "pl-6"} text-muted-foreground`}>
                 {[0, 1, 2, 3].map((index) => (
                   <li key={index}>{t(`seinfeldStrategy.whyItWorks.principles.items.${index}`)}</li>

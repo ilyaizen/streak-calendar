@@ -12,7 +12,13 @@ import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { useTranslations } from "next-intl";
 
 import { Id } from "@server/convex/_generated/dataModel";
@@ -115,7 +121,11 @@ export function HabitEditForm({
           {/* Name input field for habit */}
           <div>
             <Label htmlFor="edit-habit-name">{t("habit.edit.name.label")}</Label>
-            <Input id="edit-habit-name" value={name} onChange={(e) => onNameChange(e.target.value)} />
+            <Input
+              id="edit-habit-name"
+              value={name}
+              onChange={(e) => onNameChange(e.target.value)}
+            />
           </div>
 
           {/* Calendar selection with automatic position adjustment */}
@@ -146,7 +156,10 @@ export function HabitEditForm({
           {/* Position selector - dynamically updates based on habits count */}
           <div>
             <Label>{t("habit.edit.position.label")}</Label>
-            <Select value={position.toString()} onValueChange={(value) => onPositionChange(parseInt(value))}>
+            <Select
+              value={position.toString()}
+              onValueChange={(value) => onPositionChange(parseInt(value))}
+            >
               <SelectTrigger>
                 <SelectValue placeholder={t("habit.edit.position.placeholder")} />
               </SelectTrigger>
@@ -165,7 +178,9 @@ export function HabitEditForm({
             <Label>{t("habit.edit.timer.label")}</Label>
             <Select
               value={timerDuration?.toString() ?? "none"}
-              onValueChange={(value) => onTimerDurationChange(value === "none" ? undefined : parseInt(value))}
+              onValueChange={(value) =>
+                onTimerDurationChange(value === "none" ? undefined : parseInt(value))
+              }
             >
               <SelectTrigger>
                 <SelectValue placeholder={t("habit.edit.timer.placeholder")} />

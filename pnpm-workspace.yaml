@@ -1,11 +1,11 @@
 allowBuilds:
-  '@clerk/shared': true
+  "@clerk/shared": true
   esbuild: true
   sharp: true
   unrs-resolver: true
 ignoredBuiltDependencies:
-  - '@clerk/shared'
-  - '@vercel/speed-insights'
+  - "@clerk/shared"
+  - "@vercel/speed-insights"
   - sharp
 onlyBuiltDependencies:
   - esbuild

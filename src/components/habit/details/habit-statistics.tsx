@@ -38,7 +38,11 @@ export function HabitStatistics({ habitId, colorTheme, completions }: HabitStati
     completions?.filter((c) => {
       const date = new Date(c.completedAt);
       const now = new Date();
-      return c.habitId === habitId && date.getMonth() === now.getMonth() && date.getFullYear() === now.getFullYear();
+      return (
+        c.habitId === habitId &&
+        date.getMonth() === now.getMonth() &&
+        date.getFullYear() === now.getFullYear()
+      );
     }).length ?? 0;
 
   /**
@@ -116,7 +120,11 @@ export function HabitStatistics({ habitId, colorTheme, completions }: HabitStati
 
   return (
     <div className="flex flex-col gap-8">
-      <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5 }}>
+      <motion.div
+        initial={{ opacity: 0, y: 20 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.5 }}
+      >
         <Card className="w-[800px] border p-2 shadow-md">
           <div className="p-4">
             <h2 className="mb-4 text-lg font-semibold">Statistics</h2>
@@ -144,7 +152,10 @@ export function HabitStatistics({ habitId, colorTheme, completions }: HabitStati
 
             {/* Visual analytics section */}
 
-            <HabitAnalytics colorTheme={colorTheme} completions={completions?.filter((c) => c.habitId === habitId)} />
+            <HabitAnalytics
+              colorTheme={colorTheme}
+              completions={completions?.filter((c) => c.habitId === habitId)}
+            />
           </div>
         </Card>
       </motion.div>

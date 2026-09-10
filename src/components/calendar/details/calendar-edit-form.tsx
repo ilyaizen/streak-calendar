@@ -4,7 +4,13 @@ import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { COLOR_VALUES } from "@/lib/colors";
 import { useTranslations } from "next-intl";
 
@@ -47,7 +53,11 @@ export function CalendarEditForm({
           {/* Calendar name input field */}
           <div>
             <Label htmlFor="edit-calendar-name">{t("calendar.edit.name.label")}</Label>
-            <Input id="edit-calendar-name" value={name} onChange={(e) => onNameChange(e.target.value)} />
+            <Input
+              id="edit-calendar-name"
+              value={name}
+              onChange={(e) => onNameChange(e.target.value)}
+            />
           </div>
           {/* Color theme selection */}
           <div>
@@ -76,7 +86,10 @@ export function CalendarEditForm({
           {/* Position selection */}
           <div>
             <Label>{t("calendar.edit.position.label")}</Label>
-            <Select value={position.toString()} onValueChange={(value) => onPositionChange(parseInt(value))}>
+            <Select
+              value={position.toString()}
+              onValueChange={(value) => onPositionChange(parseInt(value))}
+            >
               <SelectTrigger>
                 <SelectValue placeholder={t("calendar.edit.position.placeholder")} />
               </SelectTrigger>

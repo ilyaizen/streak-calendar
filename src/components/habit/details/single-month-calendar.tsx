@@ -93,7 +93,9 @@ export function SingleMonthCalendar({
   const emptyEndDays = Array(endPadding).fill(null);
 
   // Get localized strings for days and month
-  const dayLabels = ["sun", "mon", "tue", "wed", "thu", "fri", "sat"].map((d) => t(`weekDays.${d}`));
+  const dayLabels = ["sun", "mon", "tue", "wed", "thu", "fri", "sat"].map((d) =>
+    t(`weekDays.${d}`)
+  );
   const monthName = t(`monthNames.${format(firstDay, "MMMM").toLowerCase()}`);
   const year = format(firstDay, "yyyy");
 

@@ -7,7 +7,13 @@ import { useEffect } from "react";
  * Route-level error boundary. Catches render and data errors inside the locale
  * segment and offers a retry without a full reload.
  */
-export default function Error({ error, reset }: { error: Error & { digest?: string }; reset: () => void }) {
+export default function Error({
+  error,
+  reset,
+}: {
+  error: Error & { digest?: string };
+  reset: () => void;
+}) {
   useEffect(() => {
     console.error(error);
   }, [error]);
@@ -18,7 +24,9 @@ export default function Error({ error, reset }: { error: Error & { digest?: stri
       <p className="text-sm text-muted-foreground">
         The page failed to load. Try again — if it keeps happening, reload the app.
       </p>
-      {error.digest && <p className="font-mono text-xs text-muted-foreground">Reference: {error.digest}</p>}
+      {error.digest && (
+        <p className="font-mono text-xs text-muted-foreground">Reference: {error.digest}</p>
+      )}
       <Button onClick={reset}>Try again</Button>
     </div>
   );

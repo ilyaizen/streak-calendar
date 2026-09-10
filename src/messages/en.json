@@ -157,7 +157,12 @@
       "premium": {
         "name": "Premium",
         "description": "For power users",
-        "features": ["Unlimited calendars", "Unlimited habits per calendar", "Unlimited history", "Priority support"],
+        "features": [
+          "Unlimited calendars",
+          "Unlimited habits per calendar",
+          "Unlimited history",
+          "Priority support"
+        ],
         "cta": "Coming Soon",
         "comingSoonMessage": "Premium features will be available soon to help cover hosting and service costs. Feel free to self-host for unlimited access."
       }

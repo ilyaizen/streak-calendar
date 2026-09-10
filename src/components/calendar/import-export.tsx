@@ -9,7 +9,13 @@ import {
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from "@/components/ui/dialog";
 import { useImportExport } from "@/hooks/use-import-export";
 import { ArrowUpDown, Download, Upload } from "lucide-react";
 import { useTranslations } from "next-intl";
@@ -65,7 +71,12 @@ export function ImportExport() {
                 <label className="flex cursor-pointer items-center justify-center">
                   <Upload className="h-4 w-4" />
                   {t("import.button")}
-                  <input type="file" accept=".json" className="hidden" onChange={handleImportSelect} />
+                  <input
+                    type="file"
+                    accept=".json"
+                    className="hidden"
+                    onChange={handleImportSelect}
+                  />
                 </label>
               </Button>
             </div>
@@ -87,7 +98,9 @@ export function ImportExport() {
           </AlertDialogHeader>
           <AlertDialogFooter>
             <AlertDialogCancel>{t("export.cancel")}</AlertDialogCancel>
-            <AlertDialogAction onClick={handleExportConfirm}>{t("export.continue")}</AlertDialogAction>
+            <AlertDialogAction onClick={handleExportConfirm}>
+              {t("export.continue")}
+            </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>

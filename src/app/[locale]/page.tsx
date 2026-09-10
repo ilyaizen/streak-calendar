@@ -27,7 +27,9 @@ export default function Home() {
       {/* Hero Section */}
       <div className="max-w-lg">
         <h1 className="mb-4 text-2xl font-bold md:text-4xl">{t("hero.title")}</h1>
-        <p className="mx-auto max-w-[600px] text-muted-foreground md:text-lg">{t("hero.subtitle")}</p>
+        <p className="mx-auto max-w-[600px] text-muted-foreground md:text-lg">
+          {t("hero.subtitle")}
+        </p>
       </div>
 
       {/* Feature Grid - Displays 4 key features with icons and descriptions */}
@@ -37,7 +39,8 @@ export default function Home() {
           <CustomCalendarIcon className="mx-auto mb-2 h-8 w-8 text-primary" />
           <h3 className="font-semibold">{t("hero.features.visualTracking.title")}</h3>
           <p className="text-sm text-muted-foreground">
-            {t("hero.features.visualTracking.description.part1")} <XIcon className="inline h-4 w-4 fill-red-500" />{" "}
+            {t("hero.features.visualTracking.description.part1")}{" "}
+            <XIcon className="inline h-4 w-4 fill-red-500" />{" "}
             {t("hero.features.visualTracking.description.part2")}
           </p>
         </div>
@@ -45,25 +48,33 @@ export default function Home() {
         <div className="space-y-2 text-center">
           <CustomTodoIcon className="mx-auto mb-2 h-8 w-8 text-primary" />
           <h3 className="font-semibold">{t("hero.features.multiHabit.title")}</h3>
-          <p className="text-sm text-muted-foreground">{t("hero.features.multiHabit.description")}</p>
+          <p className="text-sm text-muted-foreground">
+            {t("hero.features.multiHabit.description")}
+          </p>
         </div>
         {/* Yearly Grid Feature */}
         <div className="space-y-2 text-center">
           <Activity className="mx-auto mb-2 h-8 w-8 text-primary" />
           <h3 className="font-semibold">{t("hero.features.yearlyGrid.title")}</h3>
-          <p className="text-sm text-muted-foreground">{t("hero.features.yearlyGrid.description")}</p>
+          <p className="text-sm text-muted-foreground">
+            {t("hero.features.yearlyGrid.description")}
+          </p>
         </div>
         {/* Timed Tasks Feature */}
         <div className="space-y-2 text-center">
           <Timer className="mx-auto mb-2 h-8 w-8 text-primary" />
           <h3 className="font-semibold">{t("hero.features.timedTasks.title")}</h3>
-          <p className="text-sm text-muted-foreground">{t("hero.features.timedTasks.description")}</p>
+          <p className="text-sm text-muted-foreground">
+            {t("hero.features.timedTasks.description")}
+          </p>
         </div>
       </div>
 
       {/* CTA Section - Shows different buttons based on authentication state */}
       <div className="space-y-4">
-        <p className="hidden text-xs text-muted-foreground md:block md:text-sm">{t("hero.motivation")}</p>
+        <p className="hidden text-xs text-muted-foreground md:block md:text-sm">
+          {t("hero.motivation")}
+        </p>
 
         {/* Authenticated user view */}
         <SignedIn>

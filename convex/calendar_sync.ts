@@ -159,7 +159,9 @@ export const importData = mutation({
       .collect();
 
     // Continue with the rest of the import using cleanedCalendars
-    const sortedCalendars = [...cleanedCalendars].sort((a, b) => (a.position ?? Infinity) - (b.position ?? Infinity));
+    const sortedCalendars = [...cleanedCalendars].sort(
+      (a, b) => (a.position ?? Infinity) - (b.position ?? Infinity)
+    );
 
     for (const calendarData of sortedCalendars) {
       const existingCalendar = existingCalendars.find((cal) => cal.name === calendarData.name);

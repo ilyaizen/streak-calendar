@@ -61,8 +61,8 @@ Streak Calendar - open-source habit tracking app with GitHub-style activity grid
 - If user confirms committing, generate Conventional Commits message summarizing diff concisely.
 - Package manager is **pnpm** (pinned via `packageManager`). Never run `npm install`.
 - `pnpm typecheck` - `tsc --noEmit`
-- `pnpm lint` - ESLint
-- `pnpm format` - Prettier
+- `pnpm lint` - vp lint + ESLint (`lint:next`)
+- `pnpm format` - vp fmt
 - `pnpm build` - Next.js production build
 - `pnpm dev` - development server
 - CI (`.github/workflows/ci.yml`) runs typecheck → lint → build on every PR.

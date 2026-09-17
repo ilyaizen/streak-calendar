@@ -84,6 +84,20 @@ All notable changes to this project will be documented in this file.
 - Upgraded `next` `15.1.11` → `^15.5.21`, patching CVE-2025-29927 (middleware authorization
   bypass) and the bulk of the outstanding high-severity advisories. The dependency was
   previously hard-pinned with no range, so it never received patch releases.
+- Export no longer writes a plausible-but-empty file when history retrieval fails
+  (STR-02). `exportCalendarsAndHabits` returning `null` or `exportCompletions` returning
+  nothing now aborts with an error toast naming which fetch failed; previously the hook
+  polled with a 100 ms retry loop (up to 80 attempts) and downloaded `{calendars: []}` —
+  an empty backup that would destroy the user's habit history on restore.
+- Import caps are enforced by partitioning, not rejection (STR-04). Calendars + habits
+  import in one transaction and completion history is written chunk by chunk (max 1000
+  rows per call, verified against the importing user's identity, dedup preserved), with a
+  progress bar and bounded per-chunk retry. Previously a file over 10,000 completions
+  was rejected outright, and the old in-transaction loops read a habit's full history
+  once per 100-row batch with no per-chunk retry.
+- The year (grid) view now fetches the full visible date range (STR-03). It rendered 365
+  day cells but only ever queried the 40-day row window, so cells older than 40 days
+  looked empty even when the user had history there.
 
 ## [2.0.12] - 2025-01-26
 

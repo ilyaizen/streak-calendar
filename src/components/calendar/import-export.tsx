@@ -26,6 +26,7 @@ import { useTranslations } from "next-intl";
  * Uses a multi-dialog approach:
  * 1. Main dialog for choosing between import/export
  * 2. Confirmation dialogs for both import and export actions
+ * 3. A progress bar during chunked import (STR-04)
  */
 
 export function ImportExport() {
@@ -35,6 +36,7 @@ export function ImportExport() {
     handleExportConfirm, // Handles the actual export operation
     handleImportConfirm, // Handles the actual import operation
     handleImportSelect, // Handles file selection for import
+    importProgress, // Chunked import progress (imported/total rows, STR-04)
     setImportFile, // Sets the file to be imported
     setShowExportDialog, // Controls export confirmation dialog
     setShowImportDialog, // Controls import confirmation dialog
@@ -112,6 +114,21 @@ export function ImportExport() {
             <AlertDialogTitle>{t("import.title")}</AlertDialogTitle>
             <AlertDialogDescription>{t("import.description")}</AlertDialogDescription>
           </AlertDialogHeader>
+          {importProgress && (
+            <div className="flex flex-col gap-1">
+              <div className="h-2 w-full overflow-hidden rounded-full bg-muted">
+                <div
+                  className="h-full bg-primary transition-all"
+                  style={{
+                    width: `${Math.round((importProgress.imported / Math.max(importProgress.total, 1)) * 100)}%`,
+                  }}
+                />
+              </div>
+              <span className="text-xs text-muted-foreground" aria-live="polite">
+                {importProgress.imported} / {importProgress.total} completions
+              </span>
+            </div>
+          )}
           <AlertDialogFooter>
             <AlertDialogCancel onClick={() => setImportFile(null)}>Cancel</AlertDialogCancel>
             <AlertDialogAction onClick={handleImportConfirm}>Continue</AlertDialogAction>

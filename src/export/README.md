@@ -17,7 +17,7 @@ layouts. Import then matches habits by name again, doubling the error.
 {
   "$schema": "streak-calendar/export",
   "formatVersion": 2,
-  "exportedAt": 1730000000000,          // epoch ms
+  "exportedAt": 1730000000000, // epoch ms
   "calendars": [
     {
       "stableId": "cal:<24 base64url chars>",
@@ -26,15 +26,15 @@ layouts. Import then matches habits by name again, doubling the error.
       "position": 1,
       "habits": [
         {
-          "stableId": "hab:<24 base64url chars>",  // unique across the whole file
+          "stableId": "hab:<24 base64url chars>", // unique across the whole file
           "name": "Stretch",
           "position": 1,
           "timerDuration": 300,
-          "completions": [{ "completedAt": 1730001000000 }]
-        }
-      ]
-    }
-  ]
+          "completions": [{ "completedAt": 1730001000000 }],
+        },
+      ],
+    },
+  ],
 }
 ```
 
@@ -61,4 +61,7 @@ layouts. Import then matches habits by name again, doubling the error.
 `src/export/export-format.ts` (types, `calendarStableId`, `habitStableId`,
 `buildV2Export`, `parseExportFile`). Fixture + tests:
 `src/export/same-name-habits.test.ts`. NOT yet wired: `calendar_sync.ts` and
-`use-import-export.ts` are untouched (STR-02/STR-04).
+`use-import-export.ts` are untouched (STR-02 landed separately: failed history
+retrieval now surfaces an error toast instead of exporting a plausible-empty
+file; STR-04 landed chunked completion import with progress/retry and
+partitioned caps; the v2 wire-up itself remains open in another slice).

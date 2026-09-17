@@ -23,7 +23,10 @@ import {
 const LEGACY_NAME_KEY = (name: string) => encodeURIComponent(name);
 
 /** The legacy v1 shape the current hook produces (what collides today). */
-function buildLegacyV1Export(calendars: Parameters<typeof buildV2Export>[0], completionsByName: Record<string, { completedAt: number }[]>) {
+function buildLegacyV1Export(
+  calendars: Parameters<typeof buildV2Export>[0],
+  completionsByName: Record<string, { completedAt: number }[]>
+) {
   return {
     calendars: calendars.map((calendar) => ({
       ...calendar,
@@ -42,9 +45,7 @@ describe("same-named habits: export/restore collision fixture", () => {
       name: "Work",
       colorTheme: "blue",
       position: 1,
-      habits: [
-        { name: "Stretch", position: 1, timerDuration: 300 },
-      ],
+      habits: [{ name: "Stretch", position: 1, timerDuration: 300 }],
     },
     {
       name: "Personal",
@@ -58,13 +59,20 @@ describe("same-named habits: export/restore collision fixture", () => {
     },
   ];
 
-  const workStretchHistory = [{ completedAt: 1_700_000_010_000 }, { completedAt: 1_700_000_020_000 }];
+  const workStretchHistory = [
+    { completedAt: 1_700_000_010_000 },
+    { completedAt: 1_700_000_020_000 },
+  ];
   const personalStretchHistory = [{ completedAt: 1_790_000_010_000 }];
   const dailyNestedHistory = [{ completedAt: 1_780_000_010_000 }];
 
   // What the legacy (buggy) import path would do — kept here to document the bug.
   const legacyCompletionsByName = {
-    [LEGACY_NAME_KEY("Stretch")]: [...workStretchHistory, ...personalStretchHistory, ...dailyNestedHistory],
+    [LEGACY_NAME_KEY("Stretch")]: [
+      ...workStretchHistory,
+      ...personalStretchHistory,
+      ...dailyNestedHistory,
+    ],
     [LEGACY_NAME_KEY("Journal")]: [{ completedAt: 1_700_000_030_000 }],
   };
 
@@ -82,7 +90,8 @@ describe("same-named habits: export/restore collision fixture", () => {
     const completionsById: CompletionsById = {
       // IDs pre-computed the way buildV2Export will derive them.
       [habitStableId(calendarStableId("Work", "blue", 1), "Stretch", 1)]: workStretchHistory,
-      [habitStableId(calendarStableId("Personal", "green", 2), "Stretch", 1)]: personalStretchHistory,
+      [habitStableId(calendarStableId("Personal", "green", 2), "Stretch", 1)]:
+        personalStretchHistory,
       [habitStableId(calendarStableId("Personal", "green", 2), "Stretch", 2)]: dailyNestedHistory,
     };
 
@@ -94,7 +103,9 @@ describe("same-named habits: export/restore collision fixture", () => {
     const personalStretchB = file.calendars[1].habits[1];
 
     // Distinct stable IDs and intact, un-merged histories.
-    expect(new Set([workStretch.stableId, personalStretchA.stableId, personalStretchB.stableId]).size).toBe(3);
+    expect(
+      new Set([workStretch.stableId, personalStretchA.stableId, personalStretchB.stableId]).size
+    ).toBe(3);
     expect(workStretch.completions).toEqual(workStretchHistory);
     expect(personalStretchA.completions).toEqual(personalStretchHistory);
     expect(personalStretchB.completions).toEqual(dailyNestedHistory);
@@ -112,12 +123,12 @@ describe("same-named habits: export/restore collision fixture", () => {
     const fileA = buildV2Export(
       [{ name: "a", colorTheme: "bc", position: undefined, habits: [] }],
       {},
-      0,
+      0
     );
     const fileB = buildV2Export(
       [{ name: "ab", colorTheme: "c", position: undefined, habits: [] }],
       {},
-      0,
+      0
     );
     expect(fileA.calendars[0].stableId).not.toBe(fileB.calendars[0].stableId);
   });

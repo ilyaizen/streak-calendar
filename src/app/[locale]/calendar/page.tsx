@@ -22,13 +22,13 @@ export default function CalendarPage() {
   const { view, setView } = useViewState();
   const isMonthView = view === "monthRow";
 
-  // Fetch date ranges for both views to prevent loading states during transitions
-  // Row view shows 40 days, grid view shows 365
+  // STR-03: the grid view renders 365 day cells, but completions were only
+  // ever fetched for the 40-day row window — cells outside it rendered empty
+  // even when the user had history there. Fetch now always covers the widest
+  // visible range (the year window) so both views show real history.
   const monthData = useDateRange(40);
   const yearData = useDateRange(365);
-
-  // Fetch calendar data (habits, completions)
-  const monthViewData = useCalendarData(monthData.startDate, monthData.today);
+  const viewData = useCalendarData(yearData.startDate, yearData.today);
 
   // Select appropriate days range based on current view
   const days = isMonthView ? monthData.days : yearData.days;
@@ -36,15 +36,15 @@ export default function CalendarPage() {
   // Memoize calendar data to prevent unnecessary re-renders
   const memoizedData = useMemo(
     () => ({
-      calendars: monthViewData.calendars || [],
-      habits: monthViewData.habits || [],
-      completions: monthViewData.completions || [],
+      calendars: viewData.calendars || [],
+      habits: viewData.habits || [],
+      completions: viewData.completions || [],
     }),
-    [monthViewData.calendars, monthViewData.habits, monthViewData.completions]
+    [viewData.calendars, viewData.habits, viewData.completions]
   );
 
   // Show loading state only during initial data fetch
-  const isLoading = !monthViewData.calendars || !monthViewData.habits || !monthViewData.completions;
+  const isLoading = !viewData.calendars || !viewData.habits || !viewData.completions;
 
   return (
     <div className="container mx-auto max-w-7xl pt-16">
@@ -57,7 +57,7 @@ export default function CalendarPage() {
             completions={memoizedData.completions}
             days={days}
             habits={memoizedData.habits}
-            monthViewData={monthViewData}
+            monthViewData={viewData}
             onViewChange={setView}
             view={view}
             isLoading={isLoading}

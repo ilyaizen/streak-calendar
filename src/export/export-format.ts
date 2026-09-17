@@ -66,7 +66,7 @@ function stableKey(parts: string[]): string {
 export function calendarStableId(
   name: string,
   colorTheme: string,
-  position: number | undefined,
+  position: number | undefined
 ): string {
   return `cal:${stableKey([name, colorTheme, String(position ?? 0)])}`;
 }
@@ -75,7 +75,7 @@ export function calendarStableId(
 export function habitStableId(
   calendarId: string,
   name: string,
-  position: number | undefined,
+  position: number | undefined
 ): string {
   return `hab:${stableKey([calendarId, name, String(position ?? 0)])}`;
 }
@@ -123,7 +123,7 @@ export type CompletionsById = Record<string, ExportedCompletion[]>;
 export function buildV2Export(
   calendars: CalendarInputV1[],
   completionsById: CompletionsById,
-  exportedAt: number,
+  exportedAt: number
 ): ExportFileV2 {
   return {
     $schema: SCHEMA_ID,
@@ -141,9 +141,7 @@ export function buildV2Export(
           name: habit.name,
           position: habit.position,
           timerDuration: habit.timerDuration,
-          completions: completionsById[
-            habitStableId(stableId, habit.name, habit.position)
-          ] ?? [],
+          completions: completionsById[habitStableId(stableId, habit.name, habit.position)] ?? [],
         })),
       };
     }),

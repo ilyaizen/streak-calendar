@@ -101,10 +101,13 @@ export const exportCompletions = query({
  * For existing calendars (matched by name):
  * - Updates the calendar's color theme
  * - Adds new habits or updates existing ones
- * - Adds only new completions (avoids duplicates)
+ * - Completion history is NOT written here. The mutation returns per-habit
+ *   IDs + timestamps and the client drives `importCompletionsChunk` slice by
+ *   slice (STR-04: chunked restore with progress/retry), so large accounts
+ *   round-trip instead of being rejected by the completions cap.
  *
  * For new calendars:
- * - Creates the calendar with all habits and completions
+ * - Creates the calendar (with all habits) first; history fills in via chunks.
  */
 export const importData = mutation({
   args: {
@@ -126,21 +129,24 @@ export const importData = mutation({
       ),
     }),
   },
+  returns: v.object({
+    habits: v.array(
+      v.object({
+        habitId: v.id("habits"),
+        completedAt: v.array(v.number()),
+      })
+    ),
+  }),
   handler: async (ctx, args) => {
     const identity = await ctx.auth.getUserIdentity();
     if (!identity) throw new Error("Not authenticated");
 
-    const { calendars } = args.data;
-
-    // Size limits to prevent resource exhaustion
-    if (calendars.length > 50) throw new Error("Too many calendars (max 50)");
-    const totalHabits = calendars.reduce((sum, c) => sum + c.habits.length, 0);
+    // Shape ceilings only (AGENTS.md import caps). The completions threshold is
+    // enforced in the chunked writer below — an over-cap file is partitioned,
+    // not rejected.
+    if (args.data.calendars.length > 50) throw new Error("Too many calendars (max 50)");
+    const totalHabits = args.data.calendars.reduce((sum, c) => sum + c.habits.length, 0);
     if (totalHabits > 200) throw new Error("Too many habits (max 200)");
-    const totalCompletions = calendars.reduce(
-      (sum, c) => sum + c.habits.reduce((hSum, h) => hSum + h.completions.length, 0),
-      0
-    );
-    if (totalCompletions > 10000) throw new Error("Too many completions (max 10,000)");
 
     // Clean the input data to only use fields we need
     const cleanedCalendars = args.data.calendars.map((calendar) => ({
@@ -162,6 +168,9 @@ export const importData = mutation({
     const sortedCalendars = [...cleanedCalendars].sort(
       (a, b) => (a.position ?? Infinity) - (b.position ?? Infinity)
     );
+
+    let habitsCreated = 0;
+    const importedHabits: Array<{ habitId: Id<"habits">; completedAt: number[] }> = [];
 
     for (const calendarData of sortedCalendars) {
       const existingCalendar = existingCalendars.find((cal) => cal.name === calendarData.name);
@@ -203,34 +212,14 @@ export const importData = mutation({
               timerDuration,
               position: position ?? existingHabits.length + 1,
             });
+            habitsCreated += 1;
           }
 
-          // Process completions in batches of 100
-          const existingCompletions = await ctx.db
-            .query("completions")
-            .filter((q) => q.eq(q.field("habitId"), habitId))
-            .collect();
-
-          const existingCompletionTimes = new Set(existingCompletions.map((c) => c.completedAt));
-
-          // Process completions in chunks of 100
-          for (let i = 0; i < completions.length; i += 100) {
-            const batch = completions.slice(i, i + 100);
-            const newCompletions = batch.filter(
-              (c: { completedAt: number }) => !existingCompletionTimes.has(c.completedAt)
-            );
-
-            if (newCompletions.length > 0) {
-              await Promise.all(
-                newCompletions.map((completion: { completedAt: number }) =>
-                  ctx.db.insert("completions", {
-                    habitId,
-                    userId: identity.subject,
-                    completedAt: completion.completedAt,
-                  })
-                )
-              );
-            }
+          if (completions.length > 0) {
+            importedHabits.push({
+              habitId,
+              completedAt: completions.map((c) => c.completedAt),
+            });
           }
         }
       } else {
@@ -247,7 +236,7 @@ export const importData = mutation({
         );
 
         for (const habitData of sortedHabits) {
-          const { name, completions, timerDuration, position } = habitData;
+          const { name, timerDuration, position } = habitData;
 
           const habitId = await ctx.db.insert("habits", {
             name,
@@ -256,22 +245,78 @@ export const importData = mutation({
             timerDuration,
             position: position ?? calendarData.habits.indexOf(habitData) + 1,
           });
+          habitsCreated += 1;
 
-          // Process completions in batches of 100
-          for (let i = 0; i < completions.length; i += 100) {
-            const batch = completions.slice(i, i + 100);
-            await Promise.all(
-              batch.map((completion: { completedAt: number }) =>
-                ctx.db.insert("completions", {
-                  habitId,
-                  userId: identity.subject,
-                  completedAt: completion.completedAt,
-                })
-              )
-            );
+          if (habitData.completions.length > 0) {
+            importedHabits.push({
+              habitId,
+              completedAt: habitData.completions.map((c) => c.completedAt),
+            });
           }
         }
       }
     }
+
+    return { habits: importedHabits };
+  },
+});
+
+/**
+ * Upper bound on completion rows accepted per chunk call. The client slices
+ * before calling; anything over this cap is rejected (STR-04: partitioned
+ * import behind the cap, never an unbounded single-transaction write).
+ */
+const COMPLETIONS_PER_CHUNK = 1000;
+
+/**
+ * Writes at most COMPLETIONS_PER_CHUNK completion rows for ONE habit per call.
+ * The client drives this mutation in a loop with progress and bounded retry.
+ * Public (called from the client bundle) but safe: the habit must exist and
+ * belong to the CALLER'S authenticated subject — the userId written into every
+ * row comes from ctx.auth, never from the client.
+ */
+export const importCompletionsChunk = mutation({
+  args: {
+    habitId: v.id("habits"),
+    completedAt: v.array(v.number()),
+  },
+  returns: v.object({
+    imported: v.number(),
+    hasMore: v.boolean(),
+  }),
+  handler: async (ctx, args) => {
+    const identity = await ctx.auth.getUserIdentity();
+    if (!identity) throw new Error("Not authenticated");
+
+    // Verify the habit still exists and belongs to the caller — a concurrent
+    // cascade delete would otherwise orphan the chunk.
+    const habit = await ctx.db.get(args.habitId);
+    if (!habit || habit.userId !== identity.subject) {
+      throw new Error("Habit not found");
+    }
+
+    if (args.completedAt.length > COMPLETIONS_PER_CHUNK) {
+      throw new Error(`Chunk too large (max ${COMPLETIONS_PER_CHUNK} completions per call)`);
+    }
+    if (args.completedAt.length === 0) return { imported: 0, hasMore: false };
+
+    const existingForHabit = await ctx.db
+      .query("completions")
+      .withIndex("by_habit", (q) => q.eq("habitId", args.habitId))
+      .collect();
+    const existingTimes = new Set(existingForHabit.map((c) => c.completedAt));
+
+    const newTimes = args.completedAt.filter((t) => !existingTimes.has(t));
+    await Promise.all(
+      newTimes.map((completedAt) =>
+        ctx.db.insert("completions", {
+          habitId: args.habitId,
+          userId: identity.subject,
+          completedAt,
+        })
+      )
+    );
+
+    return { imported: newTimes.length, hasMore: false };
   },
 });

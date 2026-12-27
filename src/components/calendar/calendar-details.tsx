@@ -9,6 +9,7 @@ import { CalendarHabitsList } from "@/components/calendar/details/calendar-habit
 import { useToast } from "@/hooks/use-toast";
 import { useRouter } from "@/i18n/routing";
 import { useMutation, useQuery } from "convex/react";
+import { useTranslations } from "next-intl";
 import { useEffect, useState } from "react";
 
 import { api } from "@server/convex/_generated/api";
@@ -21,6 +22,7 @@ interface CalendarDetailsProps {
 export function CalendarDetails({ calendarId }: CalendarDetailsProps) {
   const router = useRouter();
   const { toast } = useToast();
+  const tToast = useTranslations("toast");
   const [showDeleteAlert, setShowDeleteAlert] = useState(false);
 
   // Fetch calendar and associated data
@@ -64,12 +66,14 @@ export function CalendarDetails({ calendarId }: CalendarDetailsProps) {
         colorTheme,
         position,
       });
-      toast({ description: "Calendar updated successfully" });
+      toast({ description: tToast("calendar.updated") });
       router.push("/calendar");
     } catch (error) {
       if (showBillingError(error)) return;
       toast({
-        description: `Failed to update calendar: ${error instanceof Error ? error.message : "Unknown error"}`,
+        description: tToast("calendar.updateFailed", {
+          message: error instanceof Error ? error.message : tToast("unknownError"),
+        }),
         variant: "destructive",
       });
     }
@@ -81,10 +85,12 @@ export function CalendarDetails({ calendarId }: CalendarDetailsProps) {
       router.replace("/calendar");
       await new Promise((resolve) => setTimeout(resolve, 0));
       await deleteCalendar({ id: calendarId });
-      toast({ description: "Calendar deleted", variant: "destructive" });
+      toast({ description: tToast("calendar.deleted"), variant: "destructive" });
     } catch (error) {
       toast({
-        description: `Failed to delete calendar: ${error instanceof Error ? error.message : "Unknown error"}`,
+        description: tToast("calendar.deleteFailed", {
+          message: error instanceof Error ? error.message : tToast("unknownError"),
+        }),
         variant: "destructive",
       });
     }

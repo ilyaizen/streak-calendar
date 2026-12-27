@@ -1,5 +1,5 @@
 import { endOfDay, format, startOfDay } from "date-fns";
-import { useMemo } from "react";
+import { useEffect, useMemo, useState } from "react";
 
 /**
  * Custom hook for generating a date range for habit tracking
@@ -39,8 +39,20 @@ const getDatesForRange = (daysBack: number) => {
  * @returns {Object} Memoized object containing today's date, start date, and array of dates
  */
 export function useDateRange(daysBack: number = 40) {
-  // Memoize the date range calculation to only recompute when daysBack changes
-  const { today, startDate, days } = useMemo(() => getDatesForRange(daysBack), [daysBack]);
+  // Local calendar day; changes at midnight so the range never goes stale in a long-lived tab
+  const [dayKey, setDayKey] = useState(() => format(new Date(), "yyyy-MM-dd"));
+
+  useEffect(() => {
+    const msUntilNextDay = endOfDay(new Date()).getTime() + 1 - Date.now();
+    const id = setTimeout(() => setDayKey(format(new Date(), "yyyy-MM-dd")), msUntilNextDay);
+    return () => clearTimeout(id);
+  }, [dayKey]);
+
+  // Memoize the date range; recompute when daysBack or the local day changes
+  const { today, startDate, days } = useMemo(
+    () => getDatesForRange(daysBack),
+    [daysBack, dayKey]
+  );
 
   return {
     today,

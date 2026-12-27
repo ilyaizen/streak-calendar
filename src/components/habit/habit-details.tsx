@@ -74,6 +74,7 @@ export function HabitDetails({ habit, calendar }: HabitDetailsProps) {
   // Core hooks and state management
   const router = useRouter();
   const { toast } = useToast();
+  const tToast = useTranslations("toast");
   const [showDeleteAlert, setShowDeleteAlert] = useState(false);
   const [name, setName] = useState(habit.name);
   const [timerDuration, setTimerDuration] = useState<number | undefined>(habit.timerDuration);
@@ -175,12 +176,14 @@ export function HabitDetails({ habit, calendar }: HabitDetailsProps) {
         calendarId: selectedCalendarId,
         position,
       });
-      toast({ description: "Habit updated successfully" });
+      toast({ description: tToast("habit.updated") });
       router.push("/calendar");
     } catch (error) {
       if (showBillingError(error)) return;
       toast({
-        description: `Failed to update habit: ${error instanceof Error ? error.message : "Unknown error"}`,
+        description: tToast("habit.updateFailed", {
+          message: error instanceof Error ? error.message : tToast("unknownError"),
+        }),
         variant: "destructive",
       });
     }
@@ -196,10 +199,12 @@ export function HabitDetails({ habit, calendar }: HabitDetailsProps) {
       router.replace("/calendar");
       await new Promise((resolve) => setTimeout(resolve, 0));
       await deleteHabit({ id: habit._id });
-      toast({ description: "Habit deleted", variant: "destructive" });
+      toast({ description: tToast("habit.deleted"), variant: "destructive" });
     } catch (error) {
       toast({
-        description: `Failed to delete habit: ${error instanceof Error ? error.message : "Unknown error"}`,
+        description: tToast("habit.deleteFailed", {
+          message: error instanceof Error ? error.message : tToast("unknownError"),
+        }),
         variant: "destructive",
       });
     }

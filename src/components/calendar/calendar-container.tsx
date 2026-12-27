@@ -66,15 +66,23 @@ function EmptyState({ monthViewData }: { monthViewData: CalendarData }) {
   const { state, openNewCalendar, updateCalendarName, updateCalendarColor, resetCalendarState } =
     useDialogState();
   const toastMessages = useToastMessages();
+  const tToast = useTranslations("toast");
+  const showBillingError = useBillingErrorToast();
 
   const handleAddCalendar = useCallback(async () => {
     const { name, color } = state.calendar;
     if (!name.trim()) return;
 
-    await monthViewData.handleAddCalendar(name, color);
-    toastMessages.calendar.created();
-    resetCalendarState();
-  }, [monthViewData, state.calendar, toastMessages, resetCalendarState]);
+    try {
+      await monthViewData.handleAddCalendar(name, color);
+      toastMessages.calendar.created();
+      resetCalendarState();
+    } catch (error) {
+      if (showBillingError(error)) return;
+      console.error(error);
+      toast({ variant: "destructive", description: tToast("calendar.createFailed") });
+    }
+  }, [monthViewData, state.calendar, toastMessages, resetCalendarState, showBillingError, tToast]);
 
   return (
     <Card className="flex flex-col items-center justify-center gap-4 p-8 text-center shadow-edge">
@@ -113,8 +121,10 @@ export function CalendarContainer({
 }: CalendarContainerProps) {
   const reduceMotion = useReducedMotion();
   const t = useTranslations("calendar.container");
+  const tToast = useTranslations("toast");
   const toastMessages = useToastMessages();
   const router = useRouter();
+  const showBillingError = useBillingErrorToast();
 
   // Dialog state management for calendar and habit operations
   const {
@@ -137,17 +147,21 @@ export function CalendarContainer({
     const { name, color } = state.calendar;
     if (!name.trim()) return;
 
-    await monthViewData.handleAddCalendar(name, color);
-    toastMessages.calendar.created();
-    resetCalendarState();
-  }, [monthViewData, state.calendar, toastMessages, resetCalendarState]);
+    try {
+      await monthViewData.handleAddCalendar(name, color);
+      toastMessages.calendar.created();
+      resetCalendarState();
+    } catch (error) {
+      if (showBillingError(error)) return;
+      console.error(error);
+      toast({ variant: "destructive", description: tToast("calendar.createFailed") });
+    }
+  }, [monthViewData, state.calendar, toastMessages, resetCalendarState, showBillingError, tToast]);
 
   /**
    * Handles creation of a new habit within a calendar
    * Validates name and selected calendar, includes error handling
    */
-  const showBillingError = useBillingErrorToast();
-
   const handleAddHabit = useCallback(async () => {
     const { name, timerDuration, selectedCalendar } = state.habit;
     if (!name.trim() || !selectedCalendar) return;
@@ -159,7 +173,7 @@ export function CalendarContainer({
     } catch (error) {
       if (showBillingError(error)) return;
       console.error(error);
-      toast({ variant: "destructive", description: "Failed to add habit" });
+      toast({ variant: "destructive", description: tToast("habit.createFailed") });
     }
   }, [monthViewData, state.habit, toastMessages, resetHabitState, showBillingError]);
 

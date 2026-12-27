@@ -251,7 +251,11 @@
           "streakHistory": "Streak History",
           "weeklyPattern": "Weekly Pattern",
           "monthlyProgress": "Monthly Progress",
-          "timeOfDay": "Time of Day"
+          "timeOfDay": "Time of Day",
+          "activeStreaks": "Active Streaks",
+          "offDays": "Off Days",
+          "startDate": "Start Date",
+          "days": "Days"
         }
       },
       "new": {
@@ -485,15 +489,22 @@
     "loading": "Loading"
   },
   "toast": {
-    "calendar": {
-      "created": "Calendar created successfully",
-      "updated": "Calendar updated successfully",
-      "deleted": "Calendar deleted successfully"
-    },
     "habit": {
       "created": "Habit created successfully",
+      "createFailed": "Failed to add habit",
       "updated": "Habit updated successfully",
-      "deleted": "Habit deleted successfully"
-    }
+      "updateFailed": "Failed to update habit: {message}",
+      "deleted": "Habit deleted successfully",
+      "deleteFailed": "Failed to delete habit: {message}"
+    },
+    "calendar": {
+      "created": "Calendar created successfully",
+      "createFailed": "Failed to add calendar",
+      "updated": "Calendar updated successfully",
+      "updateFailed": "Failed to update calendar: {message}",
+      "deleted": "Calendar deleted successfully",
+      "deleteFailed": "Failed to delete calendar: {message}"
+    },
+    "unknownError": "Unknown error"
   }
 }

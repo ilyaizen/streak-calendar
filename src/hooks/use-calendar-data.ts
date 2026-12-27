@@ -1,8 +1,9 @@
 import { useConvexAuth, useMutation, useQuery } from "convex/react";
-import { useCallback, useEffect, useState } from "react";
 
 import { api } from "@server/convex/_generated/api";
 import { Doc, Id } from "@server/convex/_generated/dataModel";
+
+const NO_COMPLETIONS: Doc<"completions">[] = [];
 
 /**
  * Custom hook for managing calendar-related data and operations in a habit tracking application.
@@ -21,8 +22,6 @@ import { Doc, Id } from "@server/convex/_generated/dataModel";
  */
 export function useCalendarData(startDate: Date, endDate: Date) {
   const { isAuthenticated } = useConvexAuth();
-  const [allCompletions, setAllCompletions] = useState<Doc<"completions">[]>([]);
-  const [isLoadingMore, setIsLoadingMore] = useState(false);
 
   // --- Database Queries ---
 
@@ -44,9 +43,8 @@ export function useCalendarData(startDate: Date, endDate: Date) {
   );
 
   /**
-   * Fetches paginated habit completion records within the specified date range
-   * Converts JavaScript Date objects to Unix timestamps for the database query
-   * Returns a paginated response with completions array and pagination metadata
+   * Fetches completion records within the specified date range.
+   * The server returns the full range in one page (see getCompletions).
    */
   const completionsQuery = useQuery(
     api.habits.getCompletions,
@@ -54,43 +52,9 @@ export function useCalendarData(startDate: Date, endDate: Date) {
       ? {
           startDate: startDate.getTime(),
           endDate: endDate.getTime(),
-          limit: 100,
         }
       : "skip"
   );
-
-  // Initialize allCompletions with first page
-  useEffect(() => {
-    if (completionsQuery?.completions) {
-      setAllCompletions(completionsQuery.completions);
-    }
-  }, [completionsQuery?.completions]);
-
-  // Load more completions when available
-  const nextPageQuery = useQuery(
-    api.habits.getCompletions,
-    isAuthenticated && completionsQuery?.hasMore && !isLoadingMore
-      ? {
-          startDate: startDate.getTime(),
-          endDate: endDate.getTime(),
-          limit: 100,
-          cursor: completionsQuery?.cursor || undefined,
-        }
-      : "skip"
-  );
-
-  // Append next page when loaded
-  useEffect(() => {
-    if (nextPageQuery?.completions) {
-      setAllCompletions((prev) => [...prev, ...nextPageQuery.completions]);
-      setIsLoadingMore(false);
-    }
-  }, [nextPageQuery?.completions]);
-
-  const loadMoreCompletions = useCallback(() => {
-    if (!completionsQuery?.hasMore || isLoadingMore) return;
-    setIsLoadingMore(true);
-  }, [completionsQuery?.hasMore, isLoadingMore]);
 
   // --- Database Mutations ---
   // Initialize mutation functions for CRUD operations
@@ -241,12 +205,9 @@ export function useCalendarData(startDate: Date, endDate: Date) {
   return {
     isAuthenticated,
     isLoading,
-    isLoadingMore,
     calendars: calendarsQuery,
     habits: habitsQuery,
-    completions: allCompletions,
-    hasMoreCompletions: completionsQuery?.hasMore ?? false,
-    loadMoreCompletions,
+    completions: completionsQuery?.completions ?? NO_COMPLETIONS,
     handleAddCalendar,
     handleAddHabit,
     handleEditCalendar,

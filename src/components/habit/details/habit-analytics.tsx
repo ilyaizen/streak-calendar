@@ -303,7 +303,7 @@ export function HabitAnalytics({ colorTheme, completions }: HabitAnalyticsProps)
               labels: streakData.labels,
               datasets: [
                 {
-                  label: "Active Streaks",
+                  label: t("activeStreaks"),
                   data: streakData.activeData,
                   backgroundColor: `rgb(${getChartRGBValues(colorTheme, 500)})`,
                   borderColor: `rgb(${getChartRGBValues(colorTheme, 600)})`,
@@ -318,7 +318,7 @@ export function HabitAnalytics({ colorTheme, completions }: HabitAnalyticsProps)
                   barPercentage: 0.9,
                 },
                 {
-                  label: "Off Days",
+                  label: t("offDays"),
                   data: streakData.offData,
                   backgroundColor: `rgb(${getChartRGBValues(colorTheme, 500)} / 0.2)`,
                   borderColor: `rgb(${getChartRGBValues(colorTheme, 500)} / 0.5)`,
@@ -355,7 +355,7 @@ export function HabitAnalytics({ colorTheme, completions }: HabitAnalyticsProps)
                   stacked: true,
                   title: {
                     display: window?.innerWidth >= 640,
-                    text: "Start Date",
+                    text: t("startDate"),
                   },
                 },
                 y: {
@@ -363,7 +363,7 @@ export function HabitAnalytics({ colorTheme, completions }: HabitAnalyticsProps)
                   stacked: false,
                   title: {
                     display: window?.innerWidth >= 640,
-                    text: "Days",
+                    text: t("days"),
                   },
                 },
               },

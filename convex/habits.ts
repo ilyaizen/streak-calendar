@@ -5,6 +5,14 @@ import { internal } from "./_generated/api";
 import { Doc, Id } from "./_generated/dataModel";
 import { assertCalendarWritable, loadCalendarState } from "./entitlements";
 import { internalMutation, mutation, query } from "./_generated/server";
+import {
+  DAY_QUERY_MARGIN_MS,
+  completionDayKey,
+  dayEndMs,
+  dayKeyInZone,
+  assertValidTimeZone,
+  dayStartMs,
+} from "./lib/local_day";
 
 /**
  * Habit management operations for tracking user habits within calendars.
@@ -105,10 +113,12 @@ export const markComplete = mutation({
     habitId: v.id("habits"),
     completedAt: v.number(),
     count: v.optional(v.number()),
+    tz: v.optional(v.string()),
   },
   handler: async (ctx, args) => {
     const userId = await getAuthUserId(ctx);
     if (userId === null) throw new Error("Not authenticated");
+    assertValidTimeZone(args.tz);
 
     // Cap count to prevent resource exhaustion
     if (args.count !== undefined && (args.count < 0 || args.count > 100)) {
@@ -124,34 +134,22 @@ export const markComplete = mutation({
     const state = await loadCalendarState(ctx, userId);
     assertCalendarWritable(state, habit.calendarId);
 
-    // Use UTC for consistent date boundaries across all timezones
-    const date = new Date(args.completedAt);
-    const startOfDay = Date.UTC(
-      date.getUTCFullYear(),
-      date.getUTCMonth(),
-      date.getUTCDate(),
-      0,
-      0,
-      0,
-      0
+    // The completion's day is the calendar day of `completedAt` in the caller's zone.
+    const dayKey = dayKeyInZone(args.completedAt, args.tz);
+    const existingCompletions = (
+      await ctx.db
+        .query("completions")
+        .withIndex("by_user_and_date", (q) =>
+          q
+            .eq("userId", userId)
+            .gte("completedAt", dayStartMs(dayKey, args.tz) - DAY_QUERY_MARGIN_MS)
+            .lte("completedAt", dayEndMs(dayKey, args.tz) + DAY_QUERY_MARGIN_MS)
+        )
+        .collect()
+    ).filter(
+      (completion) =>
+        completion.habitId === args.habitId && completionDayKey(completion) === dayKey
     );
-    const endOfDay = Date.UTC(
-      date.getUTCFullYear(),
-      date.getUTCMonth(),
-      date.getUTCDate(),
-      23,
-      59,
-      59,
-      999
-    );
-
-    const existingCompletions = await ctx.db
-      .query("completions")
-      .filter((q) => q.eq(q.field("habitId"), args.habitId))
-      .filter((q) =>
-        q.and(q.gte(q.field("completedAt"), startOfDay), q.lte(q.field("completedAt"), endOfDay))
-      )
-      .collect();
 
     const currentCount = existingCompletions.length;
     // If count is provided, use it directly. Otherwise increment by 1
@@ -163,23 +161,15 @@ export const markComplete = mutation({
       const toRemove = existingCompletions.slice(-numToRemove);
       await Promise.all(toRemove.map((completion) => ctx.db.delete(completion._id)));
     } else if (targetCount > currentCount) {
-      // Check if the completion is for today (UTC)
-      const now = new Date();
-      const todayStart = Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate());
-      const completionDayStart = Date.UTC(
-        date.getUTCFullYear(),
-        date.getUTCMonth(),
-        date.getUTCDate()
-      );
-      const isToday = todayStart === completionDayStart;
-
-      // Use current timestamp for today's completions, otherwise use the provided date
+      // Current timestamp for today's completions (in the caller's zone), otherwise the provided instant
+      const isToday = dayKey === dayKeyInZone(Date.now(), args.tz);
       const baseTimestamp = isToday ? Date.now() : args.completedAt;
 
       const newCompletions = Array.from({ length: targetCount - currentCount }, (_, index) => ({
         habitId: args.habitId,
         userId,
         completedAt: baseTimestamp + index * 1000, // Add 1 second between each completion if multiple
+        tz: args.tz,
       }));
       await Promise.all(
         newCompletions.map((completion) => ctx.db.insert("completions", completion))
@@ -417,6 +407,7 @@ export const scheduleHabitIncrement = mutation({
     habitId: v.id("habits"),
     durationMs: v.number(),
     clientNow: v.number(),
+    tz: v.optional(v.string()),
   },
   handler: async (ctx, args): Promise<Id<"_scheduled_functions"> | null> => {
     console.log("Starting schedule mutation for habit:", args.habitId);
@@ -433,6 +424,7 @@ export const scheduleHabitIncrement = mutation({
     const state = await loadCalendarState(ctx, userId);
     assertCalendarWritable(state, habit.calendarId);
 
+    assertValidTimeZone(args.tz);
     const serverNow = Date.now();
     const timeDrift = serverNow - args.clientNow;
     const adjustedDelay = Math.max(0, args.durationMs - timeDrift);
@@ -452,11 +444,13 @@ export const scheduleHabitIncrement = mutation({
 
     try {
       // If adjusted delay is zero (extreme clock skew), complete immediately
+      // The completion is recorded at the timer's START and counts on that day.
       if (adjustedDelay === 0) {
         await ctx.db.insert("completions", {
           habitId: args.habitId,
           userId,
-          completedAt: completionTime,
+          completedAt: serverNow,
+          tz: args.tz,
         });
         return null;
       }
@@ -467,6 +461,8 @@ export const scheduleHabitIncrement = mutation({
         {
           habitId: args.habitId,
           completionTime,
+          startedAt: serverNow,
+          tz: args.tz,
         }
       );
       console.log("Scheduled successfully with ID:", scheduledId);
@@ -508,8 +504,11 @@ export const incrementHabitCount = internalMutation({
   args: {
     habitId: v.id("habits"),
     completionTime: v.number(),
+    // Absent on jobs scheduled before timers carried their start and zone: those fall back to completion time, UTC.
+    startedAt: v.optional(v.number()),
+    tz: v.optional(v.string()),
   },
-  handler: async (ctx, { habitId, completionTime }) => {
+  handler: async (ctx, { habitId, completionTime, startedAt, tz }) => {
     // Read the owner from the habit, not the job: a userId rewrite may have
     // moved the habit after this job was scheduled.
     const habit = await ctx.db.get(habitId);
@@ -519,7 +518,8 @@ export const incrementHabitCount = internalMutation({
     await ctx.db.insert("completions", {
       habitId,
       userId: habit.userId,
-      completedAt: completionTime,
+      completedAt: startedAt ?? completionTime,
+      tz,
     });
 
     await ctx.db.patch(habitId, {

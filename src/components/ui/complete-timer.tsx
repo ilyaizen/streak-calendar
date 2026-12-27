@@ -9,6 +9,7 @@ import { useMutation, useQuery } from "convex/react";
 import { Timer } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { currentTimeZone } from "@server/convex/lib/local_day";
 
 import { api } from "@server/convex/_generated/api";
 import { Id } from "@server/convex/_generated/dataModel";
@@ -90,6 +91,7 @@ export function CompleteTimer({
           habitId,
           durationMs,
           clientNow: Date.now(),
+          tz: currentTimeZone(),
         });
       } catch (error) {
         console.error("Schedule mutation failed:", error);

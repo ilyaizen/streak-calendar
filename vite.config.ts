@@ -1,4 +1,7 @@
+import { fileURLToPath } from "node:url";
 import { defineConfig } from "vite-plus";
+
+const repoRoot = fileURLToPath(new URL(".", import.meta.url)).replace(/[\\/]$/, "");
 
 // Gate-only: Next.js owns development and production bundling.
 const toolingIgnores = [
@@ -58,6 +61,9 @@ export default defineConfig({
       "anti-slop/no-widen-then-assert": "error",
       "anti-slop/require-safety-comment-for-type-assertion": "error",
     },
+  },
+  resolve: {
+    alias: [{ find: /^@server\//, replacement: `${repoRoot}/` }],
   },
   test: {
     include: ["src/**/*.{test,spec}.{ts,tsx,js,jsx}", "convex/**/*.{test,spec}.{ts,js}"],

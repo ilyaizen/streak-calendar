@@ -48,6 +48,8 @@ export default defineSchema({
     habitId: v.id("habits"), // Reference to the completed habit
     userId: v.string(), // User who completed the habit
     completedAt: v.number(), // Timestamp of completion (Unix timestamp)
+    // IANA zone the completion's calendar day is read in. Absent on legacy rows, which are UTC-bucketed.
+    tz: v.optional(v.string()),
   })
     .index("by_habit", ["habitId"]) // Index to fetch all completions for a habit
     .index("by_user_and_date", ["userId", "completedAt"]), // Index for date-based queries

@@ -26,6 +26,8 @@ export interface ParsedHabit {
 
 export interface ParsedCompletion {
   completedAt: number;
+  /** IANA zone the completion was recorded in; absent for legacy UTC rows. */
+  tz?: string;
 }
 
 /**
@@ -104,8 +106,11 @@ function optionalArrayOf<T>(
 function parseCompletion(element: unknown): ParsedCompletion | null {
   if (!isRecord(element)) return null;
   const completedAt = optionalNumber(element, "completedAt");
-  if (isNumber(completedAt)) return { completedAt };
-  return null;
+  if (!isNumber(completedAt)) return null;
+  const tz = element.tz;
+  if (tz === undefined) return { completedAt };
+  if (typeof tz !== "string") return null;
+  return { completedAt, tz };
 }
 
 function parseHabit(element: unknown): ParsedHabit | null {

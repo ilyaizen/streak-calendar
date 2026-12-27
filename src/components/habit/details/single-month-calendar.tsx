@@ -4,6 +4,7 @@ import { DayCell } from "@/components/calendar/day-cell";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { getBackgroundColorClass } from "@/lib/colors";
+import { getCompletionCount } from "@/utils/completion-utils";
 import { addMonths, format, subMonths } from "date-fns";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { useTranslations } from "next-intl";
@@ -11,6 +12,8 @@ import { WEEKDAY_KEYS, monthNameKey } from "@/i18n/keys";
 import { useState } from "react";
 
 import { Id } from "@server/convex/_generated/dataModel";
+import { useTodayKey } from "@/hooks/use-today-key";
+import { addDays, parseDayKey } from "@server/convex/lib/local_day";
 
 /**
  * SingleMonthCalendar - A calendar component that displays and tracks habit completions for a single month
@@ -76,19 +79,14 @@ export function SingleMonthCalendar({
     return format(day, "yyyy-MM-dd");
   });
 
-  // Calculate valid date range (1 year from today)
-  const now = new Date();
-  const end = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 23, 59, 59, 999);
-  const start = new Date(end);
-  start.setFullYear(start.getFullYear() - 1);
-  const days = monthDays.filter((d) => {
-    const date = new Date(d);
-    return date >= start && date <= end;
-  });
+  // Valid range: the last year up to today, compared as calendar-day keys
+  const todayKey = useTodayKey();
+  const startKey = addDays(todayKey, -365);
+  const days = monthDays.filter((d) => d >= startKey && d <= todayKey);
 
   // Calculate padding days for proper grid alignment
-  const firstDay = new Date(monthDays[0]);
-  const lastDay = new Date(monthDays[monthDays.length - 1]);
+  const firstDay = parseDayKey(monthDays[0]);
+  const lastDay = parseDayKey(monthDays[monthDays.length - 1]);
   const startPadding = firstDay.getDay(); // Number of empty cells before first day
   const endPadding = 6 - lastDay.getDay(); // Number of empty cells after last day
   const emptyStartDays = Array(startPadding).fill(null);
@@ -168,22 +166,3 @@ export function SingleMonthCalendar({
   );
 }
 
-/**
- * Calculate the number of times a habit was completed on a specific date
- * @param date - The date to check in YYYY-MM-DD format
- * @param habitId - The ID of the habit to check
- * @param completions - Array of all habit completion records
- * @returns The number of times the habit was completed on the given date
- */
-function getCompletionCount(
-  date: string,
-  habitId: Id<"habits">,
-  completions: Array<{ habitId: Id<"habits">; completedAt: number }> | null | undefined
-): number {
-  if (!Array.isArray(completions)) return 0;
-
-  return completions.filter((completion) => {
-    const completionDate = new Date(completion.completedAt).toISOString().split("T")[0];
-    return completion.habitId === habitId && completionDate === date;
-  }).length;
-}

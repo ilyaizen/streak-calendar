@@ -9,6 +9,7 @@ import { monthNameKey, weekdayKey } from "@/i18n/keys";
 import { memo, useState } from "react";
 
 import { Id } from "@server/convex/_generated/dataModel";
+import { parseDayKey } from "@server/convex/lib/local_day";
 
 import { XIcon } from "../ui/x-icon";
 
@@ -68,7 +69,7 @@ export const DayCell = memo(
     const colorMatch = colorClass.match(/bg-(\w+)-500/);
     const fillClass = count > 0 && colorMatch ? getCompletionColorClass(colorClass, count) : "";
 
-    const dateObj = new Date(date);
+    const dateObj = parseDayKey(date);
     const formattedDate = t("dateFormat.short", {
       month: t(`monthNames.${monthNameKey(dateObj)}`),
       day: dateObj.getDate(),
@@ -133,7 +134,7 @@ export const DayCell = memo(
                         size === "small" ? "scale-90" : ""
                       }`}
                     >
-                      {label ?? new Date(date).getDate()}
+                      {label ?? parseDayKey(date).getDate()}
                     </span>
                   )}
                 </button>

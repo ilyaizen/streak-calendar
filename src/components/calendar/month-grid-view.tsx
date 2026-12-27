@@ -5,6 +5,7 @@ import { useTranslations } from "next-intl";
 import { WEEKDAY_KEYS, monthNameKey } from "@/i18n/keys";
 
 import { Id } from "@server/convex/_generated/dataModel";
+import { parseDayKey } from "@server/convex/lib/local_day";
 
 import { DayCell } from "./day-cell";
 
@@ -40,7 +41,7 @@ export function MonthGridCalendar({
   const t = useTranslations("calendar");
 
   // Calculate months to display based on the most recent date
-  const mostRecentDate = new Date(Math.max(...days.map((d) => new Date(d).getTime())));
+  const mostRecentDate = new Date(Math.max(...days.map((d) => parseDayKey(d).getTime())));
   const months: Record<string, string[]> = {};
   const monthsToShow = isMobile ? 1 : 3;
 
@@ -65,8 +66,8 @@ export function MonthGridCalendar({
   return (
     <div className="flex flex-wrap gap-x-6 gap-y-6">
       {sortedMonths.map(([monthKey, monthDays]) => {
-        const firstDay = new Date(monthDays[0]);
-        const lastDay = new Date(monthDays[monthDays.length - 1]);
+        const firstDay = parseDayKey(monthDays[0]);
+        const lastDay = parseDayKey(monthDays[monthDays.length - 1]);
         const startPadding = firstDay.getDay();
         const endPadding = 6 - lastDay.getDay();
         const monthName = t(`monthNames.${monthNameKey(firstDay)}`);

@@ -1,7 +1,9 @@
 import { useConvexAuth, useMutation, useQuery } from "convex/react";
 
 import { api } from "@server/convex/_generated/api";
+import { completionTimeForDay } from "@/utils/completion-utils";
 import { Doc, Id } from "@server/convex/_generated/dataModel";
+import { DAY_QUERY_MARGIN_MS } from "@server/convex/lib/local_day";
 
 const NO_COMPLETIONS: Doc<"completions">[] = [];
 
@@ -50,8 +52,8 @@ export function useCalendarData(startDate: Date, endDate: Date) {
     api.habits.getCompletions,
     isAuthenticated
       ? {
-          startDate: startDate.getTime(),
-          endDate: endDate.getTime(),
+          startDate: startDate.getTime() - DAY_QUERY_MARGIN_MS,
+          endDate: endDate.getTime() + DAY_QUERY_MARGIN_MS,
         }
       : "skip"
   );
@@ -183,16 +185,9 @@ export function useCalendarData(startDate: Date, endDate: Date) {
    * @param count - Target number of completions (0 removes all completions)
    */
   const handleToggleHabit = async (habitId: Id<"habits">, date: string, count: number) => {
-    // Check if the completion is for today
-    const today = new Date().toISOString().split("T")[0];
-    const isToday = date === today;
-
-    // Use current timestamp for today's completions, otherwise use the date's timestamp
-    const timestamp = isToday ? Date.now() : new Date(date).getTime();
-
     await markComplete({
       habitId,
-      completedAt: timestamp,
+      ...completionTimeForDay(date),
       count,
     });
   };

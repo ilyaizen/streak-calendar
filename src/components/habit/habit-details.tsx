@@ -16,6 +16,16 @@ import { useEffect, useMemo, useState } from "react";
 
 import { api } from "@server/convex/_generated/api";
 import { Id } from "@server/convex/_generated/dataModel";
+import {
+  DAY_QUERY_MARGIN_MS,
+  addDays,
+  completionDayKey,
+  currentTimeZone,
+  dayEndMs,
+  dayStartMs,
+} from "@server/convex/lib/local_day";
+import { useTodayKey } from "@/hooks/use-today-key";
+import { completionTimeForDay } from "@/utils/completion-utils";
 
 /**
  * HabitDetails Component
@@ -107,19 +117,21 @@ export function HabitDetails({ habit, calendar }: HabitDetailsProps) {
    * Calculate the date range for habit completions
    * Shows data for the last year up to current date
    */
-  const dateRange = useMemo(() => {
-    const now = new Date();
-    const end = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 23, 59, 59, 999);
-    const start = new Date(end);
-    start.setFullYear(start.getFullYear() - 1);
-
+  const todayKey = useTodayKey();
+  const dayWindow = useMemo(() => {
+    const tz = currentTimeZone();
+    const startKey = addDays(todayKey, -365);
     return {
-      startDate: start.getTime(),
-      endDate: end.getTime(),
+      startKey,
+      todayKey,
+      range: {
+        startDate: dayStartMs(startKey, tz) - DAY_QUERY_MARGIN_MS,
+        endDate: dayEndMs(todayKey, tz) + DAY_QUERY_MARGIN_MS,
+      },
     };
-  }, []);
+  }, [todayKey]);
 
-  const completions = useQuery(api.habits.getCompletions, dateRange);
+  const completions = useQuery(api.habits.getCompletions, dayWindow.range);
 
   /**
    * Processes completion data into a format suitable for calendar visualization
@@ -128,18 +140,15 @@ export function HabitDetails({ habit, calendar }: HabitDetailsProps) {
   const calendarData = useMemo(() => {
     if (!completions?.completions) return [];
 
-    const dates = new Map();
-    const start = new Date(dateRange.startDate);
-    const end = new Date(dateRange.endDate);
-
-    for (let d = new Date(start); d <= end; d.setDate(d.getDate() + 1)) {
-      dates.set(d.toISOString().split("T")[0], 0);
+    const dates = new Map<string, number>();
+    for (let key = dayWindow.startKey; key <= dayWindow.todayKey; key = addDays(key, 1)) {
+      dates.set(key, 0);
     }
 
     completions.completions
       .filter((completion) => completion.habitId === habit._id)
       .forEach((completion) => {
-        const date = new Date(completion.completedAt).toISOString().split("T")[0];
+        const date = completionDayKey(completion);
         if (dates.has(date)) {
           dates.set(date, (dates.get(date) || 0) + 1);
         }
@@ -159,7 +168,7 @@ export function HabitDetails({ habit, calendar }: HabitDetailsProps) {
         level,
       };
     });
-  }, [completions, habit._id, dateRange]);
+  }, [completions, habit._id, dayWindow]);
 
   /**
    * Handles habit updates
@@ -240,8 +249,7 @@ export function HabitDetails({ habit, calendar }: HabitDetailsProps) {
             completions={completions?.completions ?? []}
             onToggle={async (habitId, date, count) => {
               try {
-                const completedAt = new Date(date).getTime();
-                await markComplete({ habitId, completedAt, count });
+                await markComplete({ habitId, ...completionTimeForDay(date), count });
               } catch (error) {
                 if (showBillingError(error)) return;
                 toast({

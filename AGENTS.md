@@ -195,12 +195,11 @@ src/
 ## Known Issues
 
 The 2026-07 security audit items are fixed, and the Clerk, Tailwind 3, and Stripe-placeholder
-items are resolved (see `changelog.md`). Still open:
+items, the timezone day-bucketing issue, and the 40-day grid fetch are resolved (see
+`changelog.md`). No known issues are open.
 
-| #   | Issue                                                                                     | Severity | File(s)                                                     | Planned in  |
-| --- | ----------------------------------------------------------------------------------------- | -------- | ----------------------------------------------------------- | ----------- |
-| 1   | Timezone mixing (UTC frontend, local backend) — changes which day a completion belongs to | Major    | `convex/habits.ts`, `src/hooks/use-calendar-data.ts`        | unscheduled |
-| 2   | Grid view renders 365 day cells but only fetches 40 days of completions                   | Major    | `src/app/[locale]/calendar/page.tsx`                        | unscheduled |
+Completions carry an optional IANA `tz` set by the client. Days are bucketed in that zone;
+rows without `tz` (legacy) stay bucketed in UTC. Keep new date logic on `convex/lib/local_day.ts`.
 
 <!-- BEGIN:nextjs-agent-rules -->
 

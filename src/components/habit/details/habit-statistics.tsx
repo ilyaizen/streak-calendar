@@ -6,6 +6,13 @@ import { motion, useReducedMotion } from "framer-motion";
 import { useTranslations } from "next-intl";
 
 import { Id } from "@server/convex/_generated/dataModel";
+import {
+  addDays,
+  completionDayKey,
+  dayIndex,
+} from "@server/convex/lib/local_day";
+import { useTodayKey } from "@/hooks/use-today-key";
+import { habitDayKeys } from "@/utils/completion-utils";
 
 import { HabitAnalytics } from "./habit-analytics";
 
@@ -37,16 +44,11 @@ export function HabitStatistics({ habitId, colorTheme, completions }: HabitStati
   const totalCompletions = completions?.filter((c) => c.habitId === habitId).length ?? 0;
 
   // Calculate completions for the current month only
+  const todayKey = useTodayKey();
   const thisMonthCompletions =
-    completions?.filter((c) => {
-      const date = new Date(c.completedAt);
-      const now = new Date();
-      return (
-        c.habitId === habitId &&
-        date.getMonth() === now.getMonth() &&
-        date.getFullYear() === now.getFullYear()
-      );
-    }).length ?? 0;
+    completions?.filter(
+      (c) => c.habitId === habitId && completionDayKey(c).startsWith(todayKey.slice(0, 7))
+    ).length ?? 0;
 
   /**
    * Calculates the current streak of consecutive days the habit was completed
@@ -58,19 +60,11 @@ export function HabitStatistics({ habitId, colorTheme, completions }: HabitStati
   const currentStreak = (() => {
     if (!completions) return 0;
 
-    // Convert completion timestamps to date strings (YYYY-MM-DD format) and sort
-    const dates = completions
-      .filter((c) => c.habitId === habitId)
-      .map((c) => new Date(c.completedAt).toISOString().split("T")[0])
-      .sort();
+    const uniqueDates = habitDayKeys(completions, habitId);
+    if (uniqueDates.length === 0) return 0;
 
-    if (dates.length === 0) return 0;
-
-    const today = new Date().toISOString().split("T")[0];
-    const yesterday = new Date(Date.now() - 86400000).toISOString().split("T")[0];
-
-    // Remove duplicate dates to ensure accurate streak counting
-    const uniqueDates = [...new Set(dates)];
+    const today = todayKey;
+    const yesterday = addDays(today, -1);
 
     // Break streak if neither today nor yesterday has a completion
     if (!uniqueDates.includes(today) && !uniqueDates.includes(yesterday)) {
@@ -80,11 +74,8 @@ export function HabitStatistics({ habitId, colorTheme, completions }: HabitStati
     // Count consecutive days backwards from the most recent completion
     let streak = 0;
     for (let i = uniqueDates.length - 1; i >= 0; i--) {
-      const date = new Date(uniqueDates[i]);
-
       if (i < uniqueDates.length - 1) {
-        const prevDate = new Date(uniqueDates[i + 1]);
-        const dayDiff = Math.floor((prevDate.getTime() - date.getTime()) / (1000 * 60 * 60 * 24));
+        const dayDiff = dayIndex(uniqueDates[i + 1]) - dayIndex(uniqueDates[i]);
 
         // Break if there's a gap larger than 1 day
         if (dayDiff > 1) break;
@@ -103,22 +94,16 @@ export function HabitStatistics({ habitId, colorTheme, completions }: HabitStati
   const offStreak = (() => {
     if (!completions || currentStreak > 0) return 0;
 
-    const dates = completions
-      .filter((c) => c.habitId === habitId)
-      .map((c) => new Date(c.completedAt).toISOString().split("T")[0])
-      .sort();
+    const dates = habitDayKeys(completions, habitId);
+    const today = todayKey;
 
     // If no completions exist, count days since start of month
     if (dates.length === 0) {
-      const today = new Date();
-      const startOfMonth = new Date(today.getFullYear(), today.getMonth(), 1);
-      return Math.floor((today.getTime() - startOfMonth.getTime()) / (1000 * 60 * 60 * 24)) + 1;
+      return dayIndex(today) - dayIndex(`${today.slice(0, 8)}01`) + 1;
     }
 
     // Calculate days since last completion
-    const lastCompletionDate = new Date(dates[dates.length - 1]);
-    const today = new Date();
-    return Math.floor((today.getTime() - lastCompletionDate.getTime()) / (1000 * 60 * 60 * 24));
+    return dayIndex(today) - dayIndex(dates[dates.length - 1]);
   })();
 
   return (

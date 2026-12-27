@@ -29,6 +29,11 @@ All notable changes to this project will be documented in this file.
 
 ### Fixed
 
+- Completions are bucketed into the user's calendar day, not UTC. The client records the
+  IANA zone (`tz`) with each completion, and timers count on the day they started. Rows
+  written before this change have no zone and keep their UTC day, so no displayed day moves.
+  Import and export carry `tz` too. The grid and streak/statistics views use the same day
+  keys (fixes Known Issues #1; #2 was already resolved by STR-03).
 - Header user menu shows the email initial, or a user icon, when a signed-in account has no
   name or photo; it previously rendered an empty circle.
 

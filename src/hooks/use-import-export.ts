@@ -188,14 +188,14 @@ export function useImportExport() {
       // 2. Chunked history write with progress and bounded retry per slice.
       let imported = 0;
       for (const habit of result.habits) {
-        for (let offset = 0; offset < habit.completedAt.length; offset += CHUNK_SIZE) {
-          const slice = habit.completedAt.slice(offset, offset + CHUNK_SIZE);
+        for (let offset = 0; offset < habit.completions.length; offset += CHUNK_SIZE) {
+          const slice = habit.completions.slice(offset, offset + CHUNK_SIZE);
           let retries = 0;
           for (;;) {
             try {
               const chunk = await importCompletionsChunk({
                 habitId: habit.habitId,
-                completedAt: slice,
+                completions: slice,
               });
               imported += chunk.imported;
               break;

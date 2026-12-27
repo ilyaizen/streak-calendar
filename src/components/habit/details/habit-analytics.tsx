@@ -19,6 +19,13 @@ import {
 import { Bar, Line } from "react-chartjs-2";
 
 import { Id } from "@server/convex/_generated/dataModel";
+import {
+  addDays,
+  completionDayKey,
+  dayIndex,
+  parseDayKey,
+} from "@server/convex/lib/local_day";
+import { useTodayKey } from "@/hooks/use-today-key";
 
 /**
  * HabitAnalytics Component
@@ -107,6 +114,7 @@ interface HabitAnalyticsProps {
 }
 
 export function HabitAnalytics({ colorTheme, completions }: HabitAnalyticsProps) {
+  const todayKey = useTodayKey();
   const t = useTranslations("dialogs.habit.details.analytics");
   /**
    * Calculates streak history including both active streaks and off periods
@@ -116,39 +124,25 @@ export function HabitAnalytics({ colorTheme, completions }: HabitAnalyticsProps)
   function calculateStreakHistory(completions: HabitAnalyticsProps["completions"]) {
     if (!completions) return { labels: [], activeData: [], offData: [] };
 
-    // Convert timestamps to date strings and sort chronologically
-    const dates = completions
-      .map((c) => new Date(c.completedAt).toISOString().split("T")[0])
-      .sort();
-    const uniqueDates = [...new Set(dates)];
+    // Sorted unique calendar-day keys in each completion's own zone
+    const uniqueDates = [...new Set(completions.map((c) => completionDayKey(c)))].sort();
     const streaks: { date: string; length: number; type: "active" | "off" }[] = [];
 
     if (uniqueDates.length === 0) return { labels: [], activeData: [], offData: [] };
 
-    // Initialize streak tracking
     let currentStreak = 1;
     let streakStartDate = uniqueDates[0];
 
     // Check for initial off-streak before first completion
-    const firstCompletionDate = new Date(uniqueDates[0]);
-    const today = new Date();
-    today.setHours(0, 0, 0, 0);
-    const daysSinceStart = Math.floor(
-      (firstCompletionDate.getTime() - today.getTime()) / (1000 * 60 * 60 * 24)
-    );
+    const daysSinceStart = dayIndex(uniqueDates[0]) - dayIndex(todayKey);
     if (daysSinceStart < -1) {
-      streaks.push({
-        date: today.toISOString().split("T")[0],
-        length: Math.abs(daysSinceStart),
-        type: "off",
-      });
+      streaks.push({ date: todayKey, length: Math.abs(daysSinceStart), type: "off" });
     }
 
     // Calculate streaks by analyzing consecutive dates
     for (let i = 1; i < uniqueDates.length; i++) {
-      const curr = new Date(uniqueDates[i]);
-      const prev = new Date(uniqueDates[i - 1]);
-      const dayDiff = Math.floor((curr.getTime() - prev.getTime()) / (1000 * 60 * 60 * 24));
+      const prev = uniqueDates[i - 1];
+      const dayDiff = dayIndex(uniqueDates[i]) - dayIndex(prev);
 
       if (dayDiff === 1) {
         currentStreak++;
@@ -157,11 +151,7 @@ export function HabitAnalytics({ colorTheme, completions }: HabitAnalyticsProps)
         streaks.push({ date: streakStartDate, length: currentStreak, type: "active" });
         // Add the off streak if there was a gap
         if (dayDiff > 1) {
-          streaks.push({
-            date: new Date(prev.getTime() + 86400000).toISOString().split("T")[0],
-            length: dayDiff - 1,
-            type: "off",
-          });
+          streaks.push({ date: addDays(prev, 1), length: dayDiff - 1, type: "off" });
         }
         currentStreak = 1;
         streakStartDate = uniqueDates[i];
@@ -171,16 +161,10 @@ export function HabitAnalytics({ colorTheme, completions }: HabitAnalyticsProps)
     streaks.push({ date: streakStartDate, length: currentStreak, type: "active" });
 
     // Check if there's a final off-streak after the last completion
-    const lastCompletionDate = new Date(uniqueDates[uniqueDates.length - 1]);
-    const daysSinceLastCompletion = Math.floor(
-      (today.getTime() - lastCompletionDate.getTime()) / (1000 * 60 * 60 * 24)
-    );
+    const last = uniqueDates[uniqueDates.length - 1];
+    const daysSinceLastCompletion = dayIndex(todayKey) - dayIndex(last);
     if (daysSinceLastCompletion > 1) {
-      streaks.push({
-        date: new Date(lastCompletionDate.getTime() + 86400000).toISOString().split("T")[0],
-        length: daysSinceLastCompletion - 1,
-        type: "off",
-      });
+      streaks.push({ date: addDays(last, 1), length: daysSinceLastCompletion - 1, type: "off" });
     }
 
     // Get last 10 streaks for better visibility
@@ -188,7 +172,7 @@ export function HabitAnalytics({ colorTheme, completions }: HabitAnalyticsProps)
 
     return {
       labels: lastStreaks.map((s) =>
-        new Date(s.date).toLocaleDateString("default", { month: "short", day: "numeric" })
+        parseDayKey(s.date).toLocaleDateString("default", { month: "short", day: "numeric" })
       ),
       activeData: lastStreaks.map((s) => (s.type === "active" ? s.length : null)),
       offData: lastStreaks.map((s) => (s.type === "off" ? s.length : null)),
@@ -210,8 +194,7 @@ export function HabitAnalytics({ colorTheme, completions }: HabitAnalyticsProps)
     const counts = Array.from({ length: 7 }, () => 0);
 
     completions.forEach((c) => {
-      const dayIndex = new Date(c.completedAt).getDay();
-      counts[dayIndex]++;
+      counts[parseDayKey(completionDayKey(c)).getDay()]++;
     });
 
     return {
@@ -230,8 +213,7 @@ export function HabitAnalytics({ colorTheme, completions }: HabitAnalyticsProps)
 
     const monthlyData = completions.reduce<Record<string, number>>(
       (acc, c) => {
-        const date = new Date(c.completedAt);
-        const key = `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}`;
+        const key = completionDayKey(c).slice(0, 7);
         acc[key] = (acc[key] || 0) + 1;
         return acc;
       },

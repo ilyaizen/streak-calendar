@@ -4,6 +4,7 @@ import { weekdayKey } from "@/i18n/keys";
 import { useEffect, useRef } from "react";
 
 import { Id } from "@server/convex/_generated/dataModel";
+import { parseDayKey } from "@server/convex/lib/local_day";
 
 import { DayCell } from "./day-cell";
 
@@ -49,7 +50,7 @@ export function MonthRowStrip({
     <div ref={scrollRef} className="overflow-x-auto pb-1">
       <div className="flex w-max gap-px">
         {days.map((date) => {
-          const dayOfWeek = weekdayKey(new Date(date));
+          const dayOfWeek = weekdayKey(parseDayKey(date));
           return (
             <div key={date} className="flex w-6 flex-col items-center gap-1">
               <span className="text-[10px] font-medium text-muted-foreground">

@@ -30,7 +30,7 @@ layouts. Import then matches habits by name again, doubling the error.
           "name": "Stretch",
           "position": 1,
           "timerDuration": 300,
-          "completions": [{ "completedAt": 1730001000000 }],
+          "completions": [{ "completedAt": 1730001000000, "tz": "Europe/Berlin" }],
         },
       ],
     },

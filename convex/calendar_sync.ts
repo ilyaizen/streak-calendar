@@ -2,6 +2,7 @@ import { getAuthUserId } from "@convex-dev/auth/server";
 import { v } from "convex/values";
 
 import { Id } from "./_generated/dataModel";
+import { assertValidTimeZone } from "./lib/local_day";
 import { assertCalendarWritable, assertCanAddCalendars, loadCalendarState } from "./entitlements";
 import { mutation, query } from "./_generated/server";
 
@@ -85,7 +86,7 @@ export const exportCompletions = query({
 
         const encodedName = encodeURIComponent(habitName);
         const habitCompletions = completionsByHabit.get(encodedName) || [];
-        habitCompletions.push({ completedAt: completion.completedAt });
+        habitCompletions.push({ completedAt: completion.completedAt, tz: completion.tz });
         completionsByHabit.set(encodedName, habitCompletions);
       }
 
@@ -96,6 +97,16 @@ export const exportCompletions = query({
     }
   },
 });
+
+const completionArg = v.object({ completedAt: v.number(), tz: v.optional(v.string()) });
+
+/** Validates each imported zone and keeps the instant and zone pair. */
+function toImportedCompletions(completions: Array<{ completedAt: number; tz?: string }>) {
+  return completions.map((c) => {
+    assertValidTimeZone(c.tz);
+    return { completedAt: c.completedAt, tz: c.tz };
+  });
+}
 
 /**
  * Imports calendar data with habits and completions.
@@ -123,7 +134,7 @@ export const importData = mutation({
               name: v.string(),
               timerDuration: v.optional(v.number()),
               position: v.optional(v.number()),
-              completions: v.array(v.object({ completedAt: v.number() })),
+              completions: v.array(completionArg),
             })
           ),
         })
@@ -134,7 +145,7 @@ export const importData = mutation({
     habits: v.array(
       v.object({
         habitId: v.id("habits"),
-        completedAt: v.array(v.number()),
+        completions: v.array(completionArg),
       })
     ),
   }),
@@ -174,7 +185,10 @@ export const importData = mutation({
       (a, b) => (a.position ?? Infinity) - (b.position ?? Infinity)
     );
 
-    const importedHabits: Array<{ habitId: Id<"habits">; completedAt: number[] }> = [];
+    const importedHabits: Array<{
+      habitId: Id<"habits">;
+      completions: Array<{ completedAt: number; tz?: string }>;
+    }> = [];
 
     for (const calendarData of sortedCalendars) {
       const existingCalendar = existingCalendars.find((cal) => cal.name === calendarData.name);
@@ -222,7 +236,7 @@ export const importData = mutation({
           if (completions.length > 0) {
             importedHabits.push({
               habitId,
-              completedAt: completions.map((c) => c.completedAt),
+              completions: toImportedCompletions(completions),
             });
           }
         }
@@ -253,7 +267,7 @@ export const importData = mutation({
           if (habitData.completions.length > 0) {
             importedHabits.push({
               habitId,
-              completedAt: habitData.completions.map((c) => c.completedAt),
+              completions: toImportedCompletions(habitData.completions),
             });
           }
         }
@@ -281,7 +295,7 @@ const COMPLETIONS_PER_CHUNK = 1000;
 export const importCompletionsChunk = mutation({
   args: {
     habitId: v.id("habits"),
-    completedAt: v.array(v.number()),
+    completions: v.array(completionArg),
   },
   returns: v.object({
     imported: v.number(),
@@ -301,10 +315,10 @@ export const importCompletionsChunk = mutation({
     const state = await loadCalendarState(ctx, userId);
     assertCalendarWritable(state, habit.calendarId);
 
-    if (args.completedAt.length > COMPLETIONS_PER_CHUNK) {
+    if (args.completions.length > COMPLETIONS_PER_CHUNK) {
       throw new Error(`Chunk too large (max ${COMPLETIONS_PER_CHUNK} completions per call)`);
     }
-    if (args.completedAt.length === 0) return { imported: 0, hasMore: false };
+    if (args.completions.length === 0) return { imported: 0, hasMore: false };
 
     const existingForHabit = await ctx.db
       .query("completions")
@@ -312,17 +326,19 @@ export const importCompletionsChunk = mutation({
       .collect();
     const existingTimes = new Set(existingForHabit.map((c) => c.completedAt));
 
-    const newTimes = args.completedAt.filter((t) => !existingTimes.has(t));
+    const fresh = args.completions.filter((c) => !existingTimes.has(c.completedAt));
     await Promise.all(
-      newTimes.map((completedAt) =>
-        ctx.db.insert("completions", {
+      fresh.map((c) => {
+        assertValidTimeZone(c.tz);
+        return ctx.db.insert("completions", {
           habitId: args.habitId,
           userId,
-          completedAt,
-        })
-      )
+          completedAt: c.completedAt,
+          tz: c.tz,
+        });
+      })
     );
 
-    return { imported: newTimes.length, hasMore: false };
+    return { imported: fresh.length, hasMore: false };
   },
 });

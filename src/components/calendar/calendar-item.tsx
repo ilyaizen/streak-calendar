@@ -6,6 +6,8 @@ import { useTranslations } from "next-intl";
 import { useState } from "react";
 
 import { Id } from "@server/convex/_generated/dataModel";
+import { useTodayKey } from "@/hooks/use-today-key";
+import { getCompletionCount } from "@/utils/completion-utils";
 
 import { MonthGridCalendar } from "./month-grid-view";
 import { MonthRowStrip } from "./month-row-view";
@@ -63,6 +65,8 @@ export const CalendarItem = ({
     }
   };
 
+  const today = useTodayKey();
+
   if (habits.length === 0) {
     return (
       <div className="flex flex-col items-start gap-3 rounded-lg border border-dashed p-6">
@@ -74,18 +78,13 @@ export const CalendarItem = ({
     );
   }
 
-  const today = new Date().toISOString().split("T")[0];
   const sortedHabits = [...habits].sort((a, b) => (a.position ?? 0) - (b.position ?? 0));
 
   return (
     <CalendarLockProvider value={locked}>
       <div className={cn("grid gap-4", sortedHabits.length > 1 && "md:grid-cols-2")}>
         {sortedHabits.map((habit) => {
-          const todayCount = completions.filter(
-            (c) =>
-              c.habitId === habit._id &&
-              new Date(c.completedAt).toISOString().split("T")[0] === today
-          ).length;
+          const todayCount = getCompletionCount(today, habit._id, completions);
           const updatingDate = updating?.habitId === habit._id ? updating.date : null;
 
           return (

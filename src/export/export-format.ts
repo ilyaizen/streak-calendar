@@ -80,7 +80,7 @@ export function habitStableId(
   return `hab:${stableKey([calendarId, name, String(position ?? 0)])}`;
 }
 
-export type ExportedCompletion = { completedAt: number };
+export type ExportedCompletion = { completedAt: number; tz?: string };
 
 export type ExportedHabitV2 = {
   stableId: string;

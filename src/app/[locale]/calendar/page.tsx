@@ -1,6 +1,7 @@
 "use client";
 
 import { AuthenticationWrapper } from "@/components/authentication-wrapper";
+import { BillingPanel } from "@/components/billing/billing-panel";
 import { CalendarContainer } from "@/components/calendar/calendar-container";
 import { ImportExport } from "@/components/calendar/import-export";
 import { useCalendarData } from "@/hooks/use-calendar-data";
@@ -50,6 +51,7 @@ export default function CalendarPage() {
     <div className="container mx-auto max-w-7xl pt-16">
       <AuthenticationWrapper>
         <>
+          <BillingPanel />
           {/* Main calendar container with row/grid view toggle */}
           <MemoizedCalendarContainer
             calendarView={view}

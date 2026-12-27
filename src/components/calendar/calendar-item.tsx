@@ -1,3 +1,4 @@
+import { CalendarLockProvider, ReadOnlyBadge, useIsCalendarLocked } from "@/components/calendar/calendar-lock";
 import { Button } from "@/components/ui/button";
 import { useRouter } from "@/i18n/routing";
 import { useTranslations } from "next-intl";
@@ -66,6 +67,7 @@ export const CalendarItem = ({
 }: CalendarItemProps) => {
   const t = useTranslations("calendar");
   const router = useRouter();
+  const locked = useIsCalendarLocked(calendar._id);
 
   // Ensure color theme has proper Tailwind prefix
   const colorTheme = calendar.colorTheme.startsWith("bg-")
@@ -73,6 +75,7 @@ export const CalendarItem = ({
     : `bg-${calendar.colorTheme}-500`;
 
   return (
+    <CalendarLockProvider value={locked}>
     <div className="space-y-8">
       {/* Calendar Header - Displays calendar name with themed underline decoration */}
       <div className="flex justify-center">
@@ -89,6 +92,7 @@ export const CalendarItem = ({
             {calendar.name}
           </h2>
         </div>
+        {locked && <ReadOnlyBadge />}
       </div>
 
       {/* Calendar Content - Shows empty state or habits based on view mode */}
@@ -96,7 +100,7 @@ export const CalendarItem = ({
         // Empty state when no habits exist
         <div className="flex w-full flex-col items-center justify-center space-y-8 pb-16">
           <p className="text-sm text-muted-foreground">{t("emptyState.noHabits")}</p>
-          <Button size="sm" onClick={onAddHabit}>
+          <Button size="sm" disabled={locked} onClick={onAddHabit}>
             {t("controls.addHabit")}
           </Button>
         </div>
@@ -111,6 +115,7 @@ export const CalendarItem = ({
           onToggle={onToggleHabit}
           onEditHabit={onEditHabit}
           onAddHabit={onAddHabit}
+          locked={locked}
         />
       ) : (
         // Month Grid View - Displays habits in a grid layout
@@ -123,8 +128,10 @@ export const CalendarItem = ({
           onToggle={onToggleHabit}
           onEditHabit={onEditHabit}
           onAddHabit={onAddHabit}
+          locked={locked}
         />
       )}
     </div>
+    </CalendarLockProvider>
   );
 };

@@ -1,5 +1,6 @@
 "use client";
 
+import { useCalendarLocked } from "@/components/calendar/calendar-lock";
 import { Button } from "@/components/ui/button";
 import { CompleteTimer } from "@/components/ui/complete-timer";
 import { ConfettiButton } from "@/components/ui/confetti";
@@ -45,9 +46,11 @@ export function CompleteControls({
   variant = "default",
   timerDuration,
   onComplete,
-  disabled = false,
+  disabled: disabledProp = false,
   habitId,
 }: CompleteControlsProps) {
+  const locked = useCalendarLocked();
+  const disabled = disabledProp || locked;
   const t = useTranslations("calendar.controls");
   const confettiShape = useMemo(() => confettiLib.shapeFromPath(xIconPath), []);
 

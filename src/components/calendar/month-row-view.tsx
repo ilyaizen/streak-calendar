@@ -48,6 +48,8 @@ interface MonthRowViewProps {
   }>;
   /** Callback for adding a new habit */
   onAddHabit: () => void;
+  /** Whether the calendar is read-only on the current plan */
+  locked: boolean;
 }
 
 /**
@@ -62,6 +64,7 @@ export function MonthRowView({
   onEditHabit,
   habits,
   onAddHabit,
+  locked,
 }: MonthRowViewProps) {
   const locale = useLocale();
   const t = useTranslations("calendar");
@@ -168,7 +171,7 @@ export function MonthRowView({
                 {/* Editable habit name with hover effects - direction aware */}
                 <div
                   className={`absolute flex w-24 cursor-pointer select-none items-start md:w-48 ${isRTL ? "right-0" : "left-0"}`}
-                  onClick={() => onEditHabit(habit)}
+                  onClick={locked ? undefined : () => onEditHabit(habit)}
                 >
                   <div className="relative flex items-center">
                     <div className="flex items-baseline bg-card">
@@ -177,7 +180,7 @@ export function MonthRowView({
                           "bg-",
                           "decoration-"
                         )}/30 hover:text-muted-foreground hover:no-underline`}
-                        onClick={() => onEditHabit(habit)}
+                        onClick={locked ? undefined : () => onEditHabit(habit)}
                       >
                         <span className="cursor-pointer truncate">{habit.name}</span>
                       </h3>
@@ -214,7 +217,7 @@ export function MonthRowView({
       </div>
       {/* Add new habit button */}
       <div className={`mt-px flex ${isRTL ? "justify-end" : "justify-end"}`}>
-        <Button className="h-[24px] w-24 text-xs" size="sm" onClick={onAddHabit}>
+        <Button className="h-[24px] w-24 text-xs" size="sm" disabled={locked} onClick={onAddHabit}>
           {t("controls.new")}
         </Button>
       </div>

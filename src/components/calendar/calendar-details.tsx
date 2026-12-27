@@ -1,5 +1,7 @@
 "use client";
 
+import { useBillingErrorToast } from "@/components/billing/billing-error-toast";
+import { CalendarLockProvider, ReadOnlyBadge, useIsCalendarLocked } from "@/components/calendar/calendar-lock";
 import { CalendarBackNavigation } from "@/components/calendar/details/calendar-back-navigation";
 import { CalendarDeleteDialog } from "@/components/calendar/details/calendar-delete-dialog";
 import { CalendarEditForm } from "@/components/calendar/details/calendar-edit-form";
@@ -48,6 +50,9 @@ export function CalendarDetails({ calendarId }: CalendarDetailsProps) {
   const updateCalendar = useMutation(api.calendars.update);
   const deleteCalendar = useMutation(api.calendars.remove);
 
+  const locked = useIsCalendarLocked(calendarId);
+  const showBillingError = useBillingErrorToast();
+
   if (!calendar) return null;
 
   const handleSave = async () => {
@@ -62,6 +67,7 @@ export function CalendarDetails({ calendarId }: CalendarDetailsProps) {
       toast({ description: "Calendar updated successfully" });
       router.push("/calendar");
     } catch (error) {
+      if (showBillingError(error)) return;
       toast({
         description: `Failed to update calendar: ${error instanceof Error ? error.message : "Unknown error"}`,
         variant: "destructive",
@@ -85,11 +91,13 @@ export function CalendarDetails({ calendarId }: CalendarDetailsProps) {
   };
 
   return (
+    <CalendarLockProvider value={locked}>
     <div className="mx-auto max-w-7xl">
       <CalendarBackNavigation />
 
       <div className="text-center">
         <h1 className="mb-8 text-2xl font-bold">{name}</h1>
+        {locked && <ReadOnlyBadge />}
       </div>
 
       <CalendarHabitsList habits={habits} />
@@ -113,5 +121,6 @@ export function CalendarDetails({ calendarId }: CalendarDetailsProps) {
         calendarName={name}
       />
     </div>
+    </CalendarLockProvider>
   );
 }

@@ -8,6 +8,7 @@
  */
 "use client";
 
+import { useCalendarLocked } from "@/components/calendar/calendar-lock";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -111,6 +112,7 @@ export function HabitEditForm({
   onSave,
   onDelete,
 }: HabitEditFormProps) {
+  const locked = useCalendarLocked();
   const t = useTranslations("dialogs");
 
   return (
@@ -201,7 +203,7 @@ export function HabitEditForm({
             <Button variant="destructive" onClick={onDelete}>
               {t("habit.edit.actions.delete")}
             </Button>
-            <Button onClick={onSave} className="flex-1">
+            <Button onClick={onSave} disabled={locked} className="flex-1">
               {t("habit.edit.actions.save")}
             </Button>
           </div>

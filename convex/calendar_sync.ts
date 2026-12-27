@@ -3,6 +3,7 @@ import { getAuthUserId } from "@convex-dev/auth/server";
 import { v } from "convex/values";
 
 import { Id } from "./_generated/dataModel";
+import { assertCalendarWritable, assertCanAddCalendars, loadCalendarState } from "./entitlements";
 import { mutation, query } from "./_generated/server";
 
 /**
@@ -160,10 +161,14 @@ export const importData = mutation({
       })),
     }));
 
-    const existingCalendars = await ctx.db
-      .query("calendars")
-      .filter((q) => q.eq(q.field("userId"), userId))
-      .collect();
+    const state = await loadCalendarState(ctx, userId);
+    const existingCalendars = state.calendars;
+
+    // Calendars matched by name are updated in place; the rest are created.
+    const newCalendarCount = cleanedCalendars.filter(
+      (calendar) => !existingCalendars.some((existing) => existing.name === calendar.name)
+    ).length;
+    assertCanAddCalendars(state, newCalendarCount);
 
     // Continue with the rest of the import using cleanedCalendars
     const sortedCalendars = [...cleanedCalendars].sort(
@@ -179,6 +184,7 @@ export const importData = mutation({
 
       if (calendarId) {
         // Update existing calendar
+        assertCalendarWritable(state, calendarId);
         await ctx.db.patch(calendarId, {
           colorTheme: calendarData.colorTheme,
           position: calendarData.position,
@@ -295,6 +301,9 @@ export const importCompletionsChunk = mutation({
     if (!habit || habit.userId !== userId) {
       throw new Error("Habit not found");
     }
+
+    const state = await loadCalendarState(ctx, userId);
+    assertCalendarWritable(state, habit.calendarId);
 
     if (args.completedAt.length > COMPLETIONS_PER_CHUNK) {
       throw new Error(`Chunk too large (max ${COMPLETIONS_PER_CHUNK} completions per call)`);

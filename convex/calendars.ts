@@ -1,6 +1,7 @@
 import { getAuthUserId } from "@convex-dev/auth/server";
 import { v } from "convex/values";
 
+import { assertCalendarWritable, assertCanAddCalendars, loadCalendarState } from "./entitlements";
 import { mutation, query } from "./_generated/server";
 
 /**
@@ -52,17 +53,15 @@ export const create = mutation({
     const userId = await getAuthUserId(ctx);
     if (userId === null) throw new Error("Not authenticated");
 
-    // Position is 1-based and determined by number of existing calendars
-    const existingCalendars = await ctx.db
-      .query("calendars")
-      .filter((q) => q.eq(q.field("userId"), userId))
-      .collect();
+    const state = await loadCalendarState(ctx, userId);
+    assertCanAddCalendars(state, 1);
 
+    // Position is 1-based and determined by number of existing calendars
     return await ctx.db.insert("calendars", {
       name: args.name,
       userId,
       colorTheme: args.colorTheme,
-      position: existingCalendars.length + 1,
+      position: state.count + 1,
     });
   },
 });
@@ -166,10 +165,9 @@ export const update = mutation({
       throw new Error("Not authorized");
     }
 
-    const allCalendars = await ctx.db
-      .query("calendars")
-      .filter((q) => q.eq(q.field("userId"), userId))
-      .collect();
+    const state = await loadCalendarState(ctx, userId);
+    assertCalendarWritable(state, args.id);
+    const allCalendars = state.calendars;
 
     // Handle position updates if position changed
     if (calendar.position !== args.position) {
@@ -183,11 +181,13 @@ export const update = mutation({
         if (oldPosition < newPosition) {
           // Moving down: shift affected calendars up
           if (currentPosition > oldPosition && currentPosition <= newPosition) {
+            assertCalendarWritable(state, otherCalendar._id);
             await ctx.db.patch(otherCalendar._id, { position: currentPosition - 1 });
           }
         } else {
           // Moving up: shift affected calendars down
           if (currentPosition >= newPosition && currentPosition < oldPosition) {
+            assertCalendarWritable(state, otherCalendar._id);
             await ctx.db.patch(otherCalendar._id, { position: currentPosition + 1 });
           }
         }

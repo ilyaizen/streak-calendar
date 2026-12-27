@@ -5,6 +5,7 @@ import authEmail from "@convex-dev/auth/components/email/convex.config";
 import authGithub from "@convex-dev/auth/components/github/convex.config";
 import authGoogle from "@convex-dev/auth/components/google/convex.config";
 import resend from "@convex-dev/resend/convex.config";
+import polar from "@convex-dev/polar/convex.config.js";
 
 const app = defineApp({
   env: {
@@ -12,12 +13,20 @@ const app = defineApp({
     AUTH_GOOGLE_CLIENT_SECRET: v.string(),
     AUTH_GITHUB_CLIENT_ID: v.string(),
     AUTH_GITHUB_CLIENT_SECRET: v.string(),
+    POLAR_ORGANIZATION_TOKEN: v.string(),
+    POLAR_SERVER: v.optional(v.union(v.literal("sandbox"), v.literal("production"))),
   },
 });
 
 app.use(authCore);
 app.use(authEmail);
 app.use(resend);
+app.use(polar, {
+  env: {
+    POLAR_ORGANIZATION_TOKEN: app.env.POLAR_ORGANIZATION_TOKEN,
+    POLAR_SERVER: app.env.POLAR_SERVER,
+  },
+});
 app.use(authGoogle, {
   httpPrefix: "/oauth/google",
   env: {

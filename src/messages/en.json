@@ -137,6 +137,20 @@
     "getStarted": "Get Started",
     "goToCalendar": "Go to Calendar"
   },
+  "billing": {
+    "summary": "{count} of {limit} calendars used",
+    "locked": "{count} calendars are read-only. Delete some or upgrade to unlock them.",
+    "limitReached": "Calendar limit reached.",
+    "upgrade": "Upgrade to Premium, $3/month",
+    "manage": "Manage subscription",
+    "error": "Something went wrong. Please try again.",
+    "readOnly": "Read-only",
+    "lockedToast": "This calendar is read-only on your plan.",
+    "limitReachedToast": "You've reached your calendar limit.",
+    "upgradeLink": "Upgrade",
+    "checkoutPending": "Your payment went through. Activating your subscription; this updates automatically.",
+    "checkoutSuccess": "Thanks for subscribing!"
+  },
   "pricing": {
     "title": "Unlock Your Potential",
     "subtitle": "Flexible plans designed to help you achieve your goals.",
@@ -150,7 +164,7 @@
       "free": {
         "name": "Free",
         "description": "Perfect for regular users",
-        "features": ["Up to 3 calendars", "Up to 3 habits per calendar", "90-day history"],
+        "features": ["Up to 4 calendars", "Unlimited habits per calendar", "All data kept if you downgrade"],
         "cta": "Sign Up for Free",
         "noCreditCard": "No credit card required"
       },
@@ -158,13 +172,11 @@
         "name": "Premium",
         "description": "For power users",
         "features": [
-          "Unlimited calendars",
+          "Up to 50 calendars",
           "Unlimited habits per calendar",
-          "Unlimited history",
-          "Priority support"
+          "All data kept if you cancel"
         ],
-        "cta": "Coming Soon",
-        "comingSoonMessage": "Premium features will be available soon to help cover hosting and service costs. Feel free to self-host for unlimited access."
+        "cta": "Upgrade to Premium"
       }
     },
     "comingSoon": "Coming Soon",

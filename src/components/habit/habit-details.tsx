@@ -1,5 +1,7 @@
 "use client";
 
+import { useBillingErrorToast } from "@/components/billing/billing-error-toast";
+import { CalendarLockProvider, ReadOnlyBadge, useIsCalendarLocked } from "@/components/calendar/calendar-lock";
 import { HabitActivityCalendar } from "@/components/habit/details/habit-activity-calendar";
 import { HabitBackNavigation } from "@/components/habit/details/habit-back-navigation";
 import { HabitDeleteDialog } from "@/components/habit/details/habit-delete-dialog";
@@ -159,6 +161,8 @@ export function HabitDetails({ habit, calendar }: HabitDetailsProps) {
    * Handles habit updates
    * Validates input and shows success/error toasts
    */
+  const showBillingError = useBillingErrorToast();
+
   const handleSave = async () => {
     if (!name.trim()) return;
     try {
@@ -172,6 +176,7 @@ export function HabitDetails({ habit, calendar }: HabitDetailsProps) {
       toast({ description: "Habit updated successfully" });
       router.push("/calendar");
     } catch (error) {
+      if (showBillingError(error)) return;
       toast({
         description: `Failed to update habit: ${error instanceof Error ? error.message : "Unknown error"}`,
         variant: "destructive",
@@ -198,8 +203,10 @@ export function HabitDetails({ habit, calendar }: HabitDetailsProps) {
     }
   };
 
+  const locked = useIsCalendarLocked(calendar._id);
+
   return (
-    <>
+    <CalendarLockProvider value={locked}>
       <HabitBackNavigation />
 
       {/* Habit header with name and timer duration */}
@@ -208,6 +215,7 @@ export function HabitDetails({ habit, calendar }: HabitDetailsProps) {
           {name}
           {timerDuration && <span className="ml-2 text-muted-foreground">({timerDuration}m)</span>}
         </h1>
+        {locked && <ReadOnlyBadge />}
       </div>
 
       {/* Main content layout with responsive grid */}
@@ -223,6 +231,7 @@ export function HabitDetails({ habit, calendar }: HabitDetailsProps) {
                 const completedAt = new Date(date).getTime();
                 await markComplete({ habitId, completedAt, count });
               } catch (error) {
+                if (showBillingError(error)) return;
                 toast({
                   description: `Failed to update completion: ${error instanceof Error ? error.message : "Unknown error"}`,
                   variant: "destructive",
@@ -271,6 +280,6 @@ export function HabitDetails({ habit, calendar }: HabitDetailsProps) {
         onConfirm={handleDelete}
         habitName={name}
       />
-    </>
+    </CalendarLockProvider>
   );
 }

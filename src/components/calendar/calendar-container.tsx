@@ -1,3 +1,4 @@
+import { useBillingErrorToast } from "@/components/billing/billing-error-toast";
 import { NewCalendarDialog, NewHabitDialog } from "@/components/calendar/calendar-dialogs";
 import { CalendarItem } from "@/components/calendar/calendar-item";
 import { Button } from "@/components/ui/button";
@@ -144,6 +145,8 @@ export function CalendarContainer({
    * Handles creation of a new habit within a calendar
    * Validates name and selected calendar, includes error handling
    */
+  const showBillingError = useBillingErrorToast();
+
   const handleAddHabit = useCallback(async () => {
     const { name, timerDuration, selectedCalendar } = state.habit;
     if (!name.trim() || !selectedCalendar) return;
@@ -153,10 +156,11 @@ export function CalendarContainer({
       toastMessages.habit.created();
       resetHabitState();
     } catch (error) {
+      if (showBillingError(error)) return;
       console.error(error);
       toast({ variant: "destructive", description: "Failed to add habit" });
     }
-  }, [monthViewData, state.habit, toastMessages, resetHabitState]);
+  }, [monthViewData, state.habit, toastMessages, resetHabitState, showBillingError]);
 
   /**
    * Handles toggling habit completion for a specific date

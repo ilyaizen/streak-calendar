@@ -3,6 +3,7 @@ import { v } from "convex/values";
 
 import { internal } from "./_generated/api";
 import { Doc, Id } from "./_generated/dataModel";
+import { assertCalendarWritable, loadCalendarState } from "./entitlements";
 import { internalMutation, mutation, query } from "./_generated/server";
 
 /**
@@ -69,6 +70,9 @@ export const create = mutation({
       throw new Error("Calendar not found");
     }
 
+    const state = await loadCalendarState(ctx, userId);
+    assertCalendarWritable(state, args.calendarId);
+
     // Get max position for this calendar
     const habits = await ctx.db
       .query("habits")
@@ -116,6 +120,9 @@ export const markComplete = mutation({
     if (!habit || habit.userId !== userId) {
       throw new Error("Habit not found");
     }
+
+    const state = await loadCalendarState(ctx, userId);
+    assertCalendarWritable(state, habit.calendarId);
 
     // Use UTC for consistent date boundaries across all timezones
     const date = new Date(args.completedAt);
@@ -277,6 +284,10 @@ export const update = mutation({
       throw new Error("Calendar not found");
     }
 
+    const state = await loadCalendarState(ctx, userId);
+    assertCalendarWritable(state, habit.calendarId);
+    assertCalendarWritable(state, args.calendarId);
+
     // Handle position update if provided or if calendar changed
     if (args.position !== undefined || args.calendarId !== habit.calendarId) {
       const habits = await ctx.db
@@ -365,6 +376,9 @@ export const remove = mutation({
       throw new Error("Not authorized");
     }
 
+    const state = await loadCalendarState(ctx, userId);
+    assertCalendarWritable(state, habit.calendarId);
+
     // Delete all completions for this habit
     const completions = await ctx.db
       .query("completions")
@@ -415,6 +429,9 @@ export const scheduleHabitIncrement = mutation({
       console.error("Habit not found or unauthorized:", args.habitId);
       throw new Error("Habit not found or unauthorized");
     }
+
+    const state = await loadCalendarState(ctx, userId);
+    assertCalendarWritable(state, habit.calendarId);
 
     const serverNow = Date.now();
     const timeDrift = serverNow - args.clientNow;

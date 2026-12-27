@@ -1,5 +1,6 @@
 "use client";
 
+import { useCalendarLocked } from "@/components/calendar/calendar-lock";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -37,6 +38,7 @@ export function CalendarEditForm({
   onSave,
   onDelete,
 }: CalendarEditFormProps) {
+  const locked = useCalendarLocked();
   const t = useTranslations("dialogs");
   const tColors = useTranslations("dialogs.colors");
 
@@ -107,7 +109,7 @@ export function CalendarEditForm({
             <Button variant="destructive" onClick={onDelete}>
               {t("calendar.edit.actions.delete")}
             </Button>
-            <Button onClick={onSave} className="flex-1">
+            <Button onClick={onSave} disabled={locked} className="flex-1">
               {t("calendar.edit.actions.save")}
             </Button>
           </div>

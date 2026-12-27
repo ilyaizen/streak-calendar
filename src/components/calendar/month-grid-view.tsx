@@ -51,6 +51,8 @@ interface MonthGridViewProps {
   }>;
   /** Callback for adding a new habit */
   onAddHabit: () => void;
+  /** Whether the calendar is read-only on the current plan */
+  locked: boolean;
 }
 
 export function MonthGridView({
@@ -61,6 +63,7 @@ export function MonthGridView({
   onEditHabit,
   habits,
   onAddHabit,
+  locked,
 }: MonthGridViewProps) {
   const t = useTranslations("calendar");
   const [loadingState, setLoadingState] = useState<{ habitId: Id<"habits">; date: string } | null>(
@@ -97,7 +100,7 @@ export function MonthGridView({
               {/* Habit header with name and timer duration */}
               <div className="flex justify-center pt-8">
                 <div className="flex items-baseline pb-2">
-                  <div className="cursor-pointer" onClick={() => onEditHabit(habit)}>
+                  <div className="cursor-pointer" onClick={locked ? undefined : () => onEditHabit(habit)}>
                     <h3
                       className={`select-none text-2xl font-medium underline decoration-wavy decoration-2 ${color.replace(
                         "bg-",
@@ -141,7 +144,7 @@ export function MonthGridView({
         })}
       {/* Add habit button */}
       <div className="flex justify-center pb-8">
-        <Button variant="outline" size="sm" onClick={onAddHabit}>
+        <Button variant="outline" size="sm" disabled={locked} onClick={onAddHabit}>
           <PlusCircle className="h-4 w-4" />
           {t("controls.addHabit")}
         </Button>

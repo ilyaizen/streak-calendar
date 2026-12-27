@@ -1,16 +1,9 @@
-import { FlatCompat } from "@eslint/eslintrc";
+import nextCoreWebVitals from "eslint-config-next/core-web-vitals";
+import nextTypescript from "eslint-config-next/typescript";
 // Default export, not the module namespace — passing the namespace made every
 // `check-file/*` rule unresolvable, so none of them ever ran.
 import checkFile from "eslint-plugin-check-file";
-import { dirname } from "path";
-import { fileURLToPath } from "url";
-
-const __filename = fileURLToPath(import.meta.url);
-const __dirname = dirname(__filename);
-
-const compat = new FlatCompat({
-  baseDirectory: __dirname,
-});
+import prettier from "eslint-config-prettier/flat";
 
 // A flat array, not a Promise. `export default createConfig()` exported a
 // pending Promise, which ESLint cannot read as a config.
@@ -40,9 +33,9 @@ const config = [
       "tools/oxlint/anti-slop/**",
     ],
   },
-  ...compat.extends("next/core-web-vitals"),
-  ...compat.extends("next/typescript"),
-  ...compat.extends("prettier"),
+  ...nextCoreWebVitals,
+  ...nextTypescript,
+  prettier,
   {
     files: ["**/*.{ts,tsx}"],
     plugins: {

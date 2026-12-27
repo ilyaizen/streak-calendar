@@ -11,5 +11,3 @@ ignoredBuiltDependencies:
   - sharp
 onlyBuiltDependencies:
   - esbuild
-publicHoistPattern:
-  - "*eslint*"

@@ -1,6 +1,8 @@
 import { useBillingErrorToast } from "@/components/billing/billing-error-toast";
 import { NewCalendarDialog, NewHabitDialog } from "@/components/calendar/calendar-dialogs";
 import { CalendarItem } from "@/components/calendar/calendar-item";
+import { CalendarSwitcher, getCalendarColorClass } from "@/components/calendar/calendar-switcher";
+import { ReadOnlyBadge } from "@/components/calendar/calendar-lock";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { ViewControls } from "@/components/ui/view-controls";
@@ -8,30 +10,28 @@ import { useDialogState } from "@/hooks/use-dialog-state";
 import { toast } from "@/hooks/use-toast";
 import { useToastMessages } from "@/hooks/use-toast-messages";
 import { useRouter } from "@/i18n/routing";
+import { api } from "@server/convex/_generated/api";
 import { Calendar, Completion, Day, Habit, Id } from "@/types";
+import { useQuery } from "convex/react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { PlusCircle } from "lucide-react";
 import { useTranslations } from "next-intl";
-import { useCallback } from "react";
+import { useCallback, useMemo, useState } from "react";
 
 import { CalendarSkeletons } from "./calendar-skeletons";
 
 /**
- * Main calendar container component that manages the display and interaction of calendars and habits.
- * Handles calendar/habit CRUD operations and view switching between month row and grid layouts.
+ * Calendar page body: a pill switcher with one calendar shown at a time in a sheet.
+ * The sheet has the calendar title with its actions on the right, then the habit list.
+ * The selected calendar is remembered in local storage.
  */
 
 const MotionCard = motion(Card);
 
-/**
- * Type for calendar view modes - either month row or month grid layout
- */
+const SELECTED_CALENDAR_KEY = "streak-calendar:selected-calendar";
+
 type CalendarView = "monthRow" | "monthGrid";
 
-/**
- * Interface defining all calendar-related data operations
- * Includes CRUD operations for calendars and habits, plus habit completion toggling
- */
 interface CalendarData {
   handleAddCalendar: (name: string, color: string) => Promise<void>;
   handleAddHabit: (
@@ -42,10 +42,6 @@ interface CalendarData {
   handleToggleHabit: (habitId: Id<"habits">, date: string, count: number) => Promise<void>;
 }
 
-/**
- * Props interface for the CalendarContainer component
- * Contains all necessary data and callbacks for calendar functionality
- */
 interface CalendarContainerProps {
   calendarView: CalendarView;
   calendars: Calendar[];
@@ -58,8 +54,26 @@ interface CalendarContainerProps {
   isLoading?: boolean;
 }
 
+function readStoredCalendarId(): string | null {
+  // oxlint-disable-next-line anti-slop/no-runtime-typeof -- SSR guard: detects the environment, does not narrow a value
+  if (typeof window === "undefined") return null;
+  try {
+    return window.localStorage.getItem(SELECTED_CALENDAR_KEY);
+  } catch {
+    return null;
+  }
+}
+
+function storeCalendarId(id: string) {
+  try {
+    window.localStorage.setItem(SELECTED_CALENDAR_KEY, id);
+  } catch {
+    // Storage unavailable (private mode): the selection just is not remembered.
+  }
+}
+
 /**
- * Empty state component shown when no calendars exist
+ * Empty state shown when no calendars exist
  */
 function EmptyState({ monthViewData }: { monthViewData: CalendarData }) {
   const t = useTranslations("calendar.container");
@@ -85,7 +99,7 @@ function EmptyState({ monthViewData }: { monthViewData: CalendarData }) {
   }, [monthViewData, state.calendar, toastMessages, resetCalendarState, showBillingError, tToast]);
 
   return (
-    <Card className="flex flex-col items-center justify-center gap-4 p-8 text-center shadow-edge">
+    <Card className="flex flex-col items-start gap-4 p-6 shadow-edge">
       <p className="text-sm text-muted-foreground">{t("emptyState.noCalendars")}</p>
       <Button variant="default" onClick={openNewCalendar}>
         <PlusCircle className="h-4 w-4" />
@@ -104,10 +118,6 @@ function EmptyState({ monthViewData }: { monthViewData: CalendarData }) {
   );
 }
 
-/**
- * Main calendar container component that orchestrates the display and interaction
- * of calendars, habits, and their associated dialogs
- */
 export function CalendarContainer({
   calendarView,
   calendars,
@@ -120,13 +130,24 @@ export function CalendarContainer({
   isLoading = false,
 }: CalendarContainerProps) {
   const reduceMotion = useReducedMotion();
-  const t = useTranslations("calendar.container");
+  const tCalendar = useTranslations("calendar");
   const tToast = useTranslations("toast");
   const toastMessages = useToastMessages();
   const router = useRouter();
   const showBillingError = useBillingErrorToast();
+  const billing = useQuery(api.billing.status);
 
-  // Dialog state management for calendar and habit operations
+  const sortedCalendars = useMemo(
+    () => [...calendars].sort((a, b) => (a.position ?? Infinity) - (b.position ?? Infinity)),
+    [calendars]
+  );
+  const [storedId, setStoredId] = useState<string | null>(readStoredCalendarId);
+  const selected = sortedCalendars.find((c) => c._id === storedId) ?? sortedCalendars[0];
+
+  // Unloaded billing state counts as locked, matching useIsCalendarLocked
+  const isLocked = (id: Id<"calendars">) =>
+    billing === undefined || billing.lockedCalendarIds.includes(id);
+
   const {
     state,
     openNewCalendar,
@@ -139,10 +160,6 @@ export function CalendarContainer({
     resetHabitState,
   } = useDialogState();
 
-  /**
-   * Handles creation of a new calendar
-   * Validates name and triggers toast notification on success
-   */
   const handleAddCalendar = useCallback(async () => {
     const { name, color } = state.calendar;
     if (!name.trim()) return;
@@ -158,10 +175,6 @@ export function CalendarContainer({
     }
   }, [monthViewData, state.calendar, toastMessages, resetCalendarState, showBillingError, tToast]);
 
-  /**
-   * Handles creation of a new habit within a calendar
-   * Validates name and selected calendar, includes error handling
-   */
   const handleAddHabit = useCallback(async () => {
     const { name, timerDuration, selectedCalendar } = state.habit;
     if (!name.trim() || !selectedCalendar) return;
@@ -177,10 +190,6 @@ export function CalendarContainer({
     }
   }, [monthViewData, state.habit, toastMessages, resetHabitState, showBillingError, tToast]);
 
-  /**
-   * Handles toggling habit completion for a specific date
-   * Updates completion count in the database
-   */
   const handleToggleHabit = useCallback(
     async (habitId: Id<"habits">, date: string, count: number) => {
       await monthViewData.handleToggleHabit(habitId, date, count);
@@ -188,67 +197,85 @@ export function CalendarContainer({
     [monthViewData]
   );
 
-  // Show loading skeletons while data is being fetched
   if (isLoading) {
     return <CalendarSkeletons view={view} />;
   }
 
-  // Show empty state when no calendars exist
-  if (calendars.length === 0) {
+  if (!selected) {
     return <EmptyState monthViewData={monthViewData} />;
   }
 
+  const selectCalendar = (id: Id<"calendars">) => {
+    setStoredId(id);
+    storeCalendarId(id);
+  };
+  const locked = isLocked(selected._id);
+  const colorTheme = getCalendarColorClass(selected.colorTheme);
+
   return (
     <>
-      {/* Animated container for calendar view with smooth transitions */}
-      <AnimatePresence mode="wait" initial={false}>
-        <MotionCard
-          key={calendarView}
-          className="space-y-8 p-4 shadow-edge sm:p-6"
-          initial={reduceMotion ? false : { y: 20 }}
-          animate={{ y: 0 }}
-          exit={{ y: 0 }}
-          transition={{ duration: reduceMotion ? 0 : 0.4, ease: [0, 0.7, 0.1, 1] }}
-        >
-          {/* Controls for switching between month row and grid views */}
-          <ViewControls calendarView={calendarView} onViewChange={onViewChange} />
+      <div className="space-y-4">
+        <CalendarSwitcher
+          calendars={sortedCalendars}
+          selectedId={selected._id}
+          isLocked={isLocked}
+          onSelect={selectCalendar}
+          onNew={openNewCalendar}
+        />
 
-          {/* Container for all calendar items */}
-          <div className="flex w-full flex-col gap-4 md:px-8">
-            <div className="w-full">
-              {/* Map through calendars and render individual calendar items */}
-              {[...calendars]
-                .sort((a, b) => (a.position ?? Infinity) - (b.position ?? Infinity))
-                .map((calendar) => {
-                  const calendarHabits = habits.filter((h) => h.calendarId === calendar._id);
-                  return (
-                    <CalendarItem
-                      calendar={calendar}
-                      completions={completions}
-                      days={days}
-                      habits={calendarHabits}
-                      key={calendar._id}
-                      onAddHabit={() => openNewHabit(calendar)}
-                      onEditHabit={(habit) => router.push(`/habits/${habit._id}`)}
-                      onToggleHabit={handleToggleHabit}
-                      view={view}
-                    />
-                  );
-                })}
+        <AnimatePresence mode="wait" initial={false}>
+          <MotionCard
+            key={`${selected._id}-${calendarView}`}
+            className="space-y-6 p-4 shadow-edge sm:p-6"
+            initial={reduceMotion ? false : { y: 12 }}
+            animate={{ y: 0 }}
+            exit={{ y: 0 }}
+            transition={{ duration: reduceMotion ? 0 : 0.3, ease: [0, 0.7, 0.1, 1] }}
+          >
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div className="flex min-w-0 items-center gap-3">
+                <h2 className="min-w-0">
+                  <button
+                    type="button"
+                    onClick={() => router.push(`/calendars/${selected._id}`)}
+                    className={`select-none truncate rounded-md px-1 text-2xl font-semibold underline decoration-wavy decoration-2 underline-offset-8 hover:text-muted-foreground hover:no-underline focus-visible:outline-2 focus-visible:outline-ring sm:text-3xl ${colorTheme.replace(
+                      "bg-",
+                      "decoration-"
+                    )}/60`}
+                  >
+                    {selected.name}
+                  </button>
+                </h2>
+                {locked && <ReadOnlyBadge />}
+              </div>
+              <div className="flex items-center gap-2">
+                <ViewControls calendarView={calendarView} onViewChange={onViewChange} />
+                <Button
+                  size="sm"
+                  disabled={locked}
+                  onClick={() => openNewHabit(selected)}
+                >
+                  <PlusCircle className="h-4 w-4" />
+                  {tCalendar("controls.addHabit")}
+                </Button>
+              </div>
             </div>
-          </div>
 
-          {/* Button to add new calendar */}
-          <div className="flex justify-center pb-16">
-            <Button variant="default" onClick={openNewCalendar}>
-              <PlusCircle className="h-4 w-4" />
-              {t("addCalendar")}
-            </Button>
-          </div>
-        </MotionCard>
-      </AnimatePresence>
+            <CalendarItem
+              locked={locked}
+              habits={habits.filter((h) => h.calendarId === selected._id)}
+              completions={completions}
+              days={days}
+              onAddHabit={() => openNewHabit(selected)}
+              onEditHabit={(habit) => router.push(`/habits/${habit._id}`)}
+              onToggleHabit={handleToggleHabit}
+              view={view}
+              colorTheme={colorTheme}
+            />
+          </MotionCard>
+        </AnimatePresence>
+      </div>
 
-      {/* Dialog components for creating calendars and habits */}
       <NewCalendarDialog
         isOpen={state.calendar.isNewOpen}
         onOpenChange={() => resetCalendarState()}

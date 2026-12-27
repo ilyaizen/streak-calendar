@@ -158,7 +158,9 @@
     "limitReachedToast": "You've reached your calendar limit.",
     "upgradeLink": "Upgrade",
     "checkoutPending": "Your payment went through. Activating your subscription; this updates automatically.",
-    "checkoutSuccess": "Thanks for subscribing!"
+    "checkoutSuccess": "Thanks for subscribing!",
+    "planFree": "Free plan",
+    "planPaid": "Premium plan"
   },
   "pricing": {
     "title": "Simple pricing",
@@ -450,7 +452,13 @@
         "createOne": "Create one to start tracking your habits!",
         "createButton": "Create Calendar"
       },
-      "addCalendar": "Add Calendar"
+      "addCalendar": "Add Calendar",
+      "switcher": {
+        "label": "Calendars",
+        "new": "New",
+        "newLabel": "New calendar",
+        "locked": "Read-only on your plan"
+      }
     }
   },
   "auth": {

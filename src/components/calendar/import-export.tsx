@@ -52,7 +52,7 @@ export function ImportExport() {
       <Dialog open={showImportExportDialog} onOpenChange={setShowImportExportDialog}>
         <DialogTrigger asChild>
           {/* TODO: 2025-01-04 - remove or add md:hidden back one day */}
-          <Button variant="outline">
+          <Button variant="ghost" size="sm" className="text-muted-foreground">
             <ArrowUpDown className="h-4 w-4" />
             {t("button")}
           </Button>

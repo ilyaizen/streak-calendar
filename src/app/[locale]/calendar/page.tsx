@@ -48,11 +48,11 @@ export default function CalendarPage() {
   const isLoading = !viewData.calendars || !viewData.habits || !viewData.completions;
 
   return (
-    <div className="container mx-auto max-w-7xl px-4 pt-8 sm:pt-16">
+    <div className="container mx-auto max-w-7xl px-4 pt-6 pb-12 sm:pt-10">
       <AuthenticationWrapper>
-        <>
+        <div className="space-y-4">
           <BillingPanel />
-          {/* Main calendar container with row/grid view toggle */}
+          {/* Calendar switcher and the selected calendar's habits */}
           <MemoizedCalendarContainer
             calendarView={view}
             calendars={memoizedData.calendars}
@@ -64,11 +64,11 @@ export default function CalendarPage() {
             view={view}
             isLoading={isLoading}
           />
-          {/* Import/Export functionality for calendar data */}
-          <div className="my-8 flex justify-center">
+          {/* Import/Export is a secondary action */}
+          <div className="flex justify-end">
             <ImportExport />
           </div>
-        </>
+        </div>
       </AuthenticationWrapper>
     </div>
   );

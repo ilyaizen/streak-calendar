@@ -1,62 +1,47 @@
-import { CalendarLockProvider, ReadOnlyBadge, useIsCalendarLocked } from "@/components/calendar/calendar-lock";
+import { CalendarLockProvider } from "@/components/calendar/calendar-lock";
 import { Button } from "@/components/ui/button";
-import { useRouter } from "@/i18n/routing";
+import { CompleteControls } from "@/components/ui/complete-controls";
+import { cn } from "@/lib/utils";
 import { useTranslations } from "next-intl";
+import { useState } from "react";
 
 import { Id } from "@server/convex/_generated/dataModel";
 
-import { MonthGridView } from "./month-grid-view";
-import { MonthRowView } from "./month-row-view";
+import { MonthGridCalendar } from "./month-grid-view";
+import { MonthRowStrip } from "./month-row-view";
 
 /**
- * Individual calendar component that displays a single calendar's habits in either grid or row view.
- * Handles the display of calendar name, habits, and their completion states.
+ * Habit list for the selected calendar. Each habit is a compact card with its
+ * name, timer pill and +/- controls, followed by its month grid or day row.
+ * Several habits sit side by side on desktop.
  */
 
-/**
- * Type defining the available view modes for calendar display
- */
 type CalendarViewType = "monthRow" | "monthGrid";
 
-/**
- * Props interface for the CalendarItem component
- */
 interface CalendarItemProps {
-  /** Calendar object containing basic calendar information */
-  calendar: {
-    _id: Id<"calendars">;
-    name: string;
-    colorTheme: string;
-  };
-  /** Array of habits associated with this calendar */
+  /** Whether the calendar is read-only on the current plan */
+  locked: boolean;
   habits: Array<{
     _id: Id<"habits">;
     name: string;
     timerDuration?: number;
+    position?: number;
   }>;
-  /** Array of dates to display in the calendar */
+  /** Dates to display in the calendar */
   days: string[];
-  /** Array of habit completion records */
   completions: Array<{
     habitId: Id<"habits">;
     completedAt: number;
   }>;
-  /** Callback to add a new habit to this calendar */
   onAddHabit: () => void;
-  /** Callback to edit a specific habit's properties */
   onEditHabit: (habit: { _id: Id<"habits">; name: string; timerDuration?: number }) => void;
-  /** Callback to toggle habit completion for a specific date */
   onToggleHabit: (habitId: Id<"habits">, date: string, count: number) => Promise<void>;
-  /** Current view mode of the calendar */
   view: CalendarViewType;
+  colorTheme: string;
 }
 
-/**
- * Component that renders an individual calendar with its habits
- * Supports two view modes: month row and month grid
- */
 export const CalendarItem = ({
-  calendar,
+  locked,
   habits,
   days,
   completions,
@@ -64,69 +49,105 @@ export const CalendarItem = ({
   onEditHabit,
   onToggleHabit,
   view,
+  colorTheme,
 }: CalendarItemProps) => {
   const t = useTranslations("calendar");
-  const router = useRouter();
-  const locked = useIsCalendarLocked(calendar._id);
+  const [updating, setUpdating] = useState<{ habitId: Id<"habits">; date: string } | null>(null);
 
-  // Ensure color theme has proper Tailwind prefix
-  const colorTheme = calendar.colorTheme.startsWith("bg-")
-    ? calendar.colorTheme
-    : `bg-${calendar.colorTheme}-500`;
+  const handleToggle = async (habitId: Id<"habits">, date: string, count: number) => {
+    setUpdating({ habitId, date });
+    try {
+      await onToggleHabit(habitId, date, count);
+    } finally {
+      setUpdating(null);
+    }
+  };
+
+  if (habits.length === 0) {
+    return (
+      <div className="flex flex-col items-start gap-3 rounded-lg border border-dashed p-6">
+        <p className="text-sm text-muted-foreground">{t("emptyState.noHabits")}</p>
+        <Button size="sm" disabled={locked} onClick={onAddHabit}>
+          {t("controls.addHabit")}
+        </Button>
+      </div>
+    );
+  }
+
+  const today = new Date().toISOString().split("T")[0];
+  const sortedHabits = [...habits].sort((a, b) => (a.position ?? 0) - (b.position ?? 0));
 
   return (
     <CalendarLockProvider value={locked}>
-      <div className="space-y-8">
-        {/* Calendar header: keyboard-reachable name with a themed wavy underline */}
-        <div className="flex flex-wrap items-center justify-center gap-3">
-          <h2 className="text-center">
-            <button
-              type="button"
-              onClick={() => router.push(`/calendars/${calendar._id}`)}
-              className={`select-none rounded-md px-1 text-3xl font-semibold underline decoration-wavy decoration-2 underline-offset-8 hover:text-muted-foreground hover:no-underline focus-visible:outline-2 focus-visible:outline-ring sm:text-4xl ${colorTheme.replace(
-                "bg-",
-                "decoration-"
-              )}/60`}
-            >
-              {calendar.name}
-            </button>
-          </h2>
-          {locked && <ReadOnlyBadge />}
-        </div>
+      <div className={cn("grid gap-4", sortedHabits.length > 1 && "md:grid-cols-2")}>
+        {sortedHabits.map((habit) => {
+          const todayCount = completions.filter(
+            (c) =>
+              c.habitId === habit._id &&
+              new Date(c.completedAt).toISOString().split("T")[0] === today
+          ).length;
+          const updatingDate = updating?.habitId === habit._id ? updating.date : null;
 
-        {/* Calendar Content - Shows empty state or habits based on view mode */}
-        {habits.length === 0 ? (
-          <div className="flex w-full flex-col items-center justify-center gap-4 pb-16">
-            <p className="text-sm text-muted-foreground">{t("emptyState.noHabits")}</p>
-            <Button size="sm" disabled={locked} onClick={onAddHabit}>
-              {t("controls.addHabit")}
-            </Button>
-          </div>
-        ) : view === "monthRow" ? (
-          <MonthRowView
-            habit={habits[0]}
-            habits={habits}
-            color={colorTheme}
-            days={days}
-            completions={completions}
-            onToggle={onToggleHabit}
-            onEditHabit={onEditHabit}
-            onAddHabit={onAddHabit}
-            locked={locked}
-          />
-        ) : (
-          <MonthGridView
-            habit={habits[0]}
-            habits={habits}
-            color={colorTheme}
-            days={days}
-            completions={completions}
-            onToggle={onToggleHabit}
-            onEditHabit={onEditHabit}
-            onAddHabit={onAddHabit}
-            locked={locked}
-          />
-        )}
+          return (
+            <section
+              key={habit._id}
+              aria-label={habit.name}
+              className="flex min-w-0 flex-col gap-4 rounded-lg border bg-background p-4"
+            >
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <div className="flex min-w-0 items-center gap-2">
+                  <h3 className="min-w-0 truncate text-base font-medium">
+                    <button
+                      type="button"
+                      disabled={locked}
+                      onClick={() => onEditHabit(habit)}
+                      className={`rounded-sm underline decoration-wavy decoration-2 hover:text-muted-foreground hover:no-underline focus-visible:outline-2 focus-visible:outline-ring disabled:no-underline ${colorTheme.replace(
+                        "bg-",
+                        "decoration-"
+                      )}/60`}
+                    >
+                      {habit.name}
+                    </button>
+                  </h3>
+                  {habit.timerDuration && (
+                    <span className="shrink-0 rounded-full bg-secondary px-2 py-0.5 font-mono text-xs text-muted-foreground">
+                      {habit.timerDuration}m
+                    </span>
+                  )}
+                </div>
+                <CompleteControls
+                  count={todayCount}
+                  onIncrement={() => handleToggle(habit._id, today, todayCount + 1)}
+                  onDecrement={() => handleToggle(habit._id, today, todayCount - 1)}
+                  variant="default"
+                  habitId={habit._id}
+                  timerDuration={habit.timerDuration}
+                  habitName={habit.name}
+                  disabled={updating?.habitId === habit._id}
+                />
+              </div>
+              {view === "monthRow" ? (
+                <MonthRowStrip
+                  habitId={habit._id}
+                  color={colorTheme}
+                  days={days}
+                  completions={completions}
+                  onToggle={handleToggle}
+                  updatingDate={updatingDate}
+                />
+              ) : (
+                <MonthGridCalendar
+                  habitId={habit._id}
+                  color={colorTheme}
+                  days={days}
+                  completions={completions}
+                  onToggle={handleToggle}
+                  updatingDate={updatingDate}
+                />
+              )}
+            </section>
+          );
+        })}
       </div>
     </CalendarLockProvider>
   );

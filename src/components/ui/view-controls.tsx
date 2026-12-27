@@ -44,7 +44,7 @@ export const ViewControls = memo(({ calendarView, onViewChange }: ViewControlsPr
   };
 
   return (
-    <div className="mb-3 flex items-center justify-between">
+    <div className="flex items-center justify-between">
       <div className="flex items-center gap-4">
         <Tabs value={calendarView} onValueChange={handleValueChange}>
           <TabsList className="h-auto gap-1.5 rounded-full bg-secondary p-1">

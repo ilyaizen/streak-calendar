@@ -7,7 +7,7 @@ import { action, internalQuery, query } from "./_generated/server";
 import type { ActionCtx } from "./_generated/server";
 import type { GenericActionCtx, GenericDataModel } from "convex/server";
 import { loadCalendarState } from "./entitlements";
-import { hasPaidSubscription } from "./lib/calendarAccess";
+import { hasPaidSubscription } from "./lib/calendar_access";
 
 export const ALREADY_SUBSCRIBED = "ALREADY_SUBSCRIBED";
 export const EMAIL_REQUIRED = "EMAIL_REQUIRED";
@@ -101,9 +101,9 @@ export const createCustomerPortal = action({
   returns: v.object({ url: v.string() }),
   handler: async (ctx) => {
     const { userId } = await currentBillingUser(ctx);
+    const erased: unknown = ctx;
     // SAFETY: Polar's ctx is the same Convex action context at runtime; it differs
     // only in its generic DataModel, which the portal session reads by userId.
-    const erased: unknown = ctx;
     const portalCtx = erased as GenericActionCtx<GenericDataModel>;
     return polar.createCustomerPortalSession(portalCtx, {
       userId,

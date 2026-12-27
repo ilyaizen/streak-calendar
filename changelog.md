@@ -4,8 +4,18 @@ All notable changes to this project will be documented in this file.
 
 ## [Unreleased]
 
+### Breaking Changes
+
+- Sign-in moved from Clerk to Convex Auth (Google, GitHub, or email link). Accounts are
+  re-keyed to new user IDs, so existing users sign in once with the same email address to
+  reach their calendars.
+- Billing moved to Polar: four calendars free, then $3/month.
+- Hosting moved off Vercel to a self-hosted Convex and Next.js deployment on Coolify.
+
 ### Added
 
+- Email-link sign-in alongside Google and GitHub.
+- Coral design system (`DESIGN.md`) across the UI.
 - Vite+ quality gates and all 15 generic anti-slop lint rules; Next.js still owns dev/build,
   and the TypeScript and Next ESLint checks remain required.
 - GitHub Actions CI (`.github/workflows/ci.yml`) running `typecheck` → `lint` → `build` on
@@ -17,8 +27,15 @@ All notable changes to this project will be documented in this file.
 - `loading.tsx` and `error.tsx` for the locale segment and a global `not-found.tsx`. None
   existed, so `notFound()` in the locale layout fell through to the framework default.
 
+### Fixed
+
+- Header user menu shows the email initial, or a user icon, when a signed-in account has no
+  name or photo; it previously rendered an empty circle.
+
 ### Changed
 
+- Upgraded to Next.js 16.5, Tailwind CSS 4, and Convex Auth 2.1.0.
+- Removed Clerk and the Vercel deployment configuration.
 - **Collapsed the UI to English.** next-intl and the `[locale]` segment stay, so the other
   locales can return without moving every route; their message files are removed from the
   working tree and remain in git history.

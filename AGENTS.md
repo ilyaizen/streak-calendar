@@ -4,7 +4,16 @@
 
 ## Project
 
-Streak Calendar - open-source habit tracking app with GitHub-style activity grids, timed tasks, and multi-calendar support.
+- Streak Calendar - open-source habit tracking app with GitHub-style activity grids, timed tasks, and multi-calendar support.
+
+## Stack
+
+- Next.js 16 (App Router), React, TypeScript (strict)
+- Convex backend (self-hosted on Coolify) with Convex Auth 2.1.0: Google, GitHub, and email link
+- Polar billing: 4 free calendars, then $3/month
+- Tailwind CSS 4 with shadcn/ui and Radix UI; "Coral" design system in `DESIGN.md`
+- next-intl (English only for now), next-themes, Vitest
+- Hosting: self-hosted, not Vercel
 
 ## Core Development Rules
 
@@ -62,10 +71,11 @@ Streak Calendar - open-source habit tracking app with GitHub-style activity grid
 - Package manager is **pnpm** (pinned via `packageManager`). Never run `npm install`.
 - `pnpm typecheck` - `tsc --noEmit`
 - `pnpm lint` - vp lint + ESLint (`lint:next`)
+- `pnpm test` - Vitest (`vitest run`)
 - `pnpm format` - vp fmt
 - `pnpm build` - Next.js production build
 - `pnpm dev` - development server
-- CI (`.github/workflows/ci.yml`) runs typecheck → lint → build on every PR.
+- CI (`.github/workflows/ci.yml`) runs typecheck → lint → test → build on every PR.
 
 ### Code Style
 
@@ -116,11 +126,9 @@ Reference: `.cursorrules` — read this for project-specific code conventions.
 
 > This project had a security audit with multiple auth bypass findings. These rules are non-negotiable.
 
-- **Every Convex `query` and `mutation` MUST call `ctx.auth.getUserIdentity()` and verify `userId` ownership.** No exceptions. Even `get`-by-ID queries.
+- **Every Convex `query` and `mutation` MUST call `getAuthUserId(ctx)` (from `@convex-dev/auth/server`) and verify `userId` ownership.** No exceptions. Even `get`-by-ID queries.
 - **No `v.any()` in validation schemas.** Always validate input shape explicitly.
-- **Middleware auth bypass:** Only `/_next/*` and known static extensions skip auth. Never use `pathname.includes('.')`.
-- **Protected-route patterns must allow an optional locale segment.** `localePrefix: "as-needed"` serves both `/calendar` and `/en/calendar`; a matcher covering only one of them silently protects nothing.
-- **No hard-coded auth domains.** `convex/auth.config.ts` reads `CLERK_JWT_ISSUER_DOMAIN` from the Convex deployment so each deployment trusts only its own Clerk instance.
+- **No hard-coded auth domains.** Convex Auth issues tokens from each deployment itself; the site origin comes from `SITE_URL` set on that deployment, never from source.
 - **Migrations are `internalMutation`, never `mutation`.** `NEXT_PUBLIC_CONVEX_URL` ships in the client bundle, so a public mutation is world-callable.
 - **Rate limits:** Add upper bounds on count parameters (e.g., `count > 100` → reject).
 - **Import size caps:** Max ~50 calendars, ~200 habits, ~10K completions per import.
@@ -150,7 +158,7 @@ Reference: `.cursorrules` — read this for project-specific code conventions.
 
 ```
 convex/                  # Convex backend (schema, mutations, queries, scheduled functions)
-  auth.config.ts         # Clerk auth configuration
+  auth.config.ts         # Convex Auth configuration
   calendar_sync.ts       # Import/export logic
   calendars.ts           # Calendar CRUD + cascade delete
   habits.ts              # Habit CRUD + completion tracking + timer scheduling
@@ -170,7 +178,7 @@ src/
     layout.tsx           # Root layout
     providers.tsx        # App providers (IntlProvider, ThemeProvider, etc.)
   components/
-    analytics/           # Google Analytics + Vercel analytics
+    analytics/           # Google Analytics
     calendar/             # Calendar components (grid, row, yearly, day cells, dialogs)
       details/           # Calendar detail sub-components (edit, delete, habits list)
     habit/                # Habit components (details, analytics, statistics, edit)
@@ -181,22 +189,18 @@ src/
   lib/                    # Utilities (metadata, request, routing, settings)
   messages/               # Translation JSON files (en only; other locales in git history)
   utils/                  # Color utilities, completion helpers
-  middleware.ts            # Clerk auth middleware
   types.ts                # TypeScript types (Calendar, Habit, Completion, branded Id)
 ```
 
 ## Known Issues
 
-The 2026-07 security audit items are fixed. Remaining open work is tracked in
-`REVIVAL_PLAN.md`; the still-open items are:
+The 2026-07 security audit items are fixed, and the Clerk, Tailwind 3, and Stripe-placeholder
+items are resolved (see `changelog.md`). Still open:
 
 | #   | Issue                                                                                     | Severity | File(s)                                                     | Planned in  |
 | --- | ----------------------------------------------------------------------------------------- | -------- | ----------------------------------------------------------- | ----------- |
-| 1   | Timezone mixing (UTC frontend, local backend) — changes which day a completion belongs to | Major    | `convex/habits.ts`, `src/hooks/use-calendar-data.ts`        | PR #7       |
-| 2   | Tailwind 3 → 4 migration                                                                  | Major    | `package.json`, `tailwind.config.ts`, `src/app/globals.css` | PR #8       |
-| 3   | Clerk 6 → 7 plus the instance switch and `userId` remap                                   | Major    | `src/app/providers.tsx`, `convex/schema.ts`                 | PR #4       |
-| 4   | Grid view renders 365 day cells but only fetches 40 days of completions                   | Major    | `src/app/[locale]/calendar/page.tsx`                        | unscheduled |
-| 5   | `/pricing` advertises paid tiers with no Stripe integration behind them                   | Minor    | `src/app/[locale]/pricing/page.tsx`                         | PR #9       |
+| 1   | Timezone mixing (UTC frontend, local backend) — changes which day a completion belongs to | Major    | `convex/habits.ts`, `src/hooks/use-calendar-data.ts`        | unscheduled |
+| 2   | Grid view renders 365 day cells but only fetches 40 days of completions                   | Major    | `src/app/[locale]/calendar/page.tsx`                        | unscheduled |
 
 <!-- BEGIN:nextjs-agent-rules -->
 

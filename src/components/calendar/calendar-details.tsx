@@ -10,7 +10,7 @@ import { useToast } from "@/hooks/use-toast";
 import { useRouter } from "@/i18n/routing";
 import { useMutation, useQuery } from "convex/react";
 import { useTranslations } from "next-intl";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 
 import { api } from "@server/convex/_generated/api";
 import { Id } from "@server/convex/_generated/dataModel";
@@ -30,19 +30,20 @@ export function CalendarDetails({ calendarId }: CalendarDetailsProps) {
   const calendar = calendars?.find((c) => c._id === calendarId);
   const habits = useQuery(api.habits.list, { calendarId });
 
-  // State for form fields
+  // State for form fields, re-synced during render when the calendar record changes
+  const [syncedCalendar, setSyncedCalendar] = useState(calendar);
   const [name, setName] = useState(calendar?.name ?? "");
   const [colorTheme, setColorTheme] = useState(calendar?.colorTheme ?? "bg-red-500");
   const [position, setPosition] = useState<number>(calendar?.position ?? 1);
 
-  // Update form fields when calendar data changes
-  useEffect(() => {
+  if (calendar !== syncedCalendar) {
+    setSyncedCalendar(calendar);
     if (calendar) {
       setName(calendar.name);
       setColorTheme(calendar.colorTheme);
       setPosition(calendar.position ?? 1);
     }
-  }, [calendar]);
+  }
 
   // Sort calendars by position to ensure correct order
   const sortedCalendars =

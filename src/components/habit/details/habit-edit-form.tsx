@@ -136,6 +136,7 @@ export function HabitEditForm({
             <Select
               value={selectedCalendarId}
               onValueChange={(value) => {
+                // SAFETY: Select option values are calendar _ids from the calendars query.
                 onCalendarChange(value as Id<"calendars">);
                 // When calendar changes, move habit to end of new calendar
                 const calendarHabits = habits?.length ?? 0;

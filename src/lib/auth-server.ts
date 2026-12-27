@@ -7,6 +7,7 @@ import { setupConvexAuthNextjs } from "@convex-dev/auth/ssr/nextjs";
  * `/auth/*` route handlers and the server layout; never by client code.
  */
 
+// SAFETY: Next inlines NEXT_PUBLIC_* at build time; the deployment always sets it, so the value is a string.
 const convexUrl = process.env.NEXT_PUBLIC_CONVEX_URL as string;
 const cookieOptions = { secure: process.env.NODE_ENV === "production" };
 

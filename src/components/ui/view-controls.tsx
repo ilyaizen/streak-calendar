@@ -39,6 +39,7 @@ export const ViewControls = memo(({ calendarView, onViewChange }: ViewControlsPr
    * Casts the string value to CalendarView type
    */
   const handleValueChange = (value: string) => {
+    // SAFETY: Tabs values are the CalendarView literals rendered by this component.
     onViewChange(value as CalendarView);
   };
 

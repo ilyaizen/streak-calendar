@@ -1,3 +1,5 @@
+/* oxlint-disable anti-slop/no-unknown-parameters, anti-slop/no-runtime-typeof, anti-slop/no-unsafe-dictionary-type -- this module is the JSON import I/O boundary: it decodes untyped input into domain types */
+
 /**
  * Parse and validate user-supplied import JSON (STR-02/STR-04) into the domain
  * shape the `importData` mutation accepts. This module is the I/O boundary for

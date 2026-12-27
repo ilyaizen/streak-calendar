@@ -3,8 +3,8 @@ import { ConvexError } from "convex/values";
 import { components } from "./_generated/api";
 import type { Doc, Id } from "./_generated/dataModel";
 import type { MutationCtx, QueryCtx } from "./_generated/server";
-import { canAddCalendars, hasPaidSubscription, resolveCalendarAccess } from "./lib/calendarAccess";
-import type { CalendarAccess } from "./lib/calendarAccess";
+import { canAddCalendars, hasPaidSubscription, resolveCalendarAccess } from "./lib/calendar_access";
+import type { CalendarAccess } from "./lib/calendar_access";
 
 export const CALENDAR_LIMIT_REACHED = "CALENDAR_LIMIT_REACHED";
 export const CALENDAR_LOCKED = "CALENDAR_LOCKED";

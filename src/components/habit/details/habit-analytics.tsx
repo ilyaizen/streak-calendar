@@ -207,7 +207,7 @@ export function HabitAnalytics({ colorTheme, completions }: HabitAnalyticsProps)
       window?.innerWidth < 640
         ? ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"]
         : ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
-    const counts = new Array(7).fill(0);
+    const counts = Array.from({ length: 7 }, () => 0);
 
     completions.forEach((c) => {
       const dayIndex = new Date(c.completedAt).getDay();
@@ -228,14 +228,14 @@ export function HabitAnalytics({ colorTheme, completions }: HabitAnalyticsProps)
   function calculateMonthlyProgress(completions: HabitAnalyticsProps["completions"]) {
     if (!completions) return { labels: [], data: [] };
 
-    const monthlyData = completions.reduce(
+    const monthlyData = completions.reduce<Record<string, number>>(
       (acc, c) => {
         const date = new Date(c.completedAt);
         const key = `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}`;
         acc[key] = (acc[key] || 0) + 1;
         return acc;
       },
-      {} as Record<string, number>
+      {}
     );
 
     const sortedEntries = Object.entries(monthlyData).sort(([a], [b]) => a.localeCompare(b));

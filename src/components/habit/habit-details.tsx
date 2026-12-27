@@ -54,6 +54,7 @@ interface HabitDetailsProps {
  * @returns Object containing blockSize, blockMargin, and showLabels settings
  */
 function getCalendarSize() {
+  // oxlint-disable-next-line anti-slop/no-runtime-typeof -- SSR guard: detects the environment, does not narrow a value
   if (typeof window === "undefined")
     return {
       blockSize: 8,

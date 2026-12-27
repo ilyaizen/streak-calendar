@@ -31,7 +31,7 @@ type Props = React.ComponentPropsWithRef<"canvas"> & {
 
 export type ConfettiRef = Api | null;
 
-const ConfettiContext = createContext<Api>({} as Api);
+const ConfettiContext = createContext<Api | null>(null);
 
 // Define component first
 const ConfettiComponent = forwardRef<ConfettiRef, Props>((props, ref) => {

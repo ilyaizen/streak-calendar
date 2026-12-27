@@ -1,4 +1,3 @@
-/* eslint-disable check-file/filename-naming-convention */
 import { getAuthUserId } from "@convex-dev/auth/server";
 import { v } from "convex/values";
 
@@ -175,7 +174,6 @@ export const importData = mutation({
       (a, b) => (a.position ?? Infinity) - (b.position ?? Infinity)
     );
 
-    let habitsCreated = 0;
     const importedHabits: Array<{ habitId: Id<"habits">; completedAt: number[] }> = [];
 
     for (const calendarData of sortedCalendars) {
@@ -219,7 +217,6 @@ export const importData = mutation({
               timerDuration,
               position: position ?? existingHabits.length + 1,
             });
-            habitsCreated += 1;
           }
 
           if (completions.length > 0) {
@@ -252,7 +249,6 @@ export const importData = mutation({
             timerDuration,
             position: position ?? calendarData.habits.indexOf(habitData) + 1,
           });
-          habitsCreated += 1;
 
           if (habitData.completions.length > 0) {
             importedHabits.push({

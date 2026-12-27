@@ -418,7 +418,7 @@ export const scheduleHabitIncrement = mutation({
     durationMs: v.number(),
     clientNow: v.number(),
   },
-  handler: async (ctx, args): Promise<Id<"_scheduled_functions">> => {
+  handler: async (ctx, args): Promise<Id<"_scheduled_functions"> | null> => {
     console.log("Starting schedule mutation for habit:", args.habitId);
 
     const userId = await getAuthUserId(ctx);
@@ -458,7 +458,7 @@ export const scheduleHabitIncrement = mutation({
           userId,
           completedAt: completionTime,
         });
-        return undefined as unknown as Id<"_scheduled_functions">;
+        return null;
       }
 
       const scheduledId = await ctx.scheduler.runAfter(

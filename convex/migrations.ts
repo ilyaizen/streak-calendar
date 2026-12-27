@@ -21,7 +21,7 @@ export const addPositionsToHabits = internalMutation({
 
     // Organize habits by their calendar ID for batch processing
     // This ensures position numbers are sequential within each calendar
-    const habitsByCalendar = habits.reduce(
+    const habitsByCalendar = habits.reduce<Record<string, typeof habits>>(
       (acc, habit) => {
         const calendarId = habit.calendarId;
         if (!acc[calendarId]) {
@@ -30,7 +30,7 @@ export const addPositionsToHabits = internalMutation({
         acc[calendarId].push(habit);
         return acc;
       },
-      {} as Record<string, typeof habits>
+      {}
     );
 
     // Iterate through each calendar's habits and assign sequential positions

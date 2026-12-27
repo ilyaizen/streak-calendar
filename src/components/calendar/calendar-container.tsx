@@ -175,7 +175,7 @@ export function CalendarContainer({
       console.error(error);
       toast({ variant: "destructive", description: tToast("habit.createFailed") });
     }
-  }, [monthViewData, state.habit, toastMessages, resetHabitState, showBillingError]);
+  }, [monthViewData, state.habit, toastMessages, resetHabitState, showBillingError, tToast]);
 
   /**
    * Handles toggling habit completion for a specific date

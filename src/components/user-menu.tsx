@@ -14,6 +14,7 @@ import { useRouter } from "@/i18n/routing";
 import { api } from "@server/convex/_generated/api";
 import { useAuthActions } from "@convex-dev/auth/react";
 import { useQuery } from "convex/react";
+import { User } from "lucide-react";
 import { useTranslations } from "next-intl";
 
 /**
@@ -25,8 +26,7 @@ export function UserMenu() {
   const { signOut } = useAuthActions();
   const viewer = useQuery(api.users.viewer);
 
-  const label = viewer?.name ?? viewer?.email ?? "";
-  const initial = label.charAt(0).toUpperCase();
+  const initial = (viewer?.name || viewer?.email || "").trim().charAt(0).toUpperCase();
 
   return (
     <DropdownMenu>
@@ -34,7 +34,9 @@ export function UserMenu() {
         <Button variant="ghost" size="icon" className="h-8 w-8 rounded-full" aria-label={t("userMenu")}>
           <Avatar className="h-8 w-8">
             {viewer?.image && <AvatarImage src={viewer.image} alt="" />}
-            <AvatarFallback className="text-xs">{initial}</AvatarFallback>
+            <AvatarFallback className="text-xs">
+              {initial || <User className="h-4 w-4" aria-hidden="true" />}
+            </AvatarFallback>
           </Avatar>
         </Button>
       </DropdownMenuTrigger>

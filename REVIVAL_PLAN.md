@@ -1,6 +1,8 @@
 # Streak Calendar — Revival Plan
 
 > Status: approved 2026-07-25. Living document — update as phases land.
+>
+> **Status update:** Done on `chore/upgrade-latest`: Next 16.5, Tailwind 4, Convex Auth (replaces Clerk), Polar billing, Coral UI, Vercel removed, CI test step. Superseded: the Clerk-based PR #4 plan, the Vercel domain decision, and the `src/middleware.ts` route-protection plan. Sections below are the original plan.
 
 ## Context
 

@@ -27,7 +27,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang={defaultLocale} suppressHydrationWarning>
       <head>
-        {/* eslint-disable-next-line @next/next/no-css-tags -- third-party font stylesheet */}
+        {/* third-party font stylesheet */}
         <link
           rel="stylesheet"
           href="https://api.fontshare.com/v2/css?f[]=general-sans@400,500,600&display=swap"

@@ -1,5 +1,7 @@
 "use client";
 
+/* oxlint-disable anti-slop/no-shape-in-symbol-names -- canvas-confetti API names (shapeFromPath, shapes option) */
+
 import { Button } from "@/components/ui/button";
 import { xIconPath } from "@/components/ui/x-icon";
 import confettiLib from "canvas-confetti";
@@ -57,6 +59,8 @@ export function CompleteTimer({
   const schedule = useMutation(api.habits.scheduleHabitIncrement);
   const cancelSchedule = useMutation(api.habits.cancelScheduledIncrement);
   const habit = useQuery(api.habits.get, habitId ? { id: habitId } : "skip");
+  // Hide a stale countdown once the timer has been cleared
+  const remainingMs = habit?.timerEnd ? timeLeft : null;
 
   // Inside the component, add confetti shape memoization
   const confettiShape = useMemo(() => confettiLib.shapeFromPath(xIconPath), []);
@@ -110,7 +114,6 @@ export function CompleteTimer({
   useEffect(() => {
     // Reset timer state if no timer end is set
     if (!habit?.timerEnd) {
-      setTimeLeft(null);
       hasCompletedRef.current = false;
       return;
     }
@@ -154,11 +157,13 @@ export function CompleteTimer({
       variant={variant}
       size="sm"
       className="h-6 w-full text-xs"
-      onClick={() => (!timeLeft ? handleStartTimer(timerDuration * 60 * 1000) : handleStopTimer())}
+      onClick={() =>
+        !remainingMs ? handleStartTimer(timerDuration * 60 * 1000) : handleStopTimer()
+      }
       disabled={disabled || isScheduling}
     >
-      {timeLeft !== null && timeLeft > 0 ? (
-        `${Math.ceil(timeLeft / 1000)}s`
+      {remainingMs !== null && remainingMs > 0 ? (
+        `${Math.ceil(remainingMs / 1000)}s`
       ) : isScheduling ? (
         t("scheduling")
       ) : count > 0 ? (

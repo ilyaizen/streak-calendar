@@ -7,7 +7,7 @@ import {
   isPaidSubscription,
   PAID_CALENDAR_LIMIT,
   resolveCalendarAccess,
-} from "./calendarAccess";
+} from "./calendar_access";
 
 // Calendars created in order c1..cN; creation time increases with the index.
 function calendars(count: number) {

@@ -1,5 +1,7 @@
 "use client";
 
+/* oxlint-disable anti-slop/no-shape-in-symbol-names -- canvas-confetti API names (shapeFromPath, shapes option) */
+
 import { useCalendarLocked } from "@/components/calendar/calendar-lock";
 import { Button } from "@/components/ui/button";
 import { CompleteTimer } from "@/components/ui/complete-timer";

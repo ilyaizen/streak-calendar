@@ -58,6 +58,25 @@ const config = [
     },
   },
   {
+    // Convex module paths are API identifiers: only letters, digits, `_` and `.`
+    // are allowed, so convex/ files use snake_case (matching calendar_sync.ts).
+    files: ["convex/**/*.{ts,tsx}"],
+    plugins: {
+      "check-file": checkFile,
+    },
+    rules: {
+      "check-file/filename-naming-convention": [
+        "error",
+        {
+          "convex/**/*.{ts,tsx}": "SNAKE_CASE",
+        },
+        {
+          ignoreMiddleExtensions: true,
+        },
+      ],
+    },
+  },
+  {
     files: ["src/**"],
     plugins: {
       "check-file": checkFile,

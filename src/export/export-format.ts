@@ -149,13 +149,16 @@ export function buildV2Export(
 }
 
 /** Runtime guard for import: v1 files lack formatVersion; anything else must claim v2. */
+// oxlint-disable-next-line anti-slop/no-unknown-parameters -- I/O boundary: raw JSON from a user-selected file
 export function parseExportFile(raw: unknown): ExportFileV2 | { legacyV1: true; data: unknown } {
   if (
+    // oxlint-disable-next-line anti-slop/no-runtime-typeof -- decoding untrusted JSON at its I/O boundary
     typeof raw === "object" &&
     raw !== null &&
     "formatVersion" in raw &&
-    (raw as { formatVersion: unknown }).formatVersion === EXPORT_FORMAT_VERSION
+    raw.formatVersion === EXPORT_FORMAT_VERSION
   ) {
+    // SAFETY: only the formatVersion tag is verified; the body is trusted to match the v2 shape the exporter writes.
     return raw as ExportFileV2;
   }
   return { legacyV1: true, data: raw };

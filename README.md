@@ -4,7 +4,7 @@ Streak Calendar is an open-source productivity tool for habit tracking, task tim
 
 The project is in its experimental/alpha stage and may experience disruptions due to ongoing feature development. I'll do my best to ensure stability, but users are encouraged to use the temporarily available import/export feature to back up their calendars, habits, and completion history manually.
 
-Licensed under MIT, Streak Calendar is free to use and adapt. Hosting and premium services from Convex and Clerk may incur costs, so an affordable pricing model via Stripe is planned. Users can fork and self-host for full access.
+Licensed under MIT, Streak Calendar is free to use and adapt. Each account gets four calendars free; a paid plan at $3/month (billed through Polar) removes that limit. Users can fork and self-host for full access.
 
 ## Features
 
@@ -18,6 +18,7 @@ Explore a range of features designed to help you stay motivated and organized:
 - **Flexible Habit Duration**: Set custom durations for habits to match your needs
 - **Responsive Design**: Fully responsive UI that works seamlessly on mobile, tablet, and desktop
 - **Dark/Light Mode**: Built-in theme support for comfortable viewing in any lighting
+- **Sign-in**: Google, GitHub, or a passwordless email link
 - **Internationalization**: next-intl plumbing is in place; English-only while the UI is
   being rewritten, with the other locales returning afterwards
 - **Open Source**: A tool built for the community, by the community
@@ -29,6 +30,7 @@ Built with a modern tech stack to ensure efficiency, scalability, and an engagin
 - Framework: [Next.js](https://nextjs.org/)
 - Backend: [Convex](https://www.convex.dev/)
 - Authentication: [Convex Auth](https://labs.convex.dev/auth) (Google, GitHub, email magic link)
+- Billing: [Polar](https://polar.sh/)
 - Styling: [Tailwind CSS](https://tailwindcss.com/)
 - UI: [shadcn/ui](https://ui.shadcn.com/)
 
@@ -71,11 +73,12 @@ see `.env.example`.
 
 ```bash
 pnpm typecheck   # tsc --noEmit
-pnpm lint        # eslint .
+pnpm lint        # vp lint + eslint .
+pnpm test        # vitest run
 pnpm build       # next build
 ```
 
-These three are what CI runs on every pull request.
+CI runs typecheck, lint, test, and build on every pull request.
 
 ## Project Structure
 

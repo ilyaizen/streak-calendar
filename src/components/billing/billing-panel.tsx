@@ -17,6 +17,7 @@ export function BillingPanel() {
   // Read once on mount: return from Polar checkout. The plan may lag the
   // payment until the webhook lands, so the banner stays until the plan flips.
   const [justCheckedOut] = useState(
+    // oxlint-disable-next-line anti-slop/no-runtime-typeof -- SSR guard: detects the environment, does not narrow a value
     () => typeof window !== "undefined" && new URLSearchParams(window.location.search).get("checkout") === "success"
   );
 

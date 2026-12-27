@@ -11,6 +11,7 @@ import { SingleMonthCalendar } from "@/components/habit/details/single-month-cal
 import { useToast } from "@/hooks/use-toast";
 import { useRouter } from "@/i18n/routing";
 import { useMutation, useQuery } from "convex/react";
+import { useTranslations } from "next-intl";
 import { useEffect, useMemo, useState } from "react";
 
 import { api } from "@server/convex/_generated/api";
@@ -69,6 +70,7 @@ function getCalendarSize() {
 }
 
 export function HabitDetails({ habit, calendar }: HabitDetailsProps) {
+  const t = useTranslations("dialogs.habit.details");
   // Core hooks and state management
   const router = useRouter();
   const { toast } = useToast();
@@ -210,16 +212,20 @@ export function HabitDetails({ habit, calendar }: HabitDetailsProps) {
       <HabitBackNavigation />
 
       {/* Habit header with name and timer duration */}
-      <div className="text-center">
-        <h1 className="mb-8 text-2xl font-bold">
+      <header className="flex flex-col items-center gap-3 pb-6 text-center">
+        <h1 className="flex flex-wrap items-baseline justify-center gap-2 text-3xl font-semibold tracking-tight sm:text-4xl">
           {name}
-          {timerDuration && <span className="ml-2 text-muted-foreground">({timerDuration}m)</span>}
+          {timerDuration && (
+            <span className="rounded-full bg-secondary px-2.5 py-0.5 font-mono text-sm font-normal text-muted-foreground">
+              {timerDuration}m
+            </span>
+          )}
         </h1>
         {locked && <ReadOnlyBadge />}
-      </div>
+      </header>
 
       {/* Main content layout with responsive grid */}
-      <div className="mx-auto max-w-[7xl] space-y-8 md:space-y-6 lg:flex lg:items-start lg:justify-center lg:space-x-6 lg:space-y-0">
+      <div className="mx-auto w-full max-w-6xl space-y-8 md:space-y-6 lg:flex lg:items-start lg:justify-center lg:space-x-6 lg:space-y-0">
         {/* Single month calendar view */}
         <div className="mx-auto w-full max-w-[300px] lg:mx-0 lg:w-[300px]">
           <SingleMonthCalendar
@@ -233,7 +239,9 @@ export function HabitDetails({ habit, calendar }: HabitDetailsProps) {
               } catch (error) {
                 if (showBillingError(error)) return;
                 toast({
-                  description: `Failed to update completion: ${error instanceof Error ? error.message : "Unknown error"}`,
+                  description: t("updateFailed", {
+                    message: error instanceof Error ? error.message : t("unknownError"),
+                  }),
                   variant: "destructive",
                 });
               }

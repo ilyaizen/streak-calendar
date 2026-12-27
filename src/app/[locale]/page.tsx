@@ -35,7 +35,7 @@ function HeroPreview() {
               key={i}
               className={cn(
                 "aspect-square rounded-sm",
-                filled ? "bg-coral" : "bg-paper",
+                filled ? "bg-coral" : "bg-secondary",
               )}
             />
           ))}

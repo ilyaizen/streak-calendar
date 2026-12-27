@@ -96,23 +96,26 @@ export function MonthGridView({
 
           return (
             // TODO: 2025-01-07 - empty classes are unacceptable
-            <div key={habit._id} className="">
+            <div key={habit._id}>
               {/* Habit header with name and timer duration */}
               <div className="flex justify-center pt-8">
                 <div className="flex items-baseline pb-2">
-                  <div className="cursor-pointer" onClick={locked ? undefined : () => onEditHabit(habit)}>
-                    <h3
-                      className={`select-none text-2xl font-medium underline decoration-wavy decoration-2 ${color.replace(
+                  <h3 className="text-xl font-medium sm:text-2xl">
+                    <button
+                      type="button"
+                      disabled={locked}
+                      onClick={() => onEditHabit(habit)}
+                      className={`rounded-sm underline decoration-wavy decoration-2 hover:text-muted-foreground hover:no-underline focus-visible:outline-2 focus-visible:outline-ring disabled:no-underline ${color.replace(
                         "bg-",
                         "decoration-"
-                      )}/30 hover:text-muted-foreground hover:no-underline`}
+                      )}/60`}
                     >
                       {habit.name}
-                    </h3>
-                  </div>
+                    </button>
+                  </h3>
                   {habit.timerDuration && (
-                    <span className="ml-1 text-sm text-muted-foreground">
-                      ({habit.timerDuration}m)
+                    <span className="ml-2 self-center rounded-full bg-secondary px-2 py-0.5 font-mono text-xs text-muted-foreground">
+                      {habit.timerDuration}m
                     </span>
                   )}
                 </div>
@@ -238,12 +241,12 @@ function MonthGridCalendar({
         return (
           <div key={monthKey} className="mx-auto w-fit space-y-4">
             {/* Month and year header */}
-            <h3 className="font-medium">{`${monthName} ${year}`}</h3>
+            <h3 className="text-sm font-medium text-muted-foreground">{`${monthName} ${year}`}</h3>
             {/* Calendar grid */}
             <div className="grid grid-cols-7 gap-px">
               {/* Day name labels */}
               {dayLabels.map((label) => (
-                <div key={label} className="text-center text-sm text-muted-foreground">
+                <div key={label} className="text-center text-xs text-muted-foreground">
                   {label}
                 </div>
               ))}

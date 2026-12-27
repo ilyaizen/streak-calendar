@@ -92,13 +92,14 @@ export function CalendarDetails({ calendarId }: CalendarDetailsProps) {
 
   return (
     <CalendarLockProvider value={locked}>
-    <div className="mx-auto max-w-7xl">
+    <div className="mx-auto w-full max-w-3xl">
       <CalendarBackNavigation />
 
-      <div className="text-center">
-        <h1 className="mb-8 text-2xl font-bold">{name}</h1>
+      <header className="flex flex-col items-center gap-3 pb-6 text-center">
+        <span aria-hidden="true" className={`h-3 w-3 rounded-full ${colorTheme}`} />
+        <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">{name}</h1>
         {locked && <ReadOnlyBadge />}
-      </div>
+      </header>
 
       <CalendarHabitsList habits={habits} />
 

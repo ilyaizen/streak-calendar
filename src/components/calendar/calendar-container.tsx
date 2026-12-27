@@ -9,7 +9,7 @@ import { toast } from "@/hooks/use-toast";
 import { useToastMessages } from "@/hooks/use-toast-messages";
 import { useRouter } from "@/i18n/routing";
 import { Calendar, Completion, Day, Habit, Id } from "@/types";
-import { AnimatePresence, motion } from "framer-motion";
+import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { PlusCircle } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useCallback } from "react";
@@ -77,7 +77,7 @@ function EmptyState({ monthViewData }: { monthViewData: CalendarData }) {
   }, [monthViewData, state.calendar, toastMessages, resetCalendarState]);
 
   return (
-    <div className="flex flex-col items-center justify-center space-y-4 py-16">
+    <Card className="flex flex-col items-center justify-center gap-4 p-8 text-center shadow-edge">
       <p className="text-sm text-muted-foreground">{t("emptyState.noCalendars")}</p>
       <Button variant="default" onClick={openNewCalendar}>
         <PlusCircle className="h-4 w-4" />
@@ -92,7 +92,7 @@ function EmptyState({ monthViewData }: { monthViewData: CalendarData }) {
         onColorChange={updateCalendarColor}
         onSubmit={handleAddCalendar}
       />
-    </div>
+    </Card>
   );
 }
 
@@ -111,6 +111,7 @@ export function CalendarContainer({
   onViewChange,
   isLoading = false,
 }: CalendarContainerProps) {
+  const reduceMotion = useReducedMotion();
   const t = useTranslations("calendar.container");
   const toastMessages = useToastMessages();
   const router = useRouter();
@@ -189,11 +190,11 @@ export function CalendarContainer({
       <AnimatePresence mode="wait" initial={false}>
         <MotionCard
           key={calendarView}
-          className="space-y-8 border p-2 shadow-md"
-          initial={{ y: 20 }}
+          className="space-y-8 p-4 shadow-edge sm:p-6"
+          initial={reduceMotion ? false : { y: 20 }}
           animate={{ y: 0 }}
           exit={{ y: 0 }}
-          transition={{ duration: 1, ease: [0, 0.7, 0.1, 1] }}
+          transition={{ duration: reduceMotion ? 0 : 0.4, ease: [0, 0.7, 0.1, 1] }}
         >
           {/* Controls for switching between month row and grid views */}
           <ViewControls calendarView={calendarView} onViewChange={onViewChange} />

@@ -35,7 +35,7 @@ export function BillingPanel() {
   }
 
   return (
-    <div className="mx-4 my-4 flex flex-col gap-2 rounded-md border p-4 text-sm">
+    <div className="mx-4 my-4 flex flex-col gap-2 rounded-lg border bg-card p-4 text-sm shadow-edge">
       {justCheckedOut && (
         <p>{status.plan === "paid" ? t("checkoutSuccess") : t("checkoutPending")}</p>
       )}
@@ -64,7 +64,11 @@ export function BillingPanel() {
           </Button>
         )}
       </div>
-      {error && <p className="text-destructive">{error}</p>}
+      {error && (
+        <p role="alert" className="text-destructive">
+          {error}
+        </p>
+      )}
     </div>
   );
 }

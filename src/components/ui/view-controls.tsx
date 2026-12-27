@@ -46,17 +46,25 @@ export const ViewControls = memo(({ calendarView, onViewChange }: ViewControlsPr
     <div className="mb-3 flex items-center justify-between">
       <div className="flex items-center gap-4">
         <Tabs value={calendarView} onValueChange={handleValueChange}>
-          <TabsList>
+          <TabsList className="h-auto gap-1.5 rounded-full bg-secondary p-1">
             {/* Grid view tab with calendar icon */}
-            <TabsTrigger asChild value="monthGrid">
-              <button className="flex items-center">
+            <TabsTrigger
+              asChild
+              value="monthGrid"
+              className="rounded-full px-3.5 py-1.5 text-muted-foreground data-[state=active]:bg-card data-[state=active]:text-foreground data-[state=active]:shadow-edge focus-visible:outline-2 focus-visible:outline-ring"
+            >
+              <button className="flex items-center text-sm font-medium">
                 <CalendarDays className="mr-2 h-4 w-4" />
                 {t("calendar")}
               </button>
             </TabsTrigger>
             {/* Row view tab with horizontal grip icon */}
-            <TabsTrigger asChild value="monthRow">
-              <button className="flex items-center">
+            <TabsTrigger
+              asChild
+              value="monthRow"
+              className="rounded-full px-3.5 py-1.5 text-muted-foreground data-[state=active]:bg-card data-[state=active]:text-foreground data-[state=active]:shadow-edge focus-visible:outline-2 focus-visible:outline-ring"
+            >
+              <button className="flex items-center text-sm font-medium">
                 <GripHorizontal className="mr-2 h-4 w-4" />
                 {t("row")}
               </button>

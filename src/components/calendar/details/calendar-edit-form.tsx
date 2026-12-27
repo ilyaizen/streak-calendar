@@ -48,7 +48,7 @@ export function CalendarEditForm({
   }));
 
   return (
-    <Card className="mx-auto my-8 max-w-xl border p-2 shadow-md">
+    <Card className="mx-auto my-8 max-w-xl border p-2 shadow-edge">
       <div className="p-4">
         <h2 className="mb-6 text-lg font-semibold">{t("calendar.edit.title")}</h2>
         <div className="space-y-4">

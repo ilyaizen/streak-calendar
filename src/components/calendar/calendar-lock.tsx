@@ -26,7 +26,7 @@ export function useIsCalendarLocked(calendarId: Id<"calendars">): boolean {
 export function ReadOnlyBadge() {
   const t = useTranslations("billing");
   return (
-    <span className="rounded border px-2 py-0.5 text-xs text-muted-foreground">
+    <span className="rounded-full border bg-secondary px-2.5 py-0.5 text-xs font-medium text-muted-foreground">
       {t("readOnly")}
     </span>
   );

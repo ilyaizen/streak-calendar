@@ -48,7 +48,7 @@ export default function CalendarPage() {
   const isLoading = !viewData.calendars || !viewData.habits || !viewData.completions;
 
   return (
-    <div className="container mx-auto max-w-7xl pt-16">
+    <div className="container mx-auto max-w-7xl px-4 pt-8 sm:pt-16">
       <AuthenticationWrapper>
         <>
           <BillingPanel />
@@ -65,7 +65,7 @@ export default function CalendarPage() {
             isLoading={isLoading}
           />
           {/* Import/Export functionality for calendar data */}
-          <div className="mx-4 my-8 justify-center">
+          <div className="my-8 flex justify-center">
             <ImportExport />
           </div>
         </>

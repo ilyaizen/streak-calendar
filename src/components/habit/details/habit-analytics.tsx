@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { getChartRGBValues } from "@/lib/colors";
 import {
   ArcElement,
@@ -106,6 +107,7 @@ interface HabitAnalyticsProps {
 }
 
 export function HabitAnalytics({ colorTheme, completions }: HabitAnalyticsProps) {
+  const t = useTranslations("dialogs.habit.details.analytics");
   /**
    * Calculates streak history including both active streaks and off periods
    * @param completions - Array of habit completion records
@@ -290,12 +292,12 @@ export function HabitAnalytics({ colorTheme, completions }: HabitAnalyticsProps)
 
   return (
     <div className="w-full">
-      <h2 className="mb-4 text-lg font-semibold">Analysis</h2>
+      <h2 className="mb-4 text-lg font-semibold">{t("title")}</h2>
       {/* Grid layout for analytics charts with responsive design */}
       <div className="grid w-full grid-cols-1 gap-4 sm:grid-cols-2">
         {/* Streak History Chart */}
-        <div className="h-[200px] w-full max-w-[300px] rounded-lg border p-2 pb-6 sm:h-[240px] sm:max-w-none sm:p-4 sm:pb-8">
-          <h3 className="mb-2 text-sm text-muted-foreground">Streak History</h3>
+        <div className="h-[200px] w-full max-w-[300px] rounded-lg bg-secondary p-2 pb-6 sm:h-[240px] sm:max-w-none sm:p-4 sm:pb-8">
+          <h3 className="mb-2 text-sm text-muted-foreground">{t("streakHistory")}</h3>
           <Bar
             data={{
               labels: streakData.labels,
@@ -370,8 +372,8 @@ export function HabitAnalytics({ colorTheme, completions }: HabitAnalyticsProps)
         </div>
 
         {/* Weekly Pattern Chart */}
-        <div className="h-[200px] w-full max-w-[300px] rounded-lg border p-2 pb-6 sm:h-[240px] sm:max-w-none sm:p-4 sm:pb-8">
-          <h3 className="mb-2 text-sm text-muted-foreground">Weekly Pattern</h3>
+        <div className="h-[200px] w-full max-w-[300px] rounded-lg bg-secondary p-2 pb-6 sm:h-[240px] sm:max-w-none sm:p-4 sm:pb-8">
+          <h3 className="mb-2 text-sm text-muted-foreground">{t("weeklyPattern")}</h3>
           <Line
             data={{
               labels: weeklyData.labels,
@@ -394,8 +396,8 @@ export function HabitAnalytics({ colorTheme, completions }: HabitAnalyticsProps)
         </div>
 
         {/* Monthly Progress Chart */}
-        <div className="h-[200px] w-full max-w-[300px] rounded-lg border p-2 pb-6 sm:h-[240px] sm:max-w-none sm:p-4 sm:pb-8">
-          <h3 className="mb-2 text-sm text-muted-foreground">Monthly Progress</h3>
+        <div className="h-[200px] w-full max-w-[300px] rounded-lg bg-secondary p-2 pb-6 sm:h-[240px] sm:max-w-none sm:p-4 sm:pb-8">
+          <h3 className="mb-2 text-sm text-muted-foreground">{t("monthlyProgress")}</h3>
           <Line
             data={{
               labels: monthlyData.labels,
@@ -415,8 +417,8 @@ export function HabitAnalytics({ colorTheme, completions }: HabitAnalyticsProps)
         </div>
 
         {/* Time of Day Chart */}
-        <div className="h-[200px] w-full max-w-[300px] rounded-lg border p-2 pb-6 sm:h-[240px] sm:max-w-none sm:p-4 sm:pb-8">
-          <h3 className="mb-2 text-sm text-muted-foreground">Time of Day</h3>
+        <div className="h-[200px] w-full max-w-[300px] rounded-lg bg-secondary p-2 pb-6 sm:h-[240px] sm:max-w-none sm:p-4 sm:pb-8">
+          <h3 className="mb-2 text-sm text-muted-foreground">{t("timeOfDay")}</h3>
           <Line
             data={{
               labels: timeData.labels,

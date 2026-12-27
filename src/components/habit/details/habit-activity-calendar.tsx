@@ -60,7 +60,7 @@ export function HabitActivityCalendar({
   }
 
   return (
-    <Card className="border p-2 shadow-md">
+    <Card className="border p-2 shadow-edge">
       {/* Wrapper for fade-in and slide-up animation */}
       <motion.div
         initial={{ opacity: 0, y: 20 }}

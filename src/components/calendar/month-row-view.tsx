@@ -117,7 +117,7 @@ export function MonthRowView({
                         : ""
                     }`}
                   >
-                    <span className="absolute inset-0 flex scale-90 items-center justify-center text-xs font-medium text-foreground text-zinc-600 dark:text-zinc-400">
+                    <span className="absolute inset-0 flex scale-90 items-center justify-center text-xs font-medium text-muted-foreground">
                       {t(`weekDaysShort.${dayOfWeek}`)}
                     </span>
                   </div>
@@ -170,25 +170,28 @@ export function MonthRowView({
                 </div>
                 {/* Editable habit name with hover effects - direction aware */}
                 <div
-                  className={`absolute flex w-24 cursor-pointer select-none items-start md:w-48 ${isRTL ? "right-0" : "left-0"}`}
-                  onClick={locked ? undefined : () => onEditHabit(habit)}
+                  className={`absolute flex w-24 select-none items-start md:w-48 ${isRTL ? "right-0" : "left-0"}`}
                 >
                   <div className="relative flex items-center">
                     <div className="flex items-baseline bg-card">
-                      <h3
-                        className={`text-base font-medium underline decoration-wavy decoration-2 ${color.replace(
-                          "bg-",
-                          "decoration-"
-                        )}/30 hover:text-muted-foreground hover:no-underline`}
-                        onClick={locked ? undefined : () => onEditHabit(habit)}
-                      >
-                        <span className="cursor-pointer truncate">{habit.name}</span>
+                      <h3 className="text-base font-medium">
+                        <button
+                          type="button"
+                          disabled={locked}
+                          onClick={() => onEditHabit(habit)}
+                          className={`truncate rounded-sm underline decoration-wavy decoration-2 hover:text-muted-foreground hover:no-underline focus-visible:outline-2 focus-visible:outline-ring disabled:no-underline ${color.replace(
+                            "bg-",
+                            "decoration-"
+                          )}/60`}
+                        >
+                          {habit.name}
+                        </button>
                       </h3>
                       {habit.timerDuration && (
                         <span
-                          className={`${isRTL ? "mx-1" : "ml-1"} text-sm text-muted-foreground/50`}
+                          className={`${isRTL ? "mx-1" : "ml-2"} self-center rounded-full bg-secondary px-2 py-0.5 font-mono text-xs text-muted-foreground`}
                         >
-                          ({habit.timerDuration}m)
+                          {habit.timerDuration}m
                         </span>
                       )}
                     </div>

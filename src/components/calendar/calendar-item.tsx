@@ -76,62 +76,58 @@ export const CalendarItem = ({
 
   return (
     <CalendarLockProvider value={locked}>
-    <div className="space-y-8">
-      {/* Calendar Header - Displays calendar name with themed underline decoration */}
-      <div className="flex justify-center">
-        <div
-          className="cursor-pointer pt-4"
-          onClick={() => router.push(`/calendars/${calendar._id}`)}
-        >
-          <h2
-            className={`select-none text-4xl font-semibold underline decoration-wavy decoration-2 ${colorTheme.replace(
-              "bg-",
-              "decoration-"
-            )}/30 hover:text-muted-foreground hover:no-underline`}
-          >
-            {calendar.name}
+      <div className="space-y-8">
+        {/* Calendar header: keyboard-reachable name with a themed wavy underline */}
+        <div className="flex flex-wrap items-center justify-center gap-3">
+          <h2 className="text-center">
+            <button
+              type="button"
+              onClick={() => router.push(`/calendars/${calendar._id}`)}
+              className={`select-none rounded-md px-1 text-3xl font-semibold underline decoration-wavy decoration-2 underline-offset-8 hover:text-muted-foreground hover:no-underline focus-visible:outline-2 focus-visible:outline-ring sm:text-4xl ${colorTheme.replace(
+                "bg-",
+                "decoration-"
+              )}/60`}
+            >
+              {calendar.name}
+            </button>
           </h2>
+          {locked && <ReadOnlyBadge />}
         </div>
-        {locked && <ReadOnlyBadge />}
-      </div>
 
-      {/* Calendar Content - Shows empty state or habits based on view mode */}
-      {habits.length === 0 ? (
-        // Empty state when no habits exist
-        <div className="flex w-full flex-col items-center justify-center space-y-8 pb-16">
-          <p className="text-sm text-muted-foreground">{t("emptyState.noHabits")}</p>
-          <Button size="sm" disabled={locked} onClick={onAddHabit}>
-            {t("controls.addHabit")}
-          </Button>
-        </div>
-      ) : view === "monthRow" ? (
-        // Month Row View - Displays habits in a horizontal layout
-        <MonthRowView
-          habit={habits[0]}
-          habits={habits}
-          color={colorTheme}
-          days={days}
-          completions={completions}
-          onToggle={onToggleHabit}
-          onEditHabit={onEditHabit}
-          onAddHabit={onAddHabit}
-          locked={locked}
-        />
-      ) : (
-        // Month Grid View - Displays habits in a grid layout
-        <MonthGridView
-          habit={habits[0]}
-          habits={habits}
-          color={colorTheme}
-          days={days}
-          completions={completions}
-          onToggle={onToggleHabit}
-          onEditHabit={onEditHabit}
-          onAddHabit={onAddHabit}
-          locked={locked}
-        />
-      )}
-    </div>
+        {/* Calendar Content - Shows empty state or habits based on view mode */}
+        {habits.length === 0 ? (
+          <div className="flex w-full flex-col items-center justify-center gap-4 pb-16">
+            <p className="text-sm text-muted-foreground">{t("emptyState.noHabits")}</p>
+            <Button size="sm" disabled={locked} onClick={onAddHabit}>
+              {t("controls.addHabit")}
+            </Button>
+          </div>
+        ) : view === "monthRow" ? (
+          <MonthRowView
+            habit={habits[0]}
+            habits={habits}
+            color={colorTheme}
+            days={days}
+            completions={completions}
+            onToggle={onToggleHabit}
+            onEditHabit={onEditHabit}
+            onAddHabit={onAddHabit}
+            locked={locked}
+          />
+        ) : (
+          <MonthGridView
+            habit={habits[0]}
+            habits={habits}
+            color={colorTheme}
+            days={days}
+            completions={completions}
+            onToggle={onToggleHabit}
+            onEditHabit={onEditHabit}
+            onAddHabit={onAddHabit}
+            locked={locked}
+          />
+        )}
+      </div>
     </CalendarLockProvider>
   );
 };

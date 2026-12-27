@@ -66,7 +66,7 @@ export default function HabitPage() {
           <div className="mx-auto max-w-5xl p-6">
             <div className="flex flex-col items-center">
               <Skeleton className="mb-8 h-8 w-48" />
-              <Skeleton className="mb-8 h-[150px] w-[600px]" />
+              <Skeleton className="mb-8 h-[150px] w-full max-w-[600px]" />
             </div>
           </div>
 

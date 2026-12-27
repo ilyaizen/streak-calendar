@@ -11,7 +11,7 @@ export function YearlyOverviewSkeleton() {
       <div className="w-[350px] pb-1 pl-2 sm:w-[400px] xl:w-[984px]">
         <Skeleton className="h-4 w-48" />
       </div>
-      <Card className="mx-auto mb-4 w-fit rounded-xl p-1 shadow-md xl:mb-16 xl:w-[984px] xl:rounded-3xl xl:p-2">
+      <Card className="mx-auto mb-4 w-fit rounded-lg p-1 shadow-edge xl:mb-16 xl:w-[984px] xl:rounded-lg xl:p-2">
         <div className="flex h-full w-full items-center justify-center">
           <Skeleton className="h-[40px] w-[350px] sm:h-[70px] sm:w-[400px] xl:h-[140px] xl:w-[950px]" />
         </div>
@@ -100,7 +100,7 @@ function MonthRowSkeleton() {
 
 export function CalendarSkeletons({ view = "monthGrid" }: CalendarSkeletonsProps) {
   return (
-    <Card className="space-y-8 border p-2 shadow-md">
+    <Card className="space-y-8 border p-2 shadow-edge">
       {/* View Controls Skeleton */}
       <div className="flex justify-center">
         <Skeleton className="h-10 w-48" />

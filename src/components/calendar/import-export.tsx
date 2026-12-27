@@ -52,8 +52,8 @@ export function ImportExport() {
       <Dialog open={showImportExportDialog} onOpenChange={setShowImportExportDialog}>
         <DialogTrigger asChild>
           {/* TODO: 2025-01-04 - remove or add md:hidden back one day */}
-          <Button variant="outline" className="flex">
-            <ArrowUpDown className="h-4 w-4 bg-transparent" />
+          <Button variant="outline">
+            <ArrowUpDown className="h-4 w-4" />
             {t("button")}
           </Button>
         </DialogTrigger>
@@ -70,13 +70,13 @@ export function ImportExport() {
               </Button>
               {/* Import button - Hidden file input with custom styled label */}
               <Button asChild>
-                <label className="flex cursor-pointer items-center justify-center">
+                <label className="flex cursor-pointer items-center justify-center focus-within:outline-2 focus-within:outline-ring">
                   <Upload className="h-4 w-4" />
                   {t("import.button")}
                   <input
                     type="file"
                     accept=".json"
-                    className="hidden"
+                    className="sr-only"
                     onChange={handleImportSelect}
                   />
                 </label>
@@ -116,7 +116,13 @@ export function ImportExport() {
           </AlertDialogHeader>
           {importProgress && (
             <div className="flex flex-col gap-1">
-              <div className="h-2 w-full overflow-hidden rounded-full bg-muted">
+              <div
+                role="progressbar"
+                aria-valuemin={0}
+                aria-valuemax={importProgress.total}
+                aria-valuenow={importProgress.imported}
+                className="h-2 w-full overflow-hidden rounded-full bg-muted"
+              >
                 <div
                   className="h-full bg-primary transition-all"
                   style={{
@@ -124,14 +130,14 @@ export function ImportExport() {
                   }}
                 />
               </div>
-              <span className="text-xs text-muted-foreground" aria-live="polite">
-                {importProgress.imported} / {importProgress.total} completions
+              <span className="font-mono text-xs text-muted-foreground" aria-live="polite">
+                {t("import.progress", { imported: importProgress.imported, total: importProgress.total })}
               </span>
             </div>
           )}
           <AlertDialogFooter>
-            <AlertDialogCancel onClick={() => setImportFile(null)}>Cancel</AlertDialogCancel>
-            <AlertDialogAction onClick={handleImportConfirm}>Continue</AlertDialogAction>
+            <AlertDialogCancel onClick={() => setImportFile(null)}>{t("import.cancel")}</AlertDialogCancel>
+            <AlertDialogAction onClick={handleImportConfirm}>{t("import.continue")}</AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>

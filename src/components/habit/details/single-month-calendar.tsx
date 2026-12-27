@@ -45,6 +45,7 @@ export function SingleMonthCalendar({
   initialDate = new Date(),
 }: SingleMonthCalendarProps) {
   const t = useTranslations("calendar");
+  const tDetails = useTranslations("dialogs.habit.details");
   const [currentDate, setCurrentDate] = useState(initialDate);
   // Track which dates are currently being updated for loading states
   const [updatingDates, setUpdatingDates] = useState<Set<string>>(new Set());
@@ -99,14 +100,26 @@ export function SingleMonthCalendar({
   const year = format(firstDay, "yyyy");
 
   return (
-    <Card className="min-w-[300px] border p-4 shadow-md">
+    <Card className="min-w-[300px] border p-4 shadow-edge">
       {/* Month navigation header */}
       <div className="mb-4 flex items-center justify-between">
-        <Button variant="ghost" size="icon" onClick={goToPreviousMonth} className="h-8 w-8">
+        <Button
+          variant="ghost"
+          size="icon"
+          onClick={goToPreviousMonth}
+          aria-label={tDetails("previousMonth")}
+          className="h-8 w-8"
+        >
           <ChevronLeft className="h-4 w-4" />
         </Button>
         <h3 className="text-lg font-semibold">{`${monthName} ${year}`}</h3>
-        <Button variant="ghost" size="icon" onClick={goToNextMonth} className="h-8 w-8">
+        <Button
+          variant="ghost"
+          size="icon"
+          onClick={goToNextMonth}
+          aria-label={tDetails("nextMonth")}
+          className="h-8 w-8"
+        >
           <ChevronRight className="h-4 w-4" />
         </Button>
       </div>

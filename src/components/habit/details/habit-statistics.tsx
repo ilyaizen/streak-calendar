@@ -2,7 +2,8 @@
 
 import { Card } from "@/components/ui/card";
 import NumberFlow from "@number-flow/react";
-import { motion } from "framer-motion";
+import { motion, useReducedMotion } from "framer-motion";
+import { useTranslations } from "next-intl";
 
 import { Id } from "@server/convex/_generated/dataModel";
 
@@ -30,6 +31,8 @@ interface HabitStatisticsProps {
 }
 
 export function HabitStatistics({ habitId, colorTheme, completions }: HabitStatisticsProps) {
+  const t = useTranslations("dialogs.habit.details.statistics");
+  const reduceMotion = useReducedMotion();
   // Calculate total number of times this habit was completed
   const totalCompletions = completions?.filter((c) => c.habitId === habitId).length ?? 0;
 
@@ -121,34 +124,39 @@ export function HabitStatistics({ habitId, colorTheme, completions }: HabitStati
   return (
     <div className="flex flex-col gap-8">
       <motion.div
-        initial={{ opacity: 0, y: 20 }}
+        initial={reduceMotion ? false : { opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.5 }}
+        transition={{ duration: reduceMotion ? 0 : 0.5 }}
       >
-        <Card className="w-[800px] border p-2 shadow-md">
+        <Card className="w-full border p-2 shadow-edge">
           <div className="p-4">
-            <h2 className="mb-4 text-lg font-semibold">Statistics</h2>
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-              <p className="text-sm text-muted-foreground">Current Streak</p>
-              <p className="text-2xl font-bold">
-                <NumberFlow value={currentStreak} />
-              </p>
-
-              <p className="text-sm text-muted-foreground">Off Days</p>
-              <p className="text-2xl font-bold">
-                <NumberFlow value={offStreak} />
-              </p>
-
-              <p className="text-sm text-muted-foreground">This Month</p>
-              <p className="text-2xl font-bold">
-                <NumberFlow value={thisMonthCompletions} />
-              </p>
-
-              <p className="text-sm text-muted-foreground">Total Completions</p>
-              <p className="text-2xl font-bold">
-                <NumberFlow value={totalCompletions} />
-              </p>
-            </div>
+            <h2 className="mb-4 text-lg font-semibold">{t("title")}</h2>
+            <dl className="grid grid-cols-2 gap-4 lg:grid-cols-4">
+              <div className="rounded-lg bg-secondary p-4">
+                <dt className="text-sm text-muted-foreground">{t("currentStreak")}</dt>
+                <dd className="font-mono text-3xl font-semibold tabular-nums">
+                  <NumberFlow value={currentStreak} />
+                </dd>
+              </div>
+              <div className="rounded-lg bg-secondary p-4">
+                <dt className="text-sm text-muted-foreground">{t("offDays")}</dt>
+                <dd className="font-mono text-3xl font-semibold tabular-nums">
+                  <NumberFlow value={offStreak} />
+                </dd>
+              </div>
+              <div className="rounded-lg bg-secondary p-4">
+                <dt className="text-sm text-muted-foreground">{t("thisMonth")}</dt>
+                <dd className="font-mono text-3xl font-semibold tabular-nums">
+                  <NumberFlow value={thisMonthCompletions} />
+                </dd>
+              </div>
+              <div className="rounded-lg bg-secondary p-4">
+                <dt className="text-sm text-muted-foreground">{t("totalCompletions")}</dt>
+                <dd className="font-mono text-3xl font-semibold tabular-nums">
+                  <NumberFlow value={totalCompletions} />
+                </dd>
+              </div>
+            </dl>
 
             {/* Visual analytics section */}
 

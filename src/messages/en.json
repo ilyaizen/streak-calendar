@@ -234,6 +234,26 @@
       }
     },
     "habit": {
+      "details": {
+        "previousMonth": "Previous month",
+        "nextMonth": "Next month",
+        "updateFailed": "Failed to update completion: {message}",
+        "unknownError": "Unknown error",
+        "statistics": {
+          "title": "Statistics",
+          "currentStreak": "Current Streak",
+          "offDays": "Off Days",
+          "thisMonth": "This Month",
+          "totalCompletions": "Total Completions"
+        },
+        "analytics": {
+          "title": "Analysis",
+          "streakHistory": "Streak History",
+          "weeklyPattern": "Weekly Pattern",
+          "monthlyProgress": "Monthly Progress",
+          "timeOfDay": "Time of Day"
+        }
+      },
       "new": {
         "title": "Add New Habit",
         "name": {
@@ -324,6 +344,11 @@
       "calendar": "Calendar View",
       "row": "Row View"
     },
+    "habitsList": {
+      "title": "Associated Habits",
+      "viewDetails": "View Details",
+      "empty": "No habits in this calendar yet."
+    },
     "emptyState": {
       "noHabits": "No habits added yet. Add one to start tracking!"
     },
@@ -404,7 +429,8 @@
         "title": "Import",
         "description": "This will import calendars, habits, and completion history from the selected file.",
         "cancel": "Cancel",
-        "continue": "Continue"
+        "continue": "Continue",
+        "progress": "{imported} / {total} completions"
       },
       "export": {
         "button": "Export",

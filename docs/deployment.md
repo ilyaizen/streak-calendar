@@ -143,16 +143,23 @@ Store backups off the server. Test a restore on a scratch deployment before rely
 
 ## 10. Local smoke test
 
-Use an env file outside the project `.env` so local cloud values are never read:
+One command runs the whole stack on your machine with no external accounts (Docker Desktop required):
 
 ```
-docker compose --env-file .env.stack up -d convex-backend convex-dashboard
-docker compose --env-file .env.stack exec -T convex-backend ./generate_admin_key.sh
+pnpm dev:local
 ```
 
-`.env.stack` holds local URLs (`http://127.0.0.1:3210`, `DO_NOT_REQUIRE_SSL=true`). Delete it afterwards.
+It checks Docker, starts the Convex backend in Docker (`docker-compose.yml`, `convex-backend` only), generates `.env.dev-local` once (gitignored, holds a random `INSTANCE_SECRET` and the admin key), sets any missing Convex env vars to placeholders, deploys `convex/` to the local backend, and runs `next dev` on the first free port from 3000. It prints the URL. Nothing is sent to the cloud: the script ignores `.env.local` and `.env` for Convex targeting, and every backend URL is `127.0.0.1`.
 
-Magic-link sign-in locally: set `SITE_URL=http://localhost:3000` on the backend (`npx convex env set`), run `pnpm dev`, request the link from `http://localhost:3000/sign-in`, then open the emailed link in the same browser. The link carries its code; the browser keeps a secret from the request step, so open it in the same origin you requested it from.
+Sign-in: open the printed URL's `/sign-in`, request a link, then run
+
+```
+pnpm dev:local:link
+```
+
+It prints the latest sign-in link from the local backend. Open it in the same browser tab you requested it from. Emails are not delivered: `RESEND_API_KEY` is a placeholder, so the send fails at Resend and the body stays in the local backend only. Google, GitHub and Polar sign-in and billing do not work locally.
+
+`pnpm dev:local:down` stops the Docker stack and keeps data in the `convex-data` volume. Ctrl+C stops `next dev`. Running `pnpm dev:local` again reuses the data; `SITE_URL` is updated to the port it binds. To wipe local data, run `docker compose --env-file .env.dev-local down -v` and delete `.env.dev-local`.
 
 ## Remaining owner decisions
 

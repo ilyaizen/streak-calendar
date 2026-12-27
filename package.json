@@ -6,6 +6,9 @@
   "author": "Ilya Aizenberg",
   "scripts": {
     "dev": "next dev",
+    "dev:local": "node scripts/dev-local.mjs up",
+    "dev:local:link": "node scripts/dev-local.mjs link",
+    "dev:local:down": "node scripts/dev-local.mjs down",
     "build": "next build",
     "start": "next start",
     "check": "vp check && pnpm typecheck && pnpm lint:next",

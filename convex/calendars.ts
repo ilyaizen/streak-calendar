@@ -1,3 +1,4 @@
+import { getAuthUserId } from "@convex-dev/auth/server";
 import { v } from "convex/values";
 
 import { mutation, query } from "./_generated/server";
@@ -22,12 +23,12 @@ import { mutation, query } from "./_generated/server";
  */
 export const list = query({
   handler: async (ctx) => {
-    const identity = await ctx.auth.getUserIdentity();
-    if (!identity) throw new Error("Not authenticated");
+    const userId = await getAuthUserId(ctx);
+    if (userId === null) throw new Error("Not authenticated");
 
     return await ctx.db
       .query("calendars")
-      .filter((q) => q.eq(q.field("userId"), identity.subject))
+      .filter((q) => q.eq(q.field("userId"), userId))
       .order("asc")
       .collect();
   },
@@ -48,18 +49,18 @@ export const create = mutation({
     colorTheme: v.string(),
   },
   handler: async (ctx, args) => {
-    const identity = await ctx.auth.getUserIdentity();
-    if (!identity) throw new Error("Not authenticated");
+    const userId = await getAuthUserId(ctx);
+    if (userId === null) throw new Error("Not authenticated");
 
     // Position is 1-based and determined by number of existing calendars
     const existingCalendars = await ctx.db
       .query("calendars")
-      .filter((q) => q.eq(q.field("userId"), identity.subject))
+      .filter((q) => q.eq(q.field("userId"), userId))
       .collect();
 
     return await ctx.db.insert("calendars", {
       name: args.name,
-      userId: identity.subject,
+      userId,
       colorTheme: args.colorTheme,
       position: existingCalendars.length + 1,
     });
@@ -82,11 +83,11 @@ export const remove = mutation({
     id: v.id("calendars"),
   },
   handler: async (ctx, args) => {
-    const identity = await ctx.auth.getUserIdentity();
-    if (!identity) throw new Error("Not authenticated");
+    const userId = await getAuthUserId(ctx);
+    if (userId === null) throw new Error("Not authenticated");
 
     const calendar = await ctx.db.get(args.id);
-    if (!calendar || calendar.userId !== identity.subject) {
+    if (!calendar || calendar.userId !== userId) {
       throw new Error("Calendar not found");
     }
 
@@ -115,7 +116,7 @@ export const remove = mutation({
     // Step 3: Update positions of remaining calendars
     const allCalendars = await ctx.db
       .query("calendars")
-      .filter((q) => q.eq(q.field("userId"), identity.subject))
+      .filter((q) => q.eq(q.field("userId"), userId))
       .collect();
 
     const deletedPosition = calendar.position ?? allCalendars.length;
@@ -157,17 +158,17 @@ export const update = mutation({
     position: v.number(),
   },
   handler: async (ctx, args) => {
-    const identity = await ctx.auth.getUserIdentity();
-    if (!identity) throw new Error("Unauthenticated");
+    const userId = await getAuthUserId(ctx);
+    if (userId === null) throw new Error("Unauthenticated");
 
     const calendar = await ctx.db.get(args.id);
-    if (!calendar || calendar.userId !== identity.subject) {
+    if (!calendar || calendar.userId !== userId) {
       throw new Error("Not authorized");
     }
 
     const allCalendars = await ctx.db
       .query("calendars")
-      .filter((q) => q.eq(q.field("userId"), identity.subject))
+      .filter((q) => q.eq(q.field("userId"), userId))
       .collect();
 
     // Handle position updates if position changed
@@ -213,11 +214,11 @@ export const update = mutation({
 export const get = query({
   args: { id: v.id("calendars") },
   handler: async (ctx, args) => {
-    const identity = await ctx.auth.getUserIdentity();
-    if (!identity) throw new Error("Not authenticated");
+    const userId = await getAuthUserId(ctx);
+    if (userId === null) throw new Error("Not authenticated");
 
     const calendar = await ctx.db.get(args.id);
-    if (!calendar || calendar.userId !== identity.subject) throw new Error("Calendar not found");
+    if (!calendar || calendar.userId !== userId) throw new Error("Calendar not found");
     return calendar;
   },
 });

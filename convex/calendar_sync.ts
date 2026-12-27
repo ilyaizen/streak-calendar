@@ -1,4 +1,5 @@
 /* eslint-disable check-file/filename-naming-convention */
+import { getAuthUserId } from "@convex-dev/auth/server";
 import { v } from "convex/values";
 
 import { Id } from "./_generated/dataModel";
@@ -21,17 +22,17 @@ import { mutation, query } from "./_generated/server";
 
 export const exportCalendarsAndHabits = query({
   handler: async (ctx) => {
-    const identity = await ctx.auth.getUserIdentity();
-    if (!identity) return null;
+    const userId = await getAuthUserId(ctx);
+    if (userId === null) return null;
 
     const calendars = await ctx.db
       .query("calendars")
-      .filter((q) => q.eq(q.field("userId"), identity.subject))
+      .filter((q) => q.eq(q.field("userId"), userId))
       .collect();
 
     const allHabits = await ctx.db
       .query("habits")
-      .filter((q) => q.eq(q.field("userId"), identity.subject))
+      .filter((q) => q.eq(q.field("userId"), userId))
       .collect();
 
     // Build the export structure without _id fields
@@ -58,14 +59,14 @@ export const exportCalendarsAndHabits = query({
 
 export const exportCompletions = query({
   handler: async (ctx) => {
-    const identity = await ctx.auth.getUserIdentity();
-    if (!identity) return { completionsByHabit: {} };
+    const userId = await getAuthUserId(ctx);
+    if (userId === null) return { completionsByHabit: {} };
 
     try {
       // Get all habits first to map IDs to names
       const habits = await ctx.db
         .query("habits")
-        .filter((q) => q.eq(q.field("userId"), identity.subject))
+        .filter((q) => q.eq(q.field("userId"), userId))
         .collect();
 
       const habitIdToName = new Map(habits.map((h) => [h._id, h.name]));
@@ -73,7 +74,7 @@ export const exportCompletions = query({
       // Get all completions
       const completions = await ctx.db
         .query("completions")
-        .withIndex("by_user_and_date", (q) => q.eq("userId", identity.subject))
+        .withIndex("by_user_and_date", (q) => q.eq("userId", userId))
         .collect();
 
       // Group completions by habit name
@@ -138,8 +139,8 @@ export const importData = mutation({
     ),
   }),
   handler: async (ctx, args) => {
-    const identity = await ctx.auth.getUserIdentity();
-    if (!identity) throw new Error("Not authenticated");
+    const userId = await getAuthUserId(ctx);
+    if (userId === null) throw new Error("Not authenticated");
 
     // Shape ceilings only (AGENTS.md import caps). The completions threshold is
     // enforced in the chunked writer below — an over-cap file is partitioned,
@@ -161,7 +162,7 @@ export const importData = mutation({
 
     const existingCalendars = await ctx.db
       .query("calendars")
-      .filter((q) => q.eq(q.field("userId"), identity.subject))
+      .filter((q) => q.eq(q.field("userId"), userId))
       .collect();
 
     // Continue with the rest of the import using cleanedCalendars
@@ -207,7 +208,7 @@ export const importData = mutation({
           } else {
             habitId = await ctx.db.insert("habits", {
               name,
-              userId: identity.subject,
+              userId,
               calendarId,
               timerDuration,
               position: position ?? existingHabits.length + 1,
@@ -226,7 +227,7 @@ export const importData = mutation({
         // Create new calendar
         const newCalendarId = await ctx.db.insert("calendars", {
           name: calendarData.name,
-          userId: identity.subject,
+          userId,
           colorTheme: calendarData.colorTheme,
           position: calendarData.position ?? existingCalendars.length + 1,
         });
@@ -240,7 +241,7 @@ export const importData = mutation({
 
           const habitId = await ctx.db.insert("habits", {
             name,
-            userId: identity.subject,
+            userId,
             calendarId: newCalendarId,
             timerDuration,
             position: position ?? calendarData.habits.indexOf(habitData) + 1,
@@ -273,7 +274,7 @@ const COMPLETIONS_PER_CHUNK = 1000;
  * The client drives this mutation in a loop with progress and bounded retry.
  * Public (called from the client bundle) but safe: the habit must exist and
  * belong to the CALLER'S authenticated subject — the userId written into every
- * row comes from ctx.auth, never from the client.
+ * row comes from getAuthUserId(ctx), never from the client.
  */
 export const importCompletionsChunk = mutation({
   args: {
@@ -285,13 +286,13 @@ export const importCompletionsChunk = mutation({
     hasMore: v.boolean(),
   }),
   handler: async (ctx, args) => {
-    const identity = await ctx.auth.getUserIdentity();
-    if (!identity) throw new Error("Not authenticated");
+    const userId = await getAuthUserId(ctx);
+    if (userId === null) throw new Error("Not authenticated");
 
     // Verify the habit still exists and belongs to the caller — a concurrent
     // cascade delete would otherwise orphan the chunk.
     const habit = await ctx.db.get(args.habitId);
-    if (!habit || habit.userId !== identity.subject) {
+    if (!habit || habit.userId !== userId) {
       throw new Error("Habit not found");
     }
 
@@ -311,7 +312,7 @@ export const importCompletionsChunk = mutation({
       newTimes.map((completedAt) =>
         ctx.db.insert("completions", {
           habitId: args.habitId,
-          userId: identity.subject,
+          userId,
           completedAt,
         })
       )

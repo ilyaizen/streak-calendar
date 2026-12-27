@@ -1,3 +1,4 @@
+import { getAuthUserId } from "@convex-dev/auth/server";
 import { v } from "convex/values";
 
 import { internal } from "./_generated/api";
@@ -28,10 +29,10 @@ export const list = query({
     calendarId: v.optional(v.id("calendars")),
   },
   handler: async (ctx, args) => {
-    const identity = await ctx.auth.getUserIdentity();
-    if (!identity) throw new Error("Not authenticated");
+    const userId = await getAuthUserId(ctx);
+    if (userId === null) throw new Error("Not authenticated");
 
-    let q = ctx.db.query("habits").filter((q) => q.eq(q.field("userId"), identity.subject));
+    let q = ctx.db.query("habits").filter((q) => q.eq(q.field("userId"), userId));
 
     if (args.calendarId) {
       q = q.filter((q) => q.eq(q.field("calendarId"), args.calendarId));
@@ -59,12 +60,12 @@ export const create = mutation({
     timerDuration: v.optional(v.number()),
   },
   handler: async (ctx, args) => {
-    const identity = await ctx.auth.getUserIdentity();
-    if (!identity) throw new Error("Not authenticated");
+    const userId = await getAuthUserId(ctx);
+    if (userId === null) throw new Error("Not authenticated");
 
     // Verify calendar belongs to user
     const calendar = await ctx.db.get(args.calendarId);
-    if (!calendar || calendar.userId !== identity.subject) {
+    if (!calendar || calendar.userId !== userId) {
       throw new Error("Calendar not found");
     }
 
@@ -78,7 +79,7 @@ export const create = mutation({
 
     return await ctx.db.insert("habits", {
       name: args.name,
-      userId: identity.subject,
+      userId,
       calendarId: args.calendarId,
       timerDuration: args.timerDuration,
       position: maxPosition + 1,
@@ -102,8 +103,8 @@ export const markComplete = mutation({
     count: v.optional(v.number()),
   },
   handler: async (ctx, args) => {
-    const identity = await ctx.auth.getUserIdentity();
-    if (!identity) throw new Error("Not authenticated");
+    const userId = await getAuthUserId(ctx);
+    if (userId === null) throw new Error("Not authenticated");
 
     // Cap count to prevent resource exhaustion
     if (args.count !== undefined && (args.count < 0 || args.count > 100)) {
@@ -112,7 +113,7 @@ export const markComplete = mutation({
 
     // Verify habit belongs to user
     const habit = await ctx.db.get(args.habitId);
-    if (!habit || habit.userId !== identity.subject) {
+    if (!habit || habit.userId !== userId) {
       throw new Error("Habit not found");
     }
 
@@ -170,7 +171,7 @@ export const markComplete = mutation({
 
       const newCompletions = Array.from({ length: targetCount - currentCount }, (_, index) => ({
         habitId: args.habitId,
-        userId: identity.subject,
+        userId,
         completedAt: baseTimestamp + index * 1000, // Add 1 second between each completion if multiple
       }));
       await Promise.all(
@@ -210,8 +211,8 @@ export const getCompletions = query({
     limit: v.optional(v.number()),
   },
   handler: async (ctx, args): Promise<CompletionsResponse> => {
-    const identity = await ctx.auth.getUserIdentity();
-    if (!identity) throw new Error("Not authenticated");
+    const userId = await getAuthUserId(ctx);
+    if (userId === null) throw new Error("Not authenticated");
 
     // Use a high limit to get all completions in one query for now
     // TODO: Implement proper pagination in the UI later
@@ -221,7 +222,7 @@ export const getCompletions = query({
       .query("completions")
       .withIndex("by_user_and_date", (q) =>
         q
-          .eq("userId", identity.subject)
+          .eq("userId", userId)
           .gte("completedAt", args.startDate)
           .lte("completedAt", args.endDate)
       )
@@ -262,17 +263,17 @@ export const update = mutation({
     position: v.optional(v.number()),
   },
   handler: async (ctx, args) => {
-    const identity = await ctx.auth.getUserIdentity();
-    if (!identity) throw new Error("Unauthenticated");
+    const userId = await getAuthUserId(ctx);
+    if (userId === null) throw new Error("Unauthenticated");
 
     const habit = await ctx.db.get(args.id);
-    if (!habit || habit.userId !== identity.subject) {
+    if (!habit || habit.userId !== userId) {
       throw new Error("Not authorized");
     }
 
     // Verify calendar belongs to user
     const calendar = await ctx.db.get(args.calendarId);
-    if (!calendar || calendar.userId !== identity.subject) {
+    if (!calendar || calendar.userId !== userId) {
       throw new Error("Calendar not found");
     }
 
@@ -356,11 +357,11 @@ export const update = mutation({
 export const remove = mutation({
   args: { id: v.id("habits") },
   handler: async (ctx, args) => {
-    const identity = await ctx.auth.getUserIdentity();
-    if (!identity) throw new Error("Unauthenticated");
+    const userId = await getAuthUserId(ctx);
+    if (userId === null) throw new Error("Unauthenticated");
 
     const habit = await ctx.db.get(args.id);
-    if (!habit || habit.userId !== identity.subject) {
+    if (!habit || habit.userId !== userId) {
       throw new Error("Not authorized");
     }
 
@@ -388,11 +389,11 @@ export const remove = mutation({
 export const get = query({
   args: { id: v.id("habits") },
   handler: async (ctx, args) => {
-    const identity = await ctx.auth.getUserIdentity();
-    if (!identity) throw new Error("Not authenticated");
+    const userId = await getAuthUserId(ctx);
+    if (userId === null) throw new Error("Not authenticated");
 
     const habit = await ctx.db.get(args.id);
-    if (!habit || habit.userId !== identity.subject) throw new Error("Habit not found");
+    if (!habit || habit.userId !== userId) throw new Error("Habit not found");
     return habit;
   },
 });
@@ -406,11 +407,11 @@ export const scheduleHabitIncrement = mutation({
   handler: async (ctx, args): Promise<Id<"_scheduled_functions">> => {
     console.log("Starting schedule mutation for habit:", args.habitId);
 
-    const identity = await ctx.auth.getUserIdentity();
-    if (!identity) throw new Error("Not authenticated");
+    const userId = await getAuthUserId(ctx);
+    if (userId === null) throw new Error("Not authenticated");
 
     const habit = await ctx.db.get(args.habitId);
-    if (!habit || habit.userId !== identity.subject) {
+    if (!habit || habit.userId !== userId) {
       console.error("Habit not found or unauthorized:", args.habitId);
       throw new Error("Habit not found or unauthorized");
     }
@@ -437,7 +438,7 @@ export const scheduleHabitIncrement = mutation({
       if (adjustedDelay === 0) {
         await ctx.db.insert("completions", {
           habitId: args.habitId,
-          userId: identity.subject,
+          userId,
           completedAt: completionTime,
         });
         return undefined as unknown as Id<"_scheduled_functions">;
@@ -449,7 +450,6 @@ export const scheduleHabitIncrement = mutation({
         {
           habitId: args.habitId,
           completionTime,
-          userId: identity.subject,
         }
       );
       console.log("Scheduled successfully with ID:", scheduledId);
@@ -470,11 +470,11 @@ export const scheduleHabitIncrement = mutation({
 export const cancelScheduledIncrement = mutation({
   args: { habitId: v.id("habits") },
   handler: async (ctx, { habitId }) => {
-    const identity = await ctx.auth.getUserIdentity();
-    if (!identity) throw new Error("Not authenticated");
+    const userId = await getAuthUserId(ctx);
+    if (userId === null) throw new Error("Not authenticated");
 
     const habit = await ctx.db.get(habitId);
-    if (!habit || habit.userId !== identity.subject || !habit.scheduledTimer) return;
+    if (!habit || habit.userId !== userId || !habit.scheduledTimer) return;
 
     // Cancel the scheduled job
     await ctx.scheduler.cancel(habit.scheduledTimer);
@@ -491,16 +491,12 @@ export const incrementHabitCount = internalMutation({
   args: {
     habitId: v.id("habits"),
     completionTime: v.number(),
-    userId: v.string(),
   },
-  handler: async (ctx, { habitId, completionTime, userId }) => {
+  handler: async (ctx, { habitId, completionTime }) => {
+    // Read the owner from the habit, not the job: a userId rewrite may have
+    // moved the habit after this job was scheduled.
     const habit = await ctx.db.get(habitId);
     if (!habit) throw new Error("Habit not found");
-
-    // Verify the scheduled job still matches the owning user
-    if (habit.userId !== userId) {
-      throw new Error("User mismatch — timer no longer valid");
-    }
 
     // Use the pre-calculated completion time
     await ctx.db.insert("completions", {

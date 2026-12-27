@@ -13,10 +13,18 @@ import type {
   FilterApi,
   FunctionReference,
 } from "convex/server";
+import type { ComponentApi as AuthApi } from "@convex-dev/auth/_generated/component.js";
+import type { ComponentApi as AuthEmailApi } from "@convex-dev/auth/components/email/_generated/component.js";
+import type { ComponentApi as AuthGithubApi } from "@convex-dev/auth/components/github/_generated/component.js";
+import type { ComponentApi as AuthGoogleApi } from "@convex-dev/auth/components/google/_generated/component.js";
+import type { ComponentApi as ResendApi } from "@convex-dev/resend/_generated/component.js";
+import type * as auth from "../auth.js";
 import type * as calendars from "../calendars.js";
 import type * as calendar_sync from "../calendar_sync.js";
 import type * as habits from "../habits.js";
+import type * as legacy from "../legacy.js";
 import type * as migrations from "../migrations.js";
+import type * as users from "../users.js";
 
 /**
  * A utility for referencing Convex functions in your app's API.
@@ -27,10 +35,13 @@ import type * as migrations from "../migrations.js";
  * ```
  */
 declare const fullApi: ApiFromModules<{
+  auth: typeof auth;
   calendars: typeof calendars;
   calendar_sync: typeof calendar_sync;
   habits: typeof habits;
+  legacy: typeof legacy;
   migrations: typeof migrations;
+  users: typeof users;
 }>;
 export declare const api: FilterApi<
   typeof fullApi,
@@ -40,3 +51,11 @@ export declare const internal: FilterApi<
   typeof fullApi,
   FunctionReference<any, "internal">
 >;
+
+export declare const components: {
+  auth: AuthApi;
+  authEmail: AuthEmailApi;
+  authGithub: AuthGithubApi;
+  authGoogle: AuthGoogleApi;
+  resend: ResendApi;
+};

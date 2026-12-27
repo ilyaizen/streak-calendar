@@ -148,7 +148,7 @@
   },
   "billing": {
     "summary": "{count} of {limit} calendars used",
-    "locked": "{count} calendars are read-only. Delete some or upgrade to unlock them.",
+    "locked": "{count, plural, one {# calendar is} other {# calendars are}} read-only. Delete some or upgrade to unlock them.",
     "limitReached": "Calendar limit reached.",
     "upgrade": "Upgrade to Premium, $3/month",
     "manage": "Manage subscription",

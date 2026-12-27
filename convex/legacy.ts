@@ -196,6 +196,7 @@ export const claimOnEmailMagicLinkSignIn = internalMutation({
       { userId },
     );
     if (email !== null) {
+      await ctx.db.patch(userId, { email });
       await scheduleClaim(ctx, userId, email);
     }
     return null;

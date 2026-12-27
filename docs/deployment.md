@@ -152,6 +152,8 @@ docker compose --env-file .env.stack exec -T convex-backend ./generate_admin_key
 
 `.env.stack` holds local URLs (`http://127.0.0.1:3210`, `DO_NOT_REQUIRE_SSL=true`). Delete it afterwards.
 
+Magic-link sign-in locally: set `SITE_URL=http://localhost:3000` on the backend (`npx convex env set`), run `pnpm dev`, request the link from `http://localhost:3000/sign-in`, then open the emailed link in the same browser. The link carries its code; the browser keeps a secret from the request step, so open it in the same origin you requested it from.
+
 ## Remaining owner decisions
 
 - Choose domains and TLS in Coolify.

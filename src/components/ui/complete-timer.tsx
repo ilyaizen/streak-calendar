@@ -31,6 +31,12 @@ interface CompleteTimerProps {
   variant?: "default" | "ghost";
 }
 
+function formatCountdown(totalSeconds: number): string {
+  const minutes = Math.floor(totalSeconds / 60);
+  const seconds = totalSeconds % 60;
+  return `${minutes}:${String(seconds).padStart(2, "0")}`;
+}
+
 /**
  * CompleteTimer - A component that manages a countdown timer for habit completion
  *
@@ -163,7 +169,7 @@ export function CompleteTimer({
       disabled={disabled || isScheduling}
     >
       {remainingMs !== null && remainingMs > 0 ? (
-        `${Math.ceil(remainingMs / 1000)}s`
+        formatCountdown(Math.ceil(remainingMs / 1000))
       ) : isScheduling ? (
         t("scheduling")
       ) : count > 0 ? (

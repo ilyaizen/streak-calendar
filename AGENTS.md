@@ -162,7 +162,6 @@ convex/                  # Convex backend (schema, mutations, queries, scheduled
   calendar_sync.ts       # Import/export logic
   calendars.ts           # Calendar CRUD + cascade delete
   habits.ts              # Habit CRUD + completion tracking + timer scheduling
-  migrations.ts          # Schema migrations
   schema.ts              # Database schema (calendars, habits, completions)
 src/
   app/

@@ -8,7 +8,9 @@ The stack is three containers from `docker-compose.yml`:
 | `convex-dashboard` | `ghcr.io/convex/convex-dashboard` (pinned, same build) | 6791 | `convex-dashboard.example.com` (optional, admin only) |
 | `app` | built from `Dockerfile` (Next.js standalone) | 3000 | `app.example.com` |
 
-No domain is chosen yet. Every URL below is an env value; the examples are placeholders.
+The domains are `streaks.learntube.online` (app), `streaks-api.learntube.online` (Convex API) and
+`streaks-site.learntube.online` (HTTP actions). Every URL below is an env value; substitute these
+for the `example.com` placeholders.
 
 ## 1. Prerequisites
 
@@ -99,36 +101,7 @@ curl -I https://app.example.com/sign-in   # expect 200
 
 The container healthcheck calls `/sign-in` locally.
 
-## 8. Migrate existing Cloud users
-
-Do this once, in a maintenance window, before pointing users at the new app. The cloud deployment stays untouched and can be used as the rollback target until you decommission it.
-
-1. **Export data from Convex Cloud** (your machine, the cloud deployment credentials in `.env.local`):
-   ```
-   npx convex export --prod --include-file-storage --path cloud-export.zip
-   ```
-   Keep the zip out of git.
-2. **Export Clerk users** (read-only Backend API call):
-   ```
-   CLERK_SECRET_KEY=<secret key> node scripts/migration/export-clerk-users.mjs
-   ```
-   This writes `scripts/migration/out/clerk-users.jsonl` with verified primary emails only. Check the summary line.
-3. **Import the data into the self-hosted backend** (this replaces data in the target; use only on a fresh deployment):
-   ```
-   CONVEX_SELF_HOSTED_URL=https://convex-api.example.com CONVEX_SELF_HOSTED_ADMIN_KEY=<key> CONVEX_DEPLOYMENT= \
-     npx convex import --replace-all --yes cloud-export.zip
-   ```
-4. **Fill the legacy mapping** (idempotent):
-   ```
-   CONVEX_SELF_HOSTED_URL=https://convex-api.example.com CONVEX_SELF_HOSTED_ADMIN_KEY=<key> \
-     node scripts/migration/import-legacy-users.mjs
-   ```
-5. **Verify**: sign in with a migrated account (Google, GitHub, or email magic link). Its calendars should appear. The claim runs on sign-in and rewrites rows from the Clerk id to the new user id in batches.
-6. **Clean up**: delete `scripts/migration/out/` and the export zip.
-
-Migrated users sign in with a method that proves the same email. Accounts whose Clerk email is unverified are not mapped.
-
-## 9. Backups
+## 8. Backups
 
 The database and file storage live in the `convex-data` volume (`/convex/data`).
 
@@ -141,7 +114,7 @@ The database and file storage live in the `convex-data` volume (`/convex/data`).
 
 Store backups off the server. Test a restore on a scratch deployment before relying on it.
 
-## 10. Local smoke test
+## 9. Local smoke test
 
 One command runs the whole stack on your machine with no external accounts (Docker Desktop required):
 
@@ -163,6 +136,6 @@ It prints the latest sign-in link from the local backend. Open it in the same br
 
 ## Remaining owner decisions
 
-- Choose domains and TLS in Coolify.
+- Configure DNS and TLS for the domains in Coolify.
 - Decide whether the dashboard is exposed (it grants full data access with the admin key) or kept on a private network.
 - Pick `POLAR_SERVER` (sandbox or production).

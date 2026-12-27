@@ -6,9 +6,8 @@ All notable changes to this project will be documented in this file.
 
 ### Breaking Changes
 
-- Sign-in moved from Clerk to Convex Auth (Google, GitHub, or email link). Accounts are
-  re-keyed to new user IDs, so existing users sign in once with the same email address to
-  reach their calendars.
+- Sign-in moved from Clerk to Convex Auth (Google, GitHub, or email link). Existing accounts
+  and their data are not carried over; sign up again.
 - Billing moved to Polar: four calendars free, then $3/month.
 - Hosting moved off Vercel to a self-hosted Convex and Next.js deployment on Coolify.
 

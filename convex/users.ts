@@ -2,6 +2,7 @@ import { v } from "convex/values";
 import { getAuthUserId } from "@convex-dev/auth/server";
 import { vGithubProfile } from "@convex-dev/auth/methods/github/server";
 import { vGoogleProfile } from "@convex-dev/auth/methods/google/server";
+import { components } from "./_generated/api";
 import { internalMutation, query } from "./_generated/server";
 
 /**
@@ -64,7 +65,7 @@ export const createUserGithub = internalMutation({
 
 /**
  * Creates the app user for a sign-in by email link. The address is recorded
- * by the email component, which the claim reads at sign-in.
+ * by the email component and copied over by `saveEmailOnMagicLinkSignIn`.
  */
 export const createUserEmailMagicLink = internalMutation({
   args: {
@@ -73,5 +74,27 @@ export const createUserEmailMagicLink = internalMutation({
   returns: v.id("users"),
   handler: async (ctx) => {
     return await ctx.db.insert("users", {});
+  },
+});
+
+/**
+ * Stores the address on the app user after a sign-in by email link. The email
+ * component records an address only after the link proves ownership, so its
+ * primary address is verified.
+ */
+export const saveEmailOnMagicLinkSignIn = internalMutation({
+  args: {
+    method: v.object({ name: v.literal("emailMagicLink"), profile: v.object({}) }),
+    userId: v.id("users"),
+  },
+  returns: v.null(),
+  handler: async (ctx, { userId }) => {
+    const email = await ctx.runQuery(components.authEmail.verifiedEmails.getPrimaryEmail, {
+      userId,
+    });
+    if (email !== null) {
+      await ctx.db.patch(userId, { email });
+    }
+    return null;
   },
 });

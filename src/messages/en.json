@@ -14,36 +14,45 @@
     }
   },
   "home": {
-    "title": "Track your habits,\nbuild better routines",
-    "subtitle": "Simple and visual habit tracking that helps you build consistency and achieve your goals. Don't break the chain and watch your progress grow.",
-    "getStarted": "Get Started Free",
+    "eyebrow": "A calendar for the habits you keep",
+    "title": "Mark the days you kept it",
+    "subtitle": "Each calendar holds the habits you keep. Tap a day to record it, watch consecutive days grow, and see the whole year in one grid.",
+    "getStarted": "Start free",
     "goToCalendar": "Go to Calendar",
-    "learnMore": "Learn More",
-    "hero": {
-      "title": "Build Habits That Last with Streak Calendar",
-      "subtitle": "A simple, motivational productivity tool to help you achieve your goals, one day at a time. 💪",
-      "features": {
-        "visualTracking": {
-          "title": "Visual Habit Tracking",
-          "description": {
-            "part1": "Mark your daily accomplishments with an",
-            "part2": "and watch your streak grow"
-          }
-        },
-        "multiHabit": {
-          "title": "Multi-Habit Support",
-          "description": "Track multiple habits across customizable calendars"
-        },
-        "yearlyGrid": {
-          "title": "Yearly Activity Grid",
-          "description": "Get a yearly view of your progress, inspired by GitHub"
-        },
-        "timedTasks": {
-          "title": "Timed Tasks",
-          "description": "Stay focused with optional timers for your habits"
-        }
+    "seePricing": "See pricing",
+    "featuresTitle": "What it does",
+    "features": {
+      "markDays": {
+        "title": "Mark the days you did it",
+        "description": "Tap a day in a monthly grid to record it. Your streak is the run of consecutive days you kept the habit."
       },
-      "motivation": "Helping individuals worldwide build better habits and stay motivated every day!"
+      "calendars": {
+        "title": "A color for every calendar",
+        "description": "Give each calendar its own color, so different areas of your life stay easy to tell apart."
+      },
+      "habits": {
+        "title": "Several habits per calendar",
+        "description": "Track more than one habit on the same calendar, and set how long each one runs."
+      },
+      "timer": {
+        "title": "An optional timer",
+        "description": "Time a task with the built-in timer, then mark it done when you finish."
+      },
+      "yearly": {
+        "title": "A yearly activity grid",
+        "description": "See the whole year at once, so gaps and streaks are visible at a glance."
+      },
+      "devices": {
+        "title": "Light, dark, and any screen",
+        "description": "The layout works on phones, tablets and desktops, in light or dark mode."
+      }
+    },
+    "plansTitle": "Free to start. More room when you need it.",
+    "plans": {
+      "free": "$0",
+      "premium": "$3",
+      "perMonth": "per month",
+      "details": "See pricing details"
     }
   },
   "footer": {
@@ -152,7 +161,7 @@
     "checkoutSuccess": "Thanks for subscribing!"
   },
   "pricing": {
-    "title": "Unlock Your Potential",
+    "title": "Simple pricing",
     "subtitle": "Flexible plans designed to help you achieve your goals.",
     "billing": {
       "monthly": "monthly",
@@ -434,6 +443,20 @@
     "signingIn": "Signing you in...",
     "linkSameBrowser": "Open this link in the same browser you requested it from.",
     "linkInvalid": "This sign-in link is invalid or has expired."
+  },
+  "errorPage": {
+    "title": "Something went wrong",
+    "description": "The page failed to load. Try again. If it keeps happening, reload the app.",
+    "reference": "Reference: {digest}",
+    "retry": "Try again"
+  },
+  "notFound": {
+    "title": "Page not found",
+    "description": "That page does not exist or has moved.",
+    "backHome": "Back to home"
+  },
+  "status": {
+    "loading": "Loading"
   },
   "toast": {
     "calendar": {

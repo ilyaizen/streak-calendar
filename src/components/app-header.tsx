@@ -27,7 +27,7 @@ export function AppHeader() {
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
 
   return (
-    <header className="border-b border-border bg-background/60">
+    <header className="bg-background">
       <div className="container mx-auto px-3 md:px-4">
         <div className="relative flex h-14 items-center justify-between md:h-16">
           {/* Logo */}
@@ -36,8 +36,8 @@ export function AppHeader() {
               href="/"
               className="flex items-center gap-1.5 text-lg font-bold md:gap-2 md:text-xl"
             >
-              <XIcon className="h-5 w-5 shrink-0 fill-red-500 drop-shadow-lg md:h-6 md:w-6" />
-              <span className="whitespace-nowrap text-primary drop-shadow-lg">{t("app.name")}</span>
+              <XIcon className="h-5 w-5 shrink-0 fill-coral md:h-6 md:w-6" />
+              <span className="whitespace-nowrap text-foreground">{t("app.name")}</span>
             </Link>
           </div>
 
@@ -45,19 +45,19 @@ export function AppHeader() {
           <nav className="absolute left-1/2 hidden -translate-x-1/2 items-center gap-6 md:flex">
             <Link
               href="/about"
-              className="text-xs font-medium hover:text-muted-foreground md:text-sm"
+              className="rounded-full px-3 py-1.5 text-sm font-medium text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
             >
               {t("about")}
             </Link>
             <Link
               href="/calendar"
-              className="text-xs font-medium hover:text-muted-foreground md:text-sm"
+              className="rounded-full px-3 py-1.5 text-sm font-medium text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
             >
               {t("calendar")}
             </Link>
             <Link
               href="/pricing"
-              className="text-xs font-medium hover:text-muted-foreground md:text-sm"
+              className="rounded-full px-3 py-1.5 text-sm font-medium text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
             >
               {t("pricing")}
             </Link>
@@ -95,21 +95,21 @@ export function AppHeader() {
             <div className="flex flex-col space-y-4">
               <Link
                 href="/about"
-                className="font-medium hover:text-muted-foreground"
+                className="block py-1 font-medium text-muted-foreground hover:text-foreground"
                 onClick={() => setIsMobileMenuOpen(false)}
               >
                 {t("about")}
               </Link>
               <Link
                 href="/calendar"
-                className="font-medium hover:text-muted-foreground"
+                className="block py-1 font-medium text-muted-foreground hover:text-foreground"
                 onClick={() => setIsMobileMenuOpen(false)}
               >
                 {t("calendar")}
               </Link>
               <Link
                 href="/pricing"
-                className="pb-4 font-medium hover:text-muted-foreground"
+                className="block py-1 pb-4 font-medium text-muted-foreground hover:text-foreground"
                 onClick={() => setIsMobileMenuOpen(false)}
               >
                 {t("pricing")}

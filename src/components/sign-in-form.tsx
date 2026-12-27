@@ -61,7 +61,7 @@ export function SignInForm({ redirectTo }: SignInFormProps) {
 
   if (sentTo) {
     return (
-      <div className="mx-auto flex w-full max-w-sm flex-col gap-4 px-4 py-16">
+      <div className="mx-4 my-16 flex flex-col gap-4 rounded-lg bg-card p-8 shadow-edge sm:mx-auto sm:w-full sm:max-w-sm">
         <h1 className="text-2xl font-semibold">{t("checkInboxTitle")}</h1>
         <p className="text-sm text-muted-foreground">
           {t("checkInboxDescription", { email: sentTo })}
@@ -74,7 +74,7 @@ export function SignInForm({ redirectTo }: SignInFormProps) {
   }
 
   return (
-    <div className="mx-auto flex w-full max-w-sm flex-col gap-4 px-4 py-16">
+    <div className="mx-4 my-16 flex flex-col gap-4 rounded-lg bg-card p-8 shadow-edge sm:mx-auto sm:w-full sm:max-w-sm">
       <h1 className="text-2xl font-semibold">{t("signInTitle")}</h1>
       <p className="text-sm text-muted-foreground">{t("signInDescription")}</p>
 

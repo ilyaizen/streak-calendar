@@ -66,7 +66,7 @@ export default function PricingPage() {
               <ul className="space-y-3">
                 {Array.from({ length: tier.featureCount }, (_, i) => (
                   <li key={i} className="flex items-center gap-2">
-                    <Check className="h-4 w-4 text-green-500" />
+                    <Check className="h-4 w-4 text-coral" />
                     <span>{tTiers(`${tier.name}.features.${i}`)}</span>
                   </li>
                 ))}

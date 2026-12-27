@@ -40,3 +40,6 @@ next-env.d.ts
 
 /.cursor
 scripts/migration/out/
+
+# design scratch
+.design/

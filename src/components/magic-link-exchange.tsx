@@ -28,14 +28,22 @@ export function MagicLinkExchange({ emailCode }: MagicLinkExchangeProps) {
     router.replace(safeRedirectPath(redirectTo));
   }, [state.status, router]);
 
+  const card = "mx-4 my-16 max-w-sm rounded-lg bg-card p-8 text-center shadow-edge sm:mx-auto";
+
   if (state.status === "error") {
     const sameBrowser = state.userError.error === "MISSING_SECRET";
     return (
-      <p role="alert" className="text-sm text-destructive">
-        {sameBrowser ? t("linkSameBrowser") : t("linkInvalid")}
-      </p>
+      <div className={card}>
+        <p role="alert" className="text-sm text-destructive">
+          {sameBrowser ? t("linkSameBrowser") : t("linkInvalid")}
+        </p>
+      </div>
     );
   }
 
-  return <p className="text-sm text-muted-foreground">{t("signingIn")}</p>;
+  return (
+    <div className={card}>
+      <p className="text-sm text-muted-foreground">{t("signingIn")}</p>
+    </div>
+  );
 }

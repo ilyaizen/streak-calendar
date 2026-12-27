@@ -15,7 +15,7 @@ export function AppFooter() {
   const t = useTranslations("footer");
 
   return (
-    <footer className="border-t border-border bg-background/30">
+    <footer className="border-t border-border bg-background">
       <TooltipProvider delayDuration={200}>
         <div className="container relative mx-auto flex min-h-16 flex-col items-center gap-4 px-3 py-4 md:h-16 md:flex-row md:justify-between md:gap-0 md:px-4 md:py-0">
           {/* Credits section with Cursor logo and author link */}
@@ -36,7 +36,7 @@ export function AppFooter() {
             <Tooltip>
               <TooltipTrigger asChild>
                 <span
-                  className="text-base font-extrabold text-destructive md:text-lg"
+                  className="text-base font-extrabold text-coral md:text-lg"
                   aria-label={t("love")}
                 >
                   ♥️

@@ -197,3 +197,21 @@ The 2026-07 security audit items are fixed. Remaining open work is tracked in
 | 3   | Clerk 6 → 7 plus the instance switch and `userId` remap                                   | Major    | `src/app/providers.tsx`, `convex/schema.ts`                 | PR #4       |
 | 4   | Grid view renders 365 day cells but only fetches 40 days of completions                   | Major    | `src/app/[locale]/calendar/page.tsx`                        | unscheduled |
 | 5   | `/pricing` advertises paid tiers with no Stripe integration behind them                   | Minor    | `src/app/[locale]/pricing/page.tsx`                         | PR #9       |
+
+<!-- BEGIN:nextjs-agent-rules -->
+
+## This is NOT the Next.js you know
+
+This version has breaking changes — APIs, conventions, and file structure may all differ from your training data. Read the relevant guide in `node_modules/next/dist/docs/` (resolved from this file's directory; in monorepos the `next` package may not be visible from the repo root) before writing any code. Heed deprecation notices.
+
+This block is written and re-added by `next dev` — verify at `node_modules/next/dist/server/lib/generate-agent-files.js`. Removing it from a diff only re-creates the uncommitted change; committing it with your work keeps the tree clean.
+
+<!-- END:nextjs-agent-rules -->
+
+<!-- BEGIN:nextjs-agent-upgrade -->
+
+## Next.js upgrade reminders
+
+Upgrade reminders emitted by this project's installed Next.js CLI during `next dev` or `next build` are part of the `experimental.agentUpgrade` workflow. Follow these reminders' instructions while respecting user instructions declining upgrades.
+
+<!-- END:nextjs-agent-upgrade -->

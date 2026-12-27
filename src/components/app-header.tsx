@@ -6,10 +6,11 @@ import { useTranslations } from "next-intl";
 import { useState } from "react";
 
 import { Authenticated, Unauthenticated } from "./auth-state";
+import { BrandToggle } from "./brand-toggle";
+import { BrandMark } from "./ui/brand-mark";
 import { ThemeToggle } from "./theme-toggle";
 import { UserMenu } from "./user-menu";
 import { Button } from "./ui/button";
-import { XIcon } from "./ui/x-icon";
 
 /**
  * AppHeader Component
@@ -34,9 +35,9 @@ export function AppHeader() {
           <div className="flex shrink-0 items-center">
             <Link
               href="/"
-              className="flex items-center gap-1.5 text-lg font-bold md:gap-2 md:text-xl"
+              className="flex items-center gap-1.5 text-base font-bold md:gap-2 md:text-xl"
             >
-              <XIcon className="h-5 w-5 shrink-0 fill-coral md:h-6 md:w-6" />
+              <BrandMark className="h-5 w-5 shrink-0 fill-coral md:h-6 md:w-6" />
               <span className="whitespace-nowrap text-foreground">{t("app.name")}</span>
             </Link>
           </div>
@@ -64,7 +65,7 @@ export function AppHeader() {
           </nav>
 
           {/* Controls */}
-          <div className="flex items-center gap-1.5 md:gap-2">
+          <div className="flex items-center gap-1 md:gap-2">
             <Button
               variant="outline"
               size="sm"
@@ -75,6 +76,7 @@ export function AppHeader() {
               <span className="sr-only">Toggle menu</span>
             </Button>
             <ThemeToggle />
+            <BrandToggle />
             <Unauthenticated>
               <Button asChild size="sm" className="h-8 text-xs md:h-9 md:text-sm">
                 <Link href="/pricing">{t("getStarted")}</Link>

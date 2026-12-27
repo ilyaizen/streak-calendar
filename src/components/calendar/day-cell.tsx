@@ -11,7 +11,7 @@ import { memo, useState } from "react";
 import { Id } from "@server/convex/_generated/dataModel";
 import { parseDayKey } from "@server/convex/lib/local_day";
 
-import { XIcon } from "../ui/x-icon";
+import { BrandMark } from "../ui/brand-mark";
 
 /**
  * DayCell Component
@@ -123,7 +123,7 @@ export const DayCell = memo(
                     />
                   ) : count > 0 ? (
                     <div className="absolute">
-                      <XIcon
+                      <BrandMark
                         key={`${count}-${fillClass}`}
                         className={`${iconSizeClasses[size]} ${fillClass}`}
                       />

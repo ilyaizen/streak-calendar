@@ -1,4 +1,5 @@
 import { defaultLocale } from "@/i18n/routing";
+import { BRAND_ICON_ID, brandInitScript } from "@/lib/brand";
 import { cn } from "@/lib/utils";
 import { Geist_Mono } from "next/font/google";
 
@@ -27,6 +28,10 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang={defaultLocale} suppressHydrationWarning>
       <head>
+        {/* sets data-brand before first paint; must stay first in head */}
+        <link id={BRAND_ICON_ID} rel="icon" type="image/svg+xml" href="/brand-x.svg" />
+        {/* sets data-brand and the favicon before first paint; must follow the icon link */}
+        <script dangerouslySetInnerHTML={{ __html: brandInitScript }} />
         {/* third-party font stylesheet */}
         <link
           rel="stylesheet"

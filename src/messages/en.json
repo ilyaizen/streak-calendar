@@ -9,6 +9,8 @@
     "about": "About",
     "pricing": "Pricing",
     "getStarted": "Get Started",
+    "switchToGreen": "Switch to the green brand",
+    "switchToRed": "Switch to the red brand",
     "app": {
       "name": "Streak Calendar"
     }

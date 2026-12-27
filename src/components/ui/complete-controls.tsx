@@ -6,7 +6,8 @@ import { useCalendarLocked } from "@/components/calendar/calendar-lock";
 import { Button } from "@/components/ui/button";
 import { CompleteTimer } from "@/components/ui/complete-timer";
 import { ConfettiButton } from "@/components/ui/confetti";
-import { xIconPath } from "@/components/ui/x-icon";
+import { useBrand } from "@/lib/use-brand";
+import { brandMarkPath } from "@/components/ui/brand-mark";
 import NumberFlow from "@number-flow/react";
 import confettiLib from "canvas-confetti";
 import { Minus, Plus } from "lucide-react";
@@ -54,7 +55,8 @@ export function CompleteControls({
   const locked = useCalendarLocked();
   const disabled = disabledProp || locked;
   const t = useTranslations("calendar.controls");
-  const confettiShape = useMemo(() => confettiLib.shapeFromPath(xIconPath), []);
+  const brand = useBrand();
+  const confettiShape = useMemo(() => confettiLib.shapeFromPath(brandMarkPath(brand)), [brand]);
 
   const handleIncrement = useCallback(async () => {
     await onIncrement();

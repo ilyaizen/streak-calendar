@@ -76,6 +76,30 @@
     --activity-level-4: rgb(239 68 68); /* red-500 */
   }
 
+  /*
+    Green brand (data-brand="green", set by lib/brand.ts). Only the brand tokens change;
+    the ".dark" variant is listed separately because it outranks the light one.
+    Light text on green meets AA; see DESIGN.md.
+  */
+  :root[data-brand="green"] {
+    --primary: 48% 0.13 152;
+    --ring: 48% 0.13 152;
+    --coral: 48% 0.13 152;
+    --coral-soft: 76% 0.12 152;
+  }
+  :root[data-brand="green"].dark {
+    --primary: 74% 0.13 152;
+    --ring: 74% 0.13 152;
+    --coral: 74% 0.13 152;
+    --coral-soft: 64% 0.14 152;
+  }
+
+  /* BrandMark renders both marks; the active brand shows one. */
+  :root:not([data-brand="green"]) .brand-mark-check,
+  :root[data-brand="green"] .brand-mark-x {
+    display: none;
+  }
+
   .dark {
     --background: 18% 0.01 40;
     --foreground: 94% 0.008 70;

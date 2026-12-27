@@ -3,7 +3,8 @@
 /* oxlint-disable anti-slop/no-shape-in-symbol-names -- canvas-confetti API names (shapeFromPath, shapes option) */
 
 import { Button } from "@/components/ui/button";
-import { xIconPath } from "@/components/ui/x-icon";
+import { brandMarkPath } from "@/components/ui/brand-mark";
+import { useBrand } from "@/lib/use-brand";
 import confettiLib from "canvas-confetti";
 import { useMutation, useQuery } from "convex/react";
 import { Timer } from "lucide-react";
@@ -70,7 +71,8 @@ export function CompleteTimer({
   const remainingMs = habit?.timerEnd ? timeLeft : null;
 
   // Inside the component, add confetti shape memoization
-  const confettiShape = useMemo(() => confettiLib.shapeFromPath(xIconPath), []);
+  const brand = useBrand();
+  const confettiShape = useMemo(() => confettiLib.shapeFromPath(brandMarkPath(brand)), [brand]);
 
   /**
    * Starts the timer by scheduling a habit increment

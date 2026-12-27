@@ -20,7 +20,7 @@ const PREVIEW_DAYS = Array.from({ length: 28 }, (_, i) => i < 11 || (i > 12 && i
 const PREVIEW_HABITS = [
   { width: "72%", fill: "bg-coral" },
   { width: "46%", fill: "bg-coral-soft" },
-  { width: "88%", fill: "bg-paid" },
+  { width: "88%", fill: "bg-coral" },
 ];
 
 /** Static product illustration. Hidden from assistive tech; it carries no information. */

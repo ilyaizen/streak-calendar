@@ -24,6 +24,10 @@ Defined in `src/app/globals.css` as OKLCH channel triplets (`L C H`). `tailwind.
 
 Contrast: text pairs meet WCAG AA. Light: cotton on coral 5.3:1, coral text on desk 4.6:1. Dark: desk on coral 7.2:1. Do not put ink text on coral.
 
+## Brand
+
+Red (coral, X mark) is the default. Green (check mark) is the alternative: `<html data-brand="green">` swaps only the brand tokens (`primary`, `ring`, `coral`, `coral-soft`), set by `src/lib/brand.ts` and persisted in localStorage. The init script in `layout.tsx` applies it before paint. Green values: light `48% 0.13 152` on desk ~5.2:1; dark `74% 0.13 152` with desk ink ~8:1. Marks come from `BrandMark` (`src/components/ui/brand-mark.tsx`), which renders both shapes and lets CSS pick one. Calendar colors and `destructive` never change with the brand.
+
 ## Shape and depth
 
 - Radius: `rounded-lg` 10px (cards), `rounded-md` 8px (fields), `rounded-full` (buttons, nav pills).

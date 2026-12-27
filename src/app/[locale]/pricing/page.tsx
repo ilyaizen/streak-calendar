@@ -43,7 +43,7 @@ type Frequency = (typeof FREQUENCIES)[number];
  * - Optional flag for unreleased tiers
  */
 interface PricingTier {
-  name: string;
+  name: "free" | "premium";
   description: string;
   features: string[];
   price: {

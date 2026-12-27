@@ -1,5 +1,7 @@
 allowBuilds:
   "@clerk/shared": true
+  "@parcel/watcher": true
+  "@swc/core": true
   esbuild: true
   sharp: true
   unrs-resolver: true
@@ -9,3 +11,5 @@ ignoredBuiltDependencies:
   - sharp
 onlyBuiltDependencies:
   - esbuild
+publicHoistPattern:
+  - "*eslint*"

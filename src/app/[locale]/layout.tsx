@@ -3,11 +3,12 @@ import { ThirdPartyScripts } from "@/components/analytics/third-party-scripts";
 import { RootWrapper } from "@/components/root-wrapper";
 import { Toaster } from "@/components/ui/toaster";
 import { metadata as i18nMetadata } from "@/i18n/metadata";
-import { Locale, defaultLocale, locales } from "@/i18n/routing";
+import { defaultLocale, locales } from "@/i18n/routing";
 import { getSiteUrl } from "@/lib/site-url";
 import { Analytics } from "@vercel/analytics/react";
 import { SpeedInsights } from "@vercel/speed-insights/next";
 import type { Metadata } from "next";
+import { hasLocale } from "next-intl";
 import { getMessages, setRequestLocale } from "next-intl/server";
 import { notFound } from "next/navigation";
 
@@ -34,7 +35,7 @@ export default async function LocaleLayout({
   const { locale } = await params;
 
   // Validate requested locale against supported ones
-  if (!locales.includes(locale as Locale)) {
+  if (!hasLocale(locales, locale)) {
     notFound();
   }
 

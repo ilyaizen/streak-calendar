@@ -3,9 +3,9 @@ import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import { getCompletionColorClass } from "@/lib/colors";
 import { cn } from "@/lib/utils";
-import { format } from "date-fns";
 import { Loader2 } from "lucide-react";
 import { useTranslations } from "next-intl";
+import { monthNameKey, weekdayKey } from "@/i18n/keys";
 import { memo, useState } from "react";
 
 import { Id } from "@server/convex/_generated/dataModel";
@@ -70,7 +70,7 @@ export const DayCell = memo(
 
     const dateObj = new Date(date);
     const formattedDate = t("dateFormat.short", {
-      month: t(`monthNames.${format(dateObj, "MMMM").toLowerCase()}`),
+      month: t(`monthNames.${monthNameKey(dateObj)}`),
       day: dateObj.getDate(),
     });
 
@@ -150,8 +150,8 @@ export const DayCell = memo(
                 {/* Display full date in popover */}
                 <div className="text-xs">
                   {t("dateFormat.long", {
-                    weekday: t(`weekDays.${format(dateObj, "eee").toLowerCase()}`),
-                    month: t(`monthNames.${format(dateObj, "MMMM").toLowerCase()}`),
+                    weekday: t(`weekDays.${weekdayKey(dateObj)}`),
+                    month: t(`monthNames.${monthNameKey(dateObj)}`),
                     day: dateObj.getDate(),
                   })}
                 </div>

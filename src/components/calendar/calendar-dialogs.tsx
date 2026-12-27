@@ -41,7 +41,7 @@ const COLOR_VALUES = [
   { key: "fuchsia", value: "bg-fuchsia-500" },
   { key: "pink", value: "bg-pink-500" },
   { key: "rose", value: "bg-rose-500" },
-];
+] as const;
 
 /**
  * Predefined timer durations in minutes.
@@ -59,7 +59,7 @@ const TIMER_VALUES = [
   { key: "1hour", value: 60 },
   { key: "1_5hour", value: 90 },
   { key: "2hour", value: 120 },
-];
+] as const;
 
 function useColors() {
   const t = useTranslations("dialogs.colors");

@@ -7,6 +7,7 @@ import { getBackgroundColorClass } from "@/lib/colors";
 import { addMonths, format, subMonths } from "date-fns";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { useTranslations } from "next-intl";
+import { WEEKDAY_KEYS, monthNameKey } from "@/i18n/keys";
 import { useState } from "react";
 
 import { Id } from "@server/convex/_generated/dataModel";
@@ -93,10 +94,8 @@ export function SingleMonthCalendar({
   const emptyEndDays = Array(endPadding).fill(null);
 
   // Get localized strings for days and month
-  const dayLabels = ["sun", "mon", "tue", "wed", "thu", "fri", "sat"].map((d) =>
-    t(`weekDays.${d}`)
-  );
-  const monthName = t(`monthNames.${format(firstDay, "MMMM").toLowerCase()}`);
+  const dayLabels = WEEKDAY_KEYS.map((d) => t(`weekDays.${d}`));
+  const monthName = t(`monthNames.${monthNameKey(firstDay)}`);
   const year = format(firstDay, "yyyy");
 
   return (

@@ -14,7 +14,7 @@ import NextLink from "next/link";
 export default function AboutPage() {
   const locale = useLocale();
   const t = useTranslations("about");
-  const isRTL = locale === "he" || locale === "ar";
+  const isRTL = ["he", "ar"].includes(locale);
 
   return (
     // Main container with responsive width and vertical spacing

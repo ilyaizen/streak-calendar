@@ -5,6 +5,7 @@ import { getCompletionCount } from "@/utils/completion-utils";
 import { format } from "date-fns";
 import { PlusCircle } from "lucide-react";
 import { useTranslations } from "next-intl";
+import { WEEKDAY_KEYS, monthNameKey } from "@/i18n/keys";
 import { useState } from "react";
 
 import { Id } from "@server/convex/_generated/dataModel";
@@ -227,10 +228,8 @@ function MonthGridCalendar({
         const emptyEndDays = Array(endPadding).fill(null);
 
         // Get localized day and month names
-        const dayLabels = ["sun", "mon", "tue", "wed", "thu", "fri", "sat"].map((d) =>
-          t(`weekDays.${d}`)
-        );
-        const monthName = t(`monthNames.${format(firstDay, "MMMM").toLowerCase()}`);
+        const dayLabels = WEEKDAY_KEYS.map((d) => t(`weekDays.${d}`));
+        const monthName = t(`monthNames.${monthNameKey(firstDay)}`);
         const year = format(firstDay, "yyyy");
 
         return (

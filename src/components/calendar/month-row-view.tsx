@@ -1,8 +1,8 @@
 import { Button } from "@/components/ui/button";
 import { CompleteControls } from "@/components/ui/complete-controls";
 import { getCompletionCount } from "@/utils/completion-utils";
-import { format } from "date-fns";
 import { useLocale, useTranslations } from "next-intl";
+import { weekdayKey } from "@/i18n/keys";
 import { useState } from "react";
 
 import { Id } from "@server/convex/_generated/dataModel";
@@ -101,7 +101,7 @@ export function MonthRowView({
           >
             {days.map((day) => {
               const date = new Date(day);
-              const dayOfWeek = format(date, "eee").toLowerCase();
+              const dayOfWeek = weekdayKey(date);
               // Add separator line for weekends
               const isSaturday = date.getDay() === 6;
 

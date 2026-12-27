@@ -55,7 +55,7 @@ const TIMER_VALUES = [
   { key: "1hour", value: 60 },
   { key: "1_5hour", value: 90 },
   { key: "2hour", value: 120 },
-];
+] as const;
 
 /**
  * Props interface for HabitEditForm

@@ -4,7 +4,7 @@ import { IntlProvider } from "@/components/intl-provider";
 import { ClerkProvider, useAuth } from "@clerk/nextjs";
 import { ConvexReactClient } from "convex/react";
 import { ConvexProviderWithClerk } from "convex/react-clerk";
-import { AbstractIntlMessages } from "next-intl";
+import { Locale, Messages } from "next-intl";
 import { ThemeProvider } from "next-themes";
 import { PropsWithChildren } from "react";
 
@@ -20,8 +20,8 @@ import { PropsWithChildren } from "react";
 const convex = new ConvexReactClient(process.env.NEXT_PUBLIC_CONVEX_URL as string);
 
 interface ProvidersProps extends PropsWithChildren {
-  locale: string; // Current language/locale code
-  messages: AbstractIntlMessages; // Translation messages for the current locale
+  locale: Locale; // Current language/locale code
+  messages: Messages; // Translation messages for the current locale
 }
 
 /**

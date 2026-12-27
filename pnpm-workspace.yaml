@@ -7,7 +7,6 @@ allowBuilds:
   unrs-resolver: true
 ignoredBuiltDependencies:
   - "@clerk/shared"
-  - "@vercel/speed-insights"
   - sharp
 onlyBuiltDependencies:
   - esbuild

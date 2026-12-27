@@ -6,8 +6,6 @@ import { Toaster } from "@/components/ui/toaster";
 import { metadata as i18nMetadata } from "@/i18n/metadata";
 import { defaultLocale, locales } from "@/i18n/routing";
 import { getSiteUrl } from "@/lib/site-url";
-import { Analytics } from "@vercel/analytics/react";
-import { SpeedInsights } from "@vercel/speed-insights/next";
 import type { Metadata } from "next";
 import { hasLocale } from "next-intl";
 import { getMessages, setRequestLocale } from "next-intl/server";
@@ -65,8 +63,6 @@ export default async function LocaleLayout({
             <RootWrapper>{children}</RootWrapper>
           </main>
           <Toaster />
-          <SpeedInsights />
-          <Analytics />
         </Providers>
       </ConvexAuthNextjsServerProvider>
     </>

@@ -9,7 +9,7 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
-import { SignUpButton, SignedIn, SignedOut } from "@clerk/nextjs";
+import { Authenticated, Unauthenticated } from "@/components/auth-state";
 import NumberFlow from "@number-flow/react";
 import { motion } from "framer-motion";
 import { Check } from "lucide-react";
@@ -261,23 +261,21 @@ export default function PricingPage() {
                 ) : (
                   // Active tier CTA with authentication state handling
                   <>
-                    <SignedOut>
-                      <SignUpButton mode="modal">
-                        <Button size="lg" className="w-full" type="button">
-                          {tTiers(`${tier.name}.cta`)}
-                        </Button>
-                      </SignUpButton>
+                    <Unauthenticated>
+                      <Button size="lg" className="w-full" asChild>
+                        <Link href="/sign-in">{tTiers(`${tier.name}.cta`)}</Link>
+                      </Button>
                       {tier.name === "free" && (
                         <p className="mt-4 text-center text-sm text-muted-foreground">
                           {tTiers(`${tier.name}.noCreditCard`)}
                         </p>
                       )}
-                    </SignedOut>
-                    <SignedIn>
+                    </Unauthenticated>
+                    <Authenticated>
                       <Button size="lg" className="w-full" asChild>
                         <Link href="/calendar">{t("goToCalendar")}</Link>
                       </Button>
-                    </SignedIn>
+                    </Authenticated>
                   </>
                 )}
               </CardFooter>

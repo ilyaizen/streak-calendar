@@ -1,12 +1,13 @@
 "use client";
 
 import { Link } from "@/i18n/routing";
-import { SignedIn, SignedOut, UserButton } from "@clerk/nextjs";
 import { Menu, X } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
 
+import { Authenticated, Unauthenticated } from "./auth-state";
 import { ThemeToggle } from "./theme-toggle";
+import { UserMenu } from "./user-menu";
 import { Button } from "./ui/button";
 import { XIcon } from "./ui/x-icon";
 
@@ -74,16 +75,16 @@ export function AppHeader() {
               <span className="sr-only">Toggle menu</span>
             </Button>
             <ThemeToggle />
-            <SignedOut>
+            <Unauthenticated>
               <Button asChild size="sm" className="h-8 text-xs md:h-9 md:text-sm">
                 <Link href="/pricing">{t("getStarted")}</Link>
               </Button>
-            </SignedOut>
+            </Unauthenticated>
             {/* TODO: 2025-01-05 - what is this? */}
             <div className="flex scale-100 md:mx-2 md:scale-110">
-              <SignedIn>
-                <UserButton />
-              </SignedIn>
+              <Authenticated>
+                <UserMenu />
+              </Authenticated>
             </div>
           </div>
         </div>

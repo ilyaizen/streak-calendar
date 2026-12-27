@@ -28,7 +28,7 @@ Built with a modern tech stack to ensure efficiency, scalability, and an engagin
 
 - Framework: [Next.js](https://nextjs.org/)
 - Backend: [Convex](https://www.convex.dev/)
-- Authentication: [Clerk](https://clerk.com/)
+- Authentication: [Convex Auth](https://labs.convex.dev/auth) (Google, GitHub, email magic link)
 - Styling: [Tailwind CSS](https://tailwindcss.com/)
 - UI: [shadcn/ui](https://ui.shadcn.com/)
 
@@ -63,9 +63,9 @@ Visit `http://localhost:3000` to see the app running.
 
 `npx convex dev` prints a deployment URL — put it in `.env.local` as
 `NEXT_PUBLIC_CONVEX_URL`. Convex reads its own environment separately from
-`.env.local`: set the trusted Clerk JWT issuer on the deployment itself with
-`npx convex env set CLERK_JWT_ISSUER_DOMAIN https://<your-instance>.clerk.accounts.dev`.
-Without it, Convex refuses to deploy.
+`.env.local`. Auth secrets (OAuth client IDs and secrets, `RESEND_API_KEY`,
+`SITE_URL`) live on the Convex deployment itself, set with `npx convex env set`;
+see `.env.example`.
 
 ### Checks
 

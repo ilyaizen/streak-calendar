@@ -16,7 +16,6 @@
     "format": "vp fmt"
   },
   "dependencies": {
-    "@clerk/nextjs": "^6.39.12",
     "@convex-dev/auth": "2.1.0",
     "@convex-dev/resend": "^0.2.10",
     "@number-flow/react": "^0.6.2",

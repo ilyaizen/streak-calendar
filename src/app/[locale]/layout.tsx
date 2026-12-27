@@ -1,5 +1,6 @@
 import { Providers } from "@/app/providers";
 import { ThirdPartyScripts } from "@/components/analytics/third-party-scripts";
+import { ConvexAuthNextjsServerProvider } from "@/lib/auth-server";
 import { RootWrapper } from "@/components/root-wrapper";
 import { Toaster } from "@/components/ui/toaster";
 import { metadata as i18nMetadata } from "@/i18n/metadata";
@@ -58,14 +59,16 @@ export default async function LocaleLayout({
       {/* Background gradient overlay */}
       <div className="fixed inset-0 bg-gradient-to-t from-muted/60 to-transparent" />
 
-      <Providers locale={locale} messages={messages}>
-        <main className="relative overflow-x-hidden">
-          <RootWrapper>{children}</RootWrapper>
-        </main>
-        <Toaster />
-        <SpeedInsights />
-        <Analytics />
-      </Providers>
+      <ConvexAuthNextjsServerProvider>
+        <Providers locale={locale} messages={messages}>
+          <main className="relative overflow-x-hidden">
+            <RootWrapper>{children}</RootWrapper>
+          </main>
+          <Toaster />
+          <SpeedInsights />
+          <Analytics />
+        </Providers>
+      </ConvexAuthNextjsServerProvider>
     </>
   );
 }

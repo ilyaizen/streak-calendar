@@ -404,7 +404,24 @@
   },
   "auth": {
     "signInPrompt": "Please sign in to view your calendars",
-    "signIn": "Sign In"
+    "signIn": "Sign In",
+    "signOut": "Sign out",
+    "userMenu": "Account menu",
+    "signInTitle": "Sign in to Streak Calendar",
+    "signInDescription": "Continue with a provider or get a sign-in link by email.",
+    "continueWithGoogle": "Continue with Google",
+    "continueWithGithub": "Continue with GitHub",
+    "or": "or",
+    "emailLabel": "Email",
+    "emailSubmit": "Email me a sign-in link",
+    "emailSending": "Sending...",
+    "checkInboxTitle": "Check your inbox",
+    "checkInboxDescription": "We sent a sign-in link to {email}. Open it in this browser to finish signing in.",
+    "tryAgain": "Try again",
+    "errorGeneric": "Something went wrong. Please try again.",
+    "signingIn": "Signing you in...",
+    "linkSameBrowser": "Open this link in the same browser you requested it from.",
+    "linkInvalid": "This sign-in link is invalid or has expired."
   },
   "toast": {
     "calendar": {

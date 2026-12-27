@@ -1,8 +1,7 @@
-import { clerkMiddleware, createRouteMatcher } from "@clerk/nextjs/server";
+import { convexAuthNextjsProxy, nextjsProxyRedirect } from "@/lib/auth-server";
 import createMiddleware from "next-intl/middleware";
-import { NextRequest } from "next/server";
 
-import { locales, routing } from "./i18n/routing";
+import { defaultLocale, locales, routing } from "./i18n/routing";
 
 const intlMiddleware = createMiddleware(routing);
 
@@ -10,14 +9,11 @@ const intlMiddleware = createMiddleware(routing);
 // Patterns accept an optional leading locale segment: `localePrefix: "as-needed"`
 // serves `/calendar` canonically but still resolves the prefixed `/en/calendar`,
 // and both have to be protected.
-const localeSegment = `(?:/(?:${locales.join("|")}))?`;
-const isProtectedRoute = createRouteMatcher([
-  new RegExp(`^${localeSegment}/calendars?(?:/.*)?$`),
-  new RegExp(`^${localeSegment}/habits(?:/.*)?$`),
-]);
+const localePattern = `(?:/(${locales.join("|")}))?`;
+const protectedPath = new RegExp(`^${localePattern}/(?:calendars?|habits)(?:/.*)?$`);
 
-export default clerkMiddleware(async (auth, req: NextRequest) => {
-  const { pathname } = req.nextUrl;
+export default convexAuthNextjsProxy(async (req, { isAuthenticated }) => {
+  const { pathname, search } = req.nextUrl;
 
   // Skip middleware for static files and Next.js internals
   if (
@@ -27,14 +23,17 @@ export default clerkMiddleware(async (auth, req: NextRequest) => {
     return;
   }
 
-  // Protect specific routes
-  if (isProtectedRoute(req)) {
-    await auth.protect();
+  if (protectedPath.test(pathname) && !(await isAuthenticated())) {
+    const locale = pathname.match(new RegExp(`^/(${locales.join("|")})(?=/|$)`))?.[1];
+    const prefix = locale && locale !== defaultLocale ? `/${locale}` : "";
+    const returnTo = encodeURIComponent(`${pathname}${search}`);
+    return nextjsProxyRedirect(req, `${prefix}/sign-in?redirectTo=${returnTo}`);
   }
 
   return intlMiddleware(req);
 });
 
 export const config = {
-  matcher: ["/((?!api|_next).*)"],
+  // `/auth/*` hosts the Convex Auth route handlers and must not get locale routing.
+  matcher: ["/((?!api|auth/|_next).*)"],
 };

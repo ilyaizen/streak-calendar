@@ -2,7 +2,7 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardFooter, CardHeader } from "@/components/ui/card";
 import { Link } from "@/i18n/routing";
-import { SignedIn, SignedOut } from "@clerk/nextjs";
+import { Authenticated, Unauthenticated } from "@/components/auth-state";
 import { CheckCircle2 } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import Image from "next/image";
@@ -232,20 +232,20 @@ export default function AboutPage() {
 
       {/* Call-to-action buttons - different options for signed-in vs signed-out users */}
       <div className="flex justify-center">
-        <SignedIn>
+        <Authenticated>
           <Button asChild size="lg">
             <Link href="/calendar" locale={locale}>
               {t("goToCalendar")}
             </Link>
           </Button>
-        </SignedIn>
-        <SignedOut>
+        </Authenticated>
+        <Unauthenticated>
           <Button asChild size="lg">
             <Link href="/pricing" locale={locale}>
               {t("getStarted")}
             </Link>
           </Button>
-        </SignedOut>
+        </Unauthenticated>
       </div>
     </div>
   );

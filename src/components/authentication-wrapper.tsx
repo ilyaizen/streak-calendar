@@ -1,10 +1,12 @@
 "use client";
 
-import { SignInButton, SignedIn, SignedOut } from "@clerk/nextjs";
+import { Authenticated, Unauthenticated } from "@/components/auth-state";
+import { Button } from "@/components/ui/button";
+import { Link, usePathname } from "@/i18n/routing";
 import { useTranslations } from "next-intl";
 
 /**
- * Client-side authentication wrapper component using Clerk.
+ * Client-side authentication wrapper component using Convex Auth.
  * Conditionally renders content based on user's authentication state.
  * Shows a sign-in prompt for unauthenticated users.
  */
@@ -18,28 +20,26 @@ interface AuthenticationWrapperProps {
 }
 
 /**
- * Wraps content with authentication checks using Clerk.
+ * Wraps content with authentication checks.
  * Shows protected content for authenticated users and a sign-in prompt for others.
  */
 export function AuthenticationWrapper({ children }: AuthenticationWrapperProps) {
   const t = useTranslations("auth");
+  const pathname = usePathname();
   return (
     <>
-      {/* Show content when user is signed in */}
-      <SignedIn>{children}</SignedIn>
+      <Authenticated>{children}</Authenticated>
 
-      {/* Show sign-in prompt when user is not authenticated */}
-      <SignedOut>
+      <Unauthenticated>
         <div className="flex min-h-[50vh] flex-col items-center justify-center gap-4">
           <h2 className="text-xl font-semibold">{t("signInPrompt")}</h2>
-          {/* Modal sign-in button with custom styling */}
-          <SignInButton mode="modal">
-            <button className="rounded-md bg-primary px-4 py-2 text-primary-foreground hover:bg-primary/90">
+          <Button asChild>
+            <Link href={{ pathname: "/sign-in", query: { redirectTo: pathname } }}>
               {t("signIn")}
-            </button>
-          </SignInButton>
+            </Link>
+          </Button>
         </div>
-      </SignedOut>
+      </Unauthenticated>
     </>
   );
 }

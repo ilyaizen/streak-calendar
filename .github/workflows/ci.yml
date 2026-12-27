@@ -16,7 +16,6 @@ jobs:
       # Placeholders only. The build reads these at module scope; it never talks
       # to either service during `next build`, so no real credentials are needed.
       NEXT_PUBLIC_CONVEX_URL: https://placeholder-ci.convex.cloud
-      NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY: pk_test_cGxhY2Vob2xkZXItY2ktMTIzNDUuY2xlcmsuYWNjb3VudHMuZGV2JA
     steps:
       - uses: actions/checkout@v4
 

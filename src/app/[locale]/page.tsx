@@ -6,7 +6,7 @@ import { CustomCalendarIcon } from "@/components/ui/custom-calendar-icon";
 import { CustomTodoIcon } from "@/components/ui/custom-todo-icon";
 import { XIcon } from "@/components/ui/x-icon";
 import { Link } from "@/i18n/routing";
-import { SignedIn, SignedOut } from "@clerk/nextjs";
+import { Authenticated, Unauthenticated } from "@/components/auth-state";
 import { Activity, Timer } from "lucide-react";
 import { useTranslations } from "next-intl";
 
@@ -77,15 +77,15 @@ export default function Home() {
         </p>
 
         {/* Authenticated user view */}
-        <SignedIn>
+        <Authenticated>
           <div className="flex justify-center">
             <Button asChild size="lg">
               <Link href="/calendar">{t("goToCalendar")}</Link>
             </Button>
           </div>
-        </SignedIn>
+        </Authenticated>
         {/* Non-authenticated user view */}
-        <SignedOut>
+        <Unauthenticated>
           <div className="flex justify-center gap-4">
             <Button asChild size="lg">
               <Link href="/pricing">{t("getStarted")}</Link>
@@ -94,7 +94,7 @@ export default function Home() {
               <Link href="/about">{t("learnMore")}</Link>
             </Button>
           </div>
-        </SignedOut>
+        </Unauthenticated>
       </div>
 
       {/* Preview Section - Responsive images for desktop and mobile views */}

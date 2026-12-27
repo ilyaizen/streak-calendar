@@ -1,19 +1,26 @@
+import { toast } from "@/hooks/use-toast";
 import { useTranslations } from "next-intl";
-import { toast } from "react-hot-toast";
 
+/**
+ * Translated toasts for calendar and habit mutations.
+ *
+ * Uses the Radix toast system (`@/components/ui/toaster`). These previously
+ * called `react-hot-toast`, whose `<Toaster />` was never mounted — so none of
+ * these messages ever appeared.
+ */
 export function useToastMessages() {
   const t = useTranslations("toast");
 
   return {
     calendar: {
-      created: () => toast.success(t("calendar.created")),
-      updated: () => toast.success(t("calendar.updated")),
-      deleted: () => toast.success(t("calendar.deleted")),
+      created: () => toast({ description: t("calendar.created") }),
+      updated: () => toast({ description: t("calendar.updated") }),
+      deleted: () => toast({ description: t("calendar.deleted") }),
     },
     habit: {
-      created: () => toast.success(t("habit.created")),
-      updated: () => toast.success(t("habit.updated")),
-      deleted: () => toast.success(t("habit.deleted")),
+      created: () => toast({ description: t("habit.created") }),
+      updated: () => toast({ description: t("habit.updated") }),
+      deleted: () => toast({ description: t("habit.deleted") }),
     },
   };
 }

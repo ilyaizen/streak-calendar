@@ -158,7 +158,8 @@ export function getCompletionColorClass(colorTheme: string, count: number): stri
     level = 1;
   }
 
-  return COLOR_LEVELS[colorName as keyof typeof COLOR_LEVELS][level];
+  if (!hasColorLevels(colorName)) return "";
+  return COLOR_LEVELS[colorName][level];
 }
 
 /**
@@ -297,17 +298,17 @@ export const RGB_SHADES = {
  * @returns RGB values string (e.g., "239 68 68")
  */
 export function getChartRGBValues(colorTheme: string, shade: 300 | 400 | 500 | 600 = 500): string {
-  const colorMatch = colorTheme.match(/bg-(\w+)-\d+/);
-  const colorName = colorMatch ? colorMatch[1] : "purple";
-  return RGB_SHADES[colorName as keyof typeof RGB_SHADES][shade];
+  const colorName = colorTheme.match(/bg-(\w+)-\d+/)?.[1] ?? "purple";
+  const shades = hasRgbShades(colorName) ? RGB_SHADES[colorName] : RGB_SHADES.purple;
+  return shades[shade];
 }
 
 /**
  * Generates RGB color values with opacity levels for activity calendar
  */
-export function getActivityCalendarTheme(colorTheme: string): { light: string[]; dark: string[] } {
-  const colorMatch = colorTheme.match(/bg-(\w+)-\d+/);
-  if (!colorMatch) {
+export function getActivityCalendarTheme(colorTheme: string) {
+  const colorName = colorTheme.match(/bg-(\w+)-\d+/)?.[1];
+  if (colorName === undefined || !hasRgbShades(colorName)) {
     console.warn("Invalid color theme format:", colorTheme);
     return {
       light: [
@@ -327,7 +328,6 @@ export function getActivityCalendarTheme(colorTheme: string): { light: string[];
     };
   }
 
-  const colorName = colorMatch[1] as keyof typeof RGB_SHADES;
   const rgb = RGB_SHADES[colorName][500];
 
   const theme = [
@@ -342,4 +342,12 @@ export function getActivityCalendarTheme(colorTheme: string): { light: string[];
     light: theme,
     dark: theme,
   };
+}
+
+function hasRgbShades(name: string): name is keyof typeof RGB_SHADES {
+  return Object.hasOwn(RGB_SHADES, name);
+}
+
+function hasColorLevels(name: string): name is keyof typeof COLOR_LEVELS {
+  return Object.hasOwn(COLOR_LEVELS, name);
 }

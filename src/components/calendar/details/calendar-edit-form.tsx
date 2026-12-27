@@ -1,10 +1,17 @@
 "use client";
 
+import { useCalendarLocked } from "@/components/calendar/calendar-lock";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { COLOR_VALUES } from "@/lib/colors";
 import { useTranslations } from "next-intl";
 
@@ -31,6 +38,7 @@ export function CalendarEditForm({
   onSave,
   onDelete,
 }: CalendarEditFormProps) {
+  const locked = useCalendarLocked();
   const t = useTranslations("dialogs");
   const tColors = useTranslations("dialogs.colors");
 
@@ -40,14 +48,18 @@ export function CalendarEditForm({
   }));
 
   return (
-    <Card className="mx-auto my-8 max-w-xl border p-2 shadow-md">
+    <Card className="mx-auto my-8 max-w-xl border p-2 shadow-edge">
       <div className="p-4">
         <h2 className="mb-6 text-lg font-semibold">{t("calendar.edit.title")}</h2>
         <div className="space-y-4">
           {/* Calendar name input field */}
           <div>
             <Label htmlFor="edit-calendar-name">{t("calendar.edit.name.label")}</Label>
-            <Input id="edit-calendar-name" value={name} onChange={(e) => onNameChange(e.target.value)} />
+            <Input
+              id="edit-calendar-name"
+              value={name}
+              onChange={(e) => onNameChange(e.target.value)}
+            />
           </div>
           {/* Color theme selection */}
           <div>
@@ -76,7 +88,10 @@ export function CalendarEditForm({
           {/* Position selection */}
           <div>
             <Label>{t("calendar.edit.position.label")}</Label>
-            <Select value={position.toString()} onValueChange={(value) => onPositionChange(parseInt(value))}>
+            <Select
+              value={position.toString()}
+              onValueChange={(value) => onPositionChange(parseInt(value))}
+            >
               <SelectTrigger>
                 <SelectValue placeholder={t("calendar.edit.position.placeholder")} />
               </SelectTrigger>
@@ -94,7 +109,7 @@ export function CalendarEditForm({
             <Button variant="destructive" onClick={onDelete}>
               {t("calendar.edit.actions.delete")}
             </Button>
-            <Button onClick={onSave} className="flex-1">
+            <Button onClick={onSave} disabled={locked} className="flex-1">
               {t("calendar.edit.actions.save")}
             </Button>
           </div>

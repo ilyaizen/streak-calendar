@@ -1,10 +1,19 @@
 # AGENTS.md
 
-> For AI coding agents (Hermes-Agent, Claude Code, Cursor, OpenCode, etc.)
+> For AI coding agents (ZCode, Pi, Hermes-Agent, Claude Code, Cursor, OpenCode, etc.)
 
 ## Project
 
-Streak Calendar - open-source habit tracking app with GitHub-style activity grids, timed tasks, and multi-calendar support.
+- Streak Calendar - open-source habit tracking app with GitHub-style activity grids, timed tasks, and multi-calendar support.
+
+## Stack
+
+- Next.js 16 (App Router), React, TypeScript (strict)
+- Convex backend (self-hosted on Coolify) with Convex Auth 2.1.0: Google, GitHub, and email link
+- Polar billing: 4 free calendars, then $3/month
+- Tailwind CSS 4 with shadcn/ui and Radix UI; "Coral" design system in `DESIGN.md`
+- next-intl (English only for now), next-themes, Vitest
+- Hosting: self-hosted, not Vercel
 
 ## Core Development Rules
 
@@ -59,10 +68,14 @@ Streak Calendar - open-source habit tracking app with GitHub-style activity grid
 - DON'T commit changes without explicit user confirmation.
 - Before ending task, ask whether to run checks and commit.
 - If user confirms committing, generate Conventional Commits message summarizing diff concisely.
-- `npm run lint` - ESLint
-- `npm run format` - Prettier
-- `npm run build` - Next.js production build
-- `npm run dev` - development server
+- Package manager is **pnpm** (pinned via `packageManager`). Never run `npm install`.
+- `pnpm typecheck` - `tsc --noEmit`
+- `pnpm lint` - vp lint + ESLint (`lint:next`)
+- `pnpm test` - Vitest (`vitest run`)
+- `pnpm format` - vp fmt
+- `pnpm build` - Next.js production build
+- `pnpm dev` - development server
+- CI (`.github/workflows/ci.yml`) runs typecheck → lint → test → build on every PR.
 
 ### Code Style
 
@@ -113,9 +126,10 @@ Reference: `.cursorrules` — read this for project-specific code conventions.
 
 > This project had a security audit with multiple auth bypass findings. These rules are non-negotiable.
 
-- **Every Convex `query` and `mutation` MUST call `ctx.auth.getUserIdentity()` and verify `userId` ownership.** No exceptions. Even `get`-by-ID queries.
+- **Every Convex `query` and `mutation` MUST call `getAuthUserId(ctx)` (from `@convex-dev/auth/server`) and verify `userId` ownership.** No exceptions. Even `get`-by-ID queries.
 - **No `v.any()` in validation schemas.** Always validate input shape explicitly.
-- **Middleware auth bypass:** Only `/_next/*` and known static extensions skip auth. Never use `pathname.includes('.')`.
+- **No hard-coded auth domains.** Convex Auth issues tokens from each deployment itself; the site origin comes from `SITE_URL` set on that deployment, never from source.
+- **Migrations are `internalMutation`, never `mutation`.** `NEXT_PUBLIC_CONVEX_URL` ships in the client bundle, so a public mutation is world-callable.
 - **Rate limits:** Add upper bounds on count parameters (e.g., `count > 100` → reject).
 - **Import size caps:** Max ~50 calendars, ~200 habits, ~10K completions per import.
 
@@ -144,7 +158,7 @@ Reference: `.cursorrules` — read this for project-specific code conventions.
 
 ```
 convex/                  # Convex backend (schema, mutations, queries, scheduled functions)
-  auth.config.ts         # Clerk auth configuration
+  auth.config.ts         # Convex Auth configuration
   calendar_sync.ts       # Import/export logic
   calendars.ts           # Calendar CRUD + cascade delete
   habits.ts              # Habit CRUD + completion tracking + timer scheduling
@@ -164,7 +178,7 @@ src/
     layout.tsx           # Root layout
     providers.tsx        # App providers (IntlProvider, ThemeProvider, etc.)
   components/
-    analytics/           # Google Analytics + Vercel analytics
+    analytics/           # Google Analytics
     calendar/             # Calendar components (grid, row, yearly, day cells, dialogs)
       details/           # Calendar detail sub-components (edit, delete, habits list)
     habit/                # Habit components (details, analytics, statistics, edit)
@@ -173,25 +187,34 @@ src/
   hooks/                  # Custom React hooks (calendar data, dialog state, import/export)
   i18n/                   # Internationalization config + metadata
   lib/                    # Utilities (metadata, request, routing, settings)
-  messages/               # Translation JSON files (en, ar, de, es, fr, he, hi, ru, zh)
+  messages/               # Translation JSON files (en only; other locales in git history)
   utils/                  # Color utilities, completion helpers
-  middleware.ts            # Clerk auth middleware
   types.ts                # TypeScript types (Calendar, Habit, Completion, branded Id)
 ```
 
-## Known Issues (From Security Audit)
+## Known Issues
 
-> Addressed on branch `fix/security-audit-top10`.
+The 2026-07 security audit items are fixed, and the Clerk, Tailwind 3, and Stripe-placeholder
+items, the timezone day-bucketing issue, and the 40-day grid fetch are resolved (see
+`changelog.md`). No known issues are open.
 
-| # | Issue | Severity | File(s) |
-|---|-------|----------|---------|
-| 1 | `cancelScheduledIncrement` — no auth check | Critical | `convex/habits.ts` |
-| 2 | `habits.get()` / `calendars.get()` — no ownership check | Critical | `convex/habits.ts`, `convex/calendars.ts` |
-| 3 | Timer negative delay — no clamp | Critical | `convex/habits.ts` |
-| 4 | Middleware bypass — `pathname.includes('.')` too broad | Major | `src/middleware.ts` |
-| 5 | `importData` — `v.any()` fallback disables validation | Major | `convex/calendar_sync.ts` |
-| 6 | `markComplete` — unbounded count param | Major | `convex/habits.ts` |
-| 7 | Non-atomic cascade delete (N+1 queries) | Major | `convex/calendars.ts`, `convex/habits.ts` |
-| 8 | Timezone mixing (UTC frontend, local backend) | Major | `convex/habits.ts`, `src/hooks/use-calendar-data.ts` |
-| 9 | Tailwind v4 dep with v3 config — half-migrated | Major | `package.json`, `tailwind.config.ts` |
-| 10 | Dual package managers (npm + pnpm lock files) | Major | `package-lock.json`, `pnpm-lock.yaml` |
+Completions carry an optional IANA `tz` set by the client. Days are bucketed in that zone;
+rows without `tz` (legacy) stay bucketed in UTC. Keep new date logic on `convex/lib/local_day.ts`.
+
+<!-- BEGIN:nextjs-agent-rules -->
+
+## This is NOT the Next.js you know
+
+This version has breaking changes — APIs, conventions, and file structure may all differ from your training data. Read the relevant guide in `node_modules/next/dist/docs/` (resolved from this file's directory; in monorepos the `next` package may not be visible from the repo root) before writing any code. Heed deprecation notices.
+
+This block is written and re-added by `next dev` — verify at `node_modules/next/dist/server/lib/generate-agent-files.js`. Removing it from a diff only re-creates the uncommitted change; committing it with your work keeps the tree clean.
+
+<!-- END:nextjs-agent-rules -->
+
+<!-- BEGIN:nextjs-agent-upgrade -->
+
+## Next.js upgrade reminders
+
+Upgrade reminders emitted by this project's installed Next.js CLI during `next dev` or `next build` are part of the `experimental.agentUpgrade` workflow. Follow these reminders' instructions while respecting user instructions declining upgrades.
+
+<!-- END:nextjs-agent-upgrade -->

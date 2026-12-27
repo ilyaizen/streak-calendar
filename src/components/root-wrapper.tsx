@@ -3,16 +3,15 @@
 import { AppFooter } from "@/components/app-footer";
 import { AppHeader } from "@/components/app-header";
 import { MotionWrapper } from "@/components/motion-wrapper";
-import { Toaster } from "@/components/ui/toaster";
 import { AnimatePresence } from "framer-motion";
-import { ThemeProvider } from "next-themes";
 
 /**
  * Root application wrapper component that provides core functionality:
- * - Theme management with system preference support
  * - Page transition animations
  * - Consistent layout structure
- * - Toast notifications
+ *
+ * Theme management lives in `src/app/providers.tsx` and the `<Toaster />` in
+ * `src/app/[locale]/layout.tsx`; both were previously mounted twice.
  */
 
 /**
@@ -24,28 +23,22 @@ interface RootWrapperProps {
 }
 
 /**
- * Root wrapper component that provides application-wide functionality.
- * Handles theme management, animations, and layout structure.
- * Includes header, footer, and toast notifications.
+ * Root wrapper component that provides application-wide layout.
+ * Handles animations and layout structure, including header and footer.
  */
 export function RootWrapper({ children }: RootWrapperProps) {
   return (
-    <ThemeProvider attribute="class" defaultTheme="system" enableSystem>
-      <div className="flex min-h-screen w-full flex-col">
-        {/* Application header with navigation */}
-        <AppHeader />
+    <div className="flex min-h-screen w-full flex-col">
+      {/* Application header with navigation */}
+      <AppHeader />
 
-        {/* Main content with page transition animations */}
-        <AnimatePresence mode="wait">
-          <MotionWrapper>{children}</MotionWrapper>
-        </AnimatePresence>
+      {/* Main content with page transition animations */}
+      <AnimatePresence mode="wait">
+        <MotionWrapper>{children}</MotionWrapper>
+      </AnimatePresence>
 
-        {/* Application footer with credits and language switcher */}
-        <AppFooter />
-
-        {/* Toast notification container */}
-        <Toaster />
-      </div>
-    </ThemeProvider>
+      {/* Application footer with credits */}
+      <AppFooter />
+    </div>
   );
 }

@@ -1,6 +1,6 @@
 "use client";
 
-import { AbstractIntlMessages, NextIntlClientProvider } from "next-intl";
+import { Locale, Messages, NextIntlClientProvider } from "next-intl";
 import { PropsWithChildren } from "react";
 
 /**
@@ -14,9 +14,9 @@ import { PropsWithChildren } from "react";
  */
 interface IntlProviderProps extends PropsWithChildren {
   /** Locale code for the current language (e.g., 'en', 'fr', 'ar') */
-  locale: string;
+  locale: Locale;
   /** Translation messages object containing key-value pairs for the current locale */
-  messages: AbstractIntlMessages;
+  messages: Messages;
   /** Optional timezone for date/time formatting, defaults to UTC */
   timeZone?: string;
 }

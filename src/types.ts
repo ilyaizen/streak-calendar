@@ -34,6 +34,7 @@ export interface Completion {
   _creationTime: number;
   habitId: Id<"habits">;
   completedAt: number;
+  tz?: string;
   userId: string;
 }
 

@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { getChartRGBValues } from "@/lib/colors";
 import {
   ArcElement,
@@ -18,6 +19,13 @@ import {
 import { Bar, Line } from "react-chartjs-2";
 
 import { Id } from "@server/convex/_generated/dataModel";
+import {
+  addDays,
+  completionDayKey,
+  dayIndex,
+  parseDayKey,
+} from "@server/convex/lib/local_day";
+import { useTodayKey } from "@/hooks/use-today-key";
 
 /**
  * HabitAnalytics Component
@@ -106,6 +114,8 @@ interface HabitAnalyticsProps {
 }
 
 export function HabitAnalytics({ colorTheme, completions }: HabitAnalyticsProps) {
+  const todayKey = useTodayKey();
+  const t = useTranslations("dialogs.habit.details.analytics");
   /**
    * Calculates streak history including both active streaks and off periods
    * @param completions - Array of habit completion records
@@ -114,31 +124,25 @@ export function HabitAnalytics({ colorTheme, completions }: HabitAnalyticsProps)
   function calculateStreakHistory(completions: HabitAnalyticsProps["completions"]) {
     if (!completions) return { labels: [], activeData: [], offData: [] };
 
-    // Convert timestamps to date strings and sort chronologically
-    const dates = completions.map((c) => new Date(c.completedAt).toISOString().split("T")[0]).sort();
-    const uniqueDates = [...new Set(dates)];
+    // Sorted unique calendar-day keys in each completion's own zone
+    const uniqueDates = [...new Set(completions.map((c) => completionDayKey(c)))].sort();
     const streaks: { date: string; length: number; type: "active" | "off" }[] = [];
 
     if (uniqueDates.length === 0) return { labels: [], activeData: [], offData: [] };
 
-    // Initialize streak tracking
     let currentStreak = 1;
     let streakStartDate = uniqueDates[0];
 
     // Check for initial off-streak before first completion
-    const firstCompletionDate = new Date(uniqueDates[0]);
-    const today = new Date();
-    today.setHours(0, 0, 0, 0);
-    const daysSinceStart = Math.floor((firstCompletionDate.getTime() - today.getTime()) / (1000 * 60 * 60 * 24));
+    const daysSinceStart = dayIndex(uniqueDates[0]) - dayIndex(todayKey);
     if (daysSinceStart < -1) {
-      streaks.push({ date: today.toISOString().split("T")[0], length: Math.abs(daysSinceStart), type: "off" });
+      streaks.push({ date: todayKey, length: Math.abs(daysSinceStart), type: "off" });
     }
 
     // Calculate streaks by analyzing consecutive dates
     for (let i = 1; i < uniqueDates.length; i++) {
-      const curr = new Date(uniqueDates[i]);
-      const prev = new Date(uniqueDates[i - 1]);
-      const dayDiff = Math.floor((curr.getTime() - prev.getTime()) / (1000 * 60 * 60 * 24));
+      const prev = uniqueDates[i - 1];
+      const dayDiff = dayIndex(uniqueDates[i]) - dayIndex(prev);
 
       if (dayDiff === 1) {
         currentStreak++;
@@ -147,11 +151,7 @@ export function HabitAnalytics({ colorTheme, completions }: HabitAnalyticsProps)
         streaks.push({ date: streakStartDate, length: currentStreak, type: "active" });
         // Add the off streak if there was a gap
         if (dayDiff > 1) {
-          streaks.push({
-            date: new Date(prev.getTime() + 86400000).toISOString().split("T")[0],
-            length: dayDiff - 1,
-            type: "off",
-          });
+          streaks.push({ date: addDays(prev, 1), length: dayDiff - 1, type: "off" });
         }
         currentStreak = 1;
         streakStartDate = uniqueDates[i];
@@ -161,16 +161,10 @@ export function HabitAnalytics({ colorTheme, completions }: HabitAnalyticsProps)
     streaks.push({ date: streakStartDate, length: currentStreak, type: "active" });
 
     // Check if there's a final off-streak after the last completion
-    const lastCompletionDate = new Date(uniqueDates[uniqueDates.length - 1]);
-    const daysSinceLastCompletion = Math.floor(
-      (today.getTime() - lastCompletionDate.getTime()) / (1000 * 60 * 60 * 24)
-    );
+    const last = uniqueDates[uniqueDates.length - 1];
+    const daysSinceLastCompletion = dayIndex(todayKey) - dayIndex(last);
     if (daysSinceLastCompletion > 1) {
-      streaks.push({
-        date: new Date(lastCompletionDate.getTime() + 86400000).toISOString().split("T")[0],
-        length: daysSinceLastCompletion - 1,
-        type: "off",
-      });
+      streaks.push({ date: addDays(last, 1), length: daysSinceLastCompletion - 1, type: "off" });
     }
 
     // Get last 10 streaks for better visibility
@@ -178,7 +172,7 @@ export function HabitAnalytics({ colorTheme, completions }: HabitAnalyticsProps)
 
     return {
       labels: lastStreaks.map((s) =>
-        new Date(s.date).toLocaleDateString("default", { month: "short", day: "numeric" })
+        parseDayKey(s.date).toLocaleDateString("default", { month: "short", day: "numeric" })
       ),
       activeData: lastStreaks.map((s) => (s.type === "active" ? s.length : null)),
       offData: lastStreaks.map((s) => (s.type === "off" ? s.length : null)),
@@ -197,11 +191,10 @@ export function HabitAnalytics({ colorTheme, completions }: HabitAnalyticsProps)
       window?.innerWidth < 640
         ? ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"]
         : ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
-    const counts = new Array(7).fill(0);
+    const counts = Array.from({ length: 7 }, () => 0);
 
     completions.forEach((c) => {
-      const dayIndex = new Date(c.completedAt).getDay();
-      counts[dayIndex]++;
+      counts[parseDayKey(completionDayKey(c)).getDay()]++;
     });
 
     return {
@@ -218,14 +211,13 @@ export function HabitAnalytics({ colorTheme, completions }: HabitAnalyticsProps)
   function calculateMonthlyProgress(completions: HabitAnalyticsProps["completions"]) {
     if (!completions) return { labels: [], data: [] };
 
-    const monthlyData = completions.reduce(
+    const monthlyData = completions.reduce<Record<string, number>>(
       (acc, c) => {
-        const date = new Date(c.completedAt);
-        const key = `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}`;
+        const key = completionDayKey(c).slice(0, 7);
         acc[key] = (acc[key] || 0) + 1;
         return acc;
       },
-      {} as Record<string, number>
+      {}
     );
 
     const sortedEntries = Object.entries(monthlyData).sort(([a], [b]) => a.localeCompare(b));
@@ -234,7 +226,9 @@ export function HabitAnalytics({ colorTheme, completions }: HabitAnalyticsProps)
     return {
       labels: sortedEntries.map(([month]) => {
         const [year, monthNum] = month.split("-");
-        const monthStr = new Date(0, Number(monthNum) - 1).toLocaleString("default", { month: "short" });
+        const monthStr = new Date(0, Number(monthNum) - 1).toLocaleString("default", {
+          month: "short",
+        });
         return isMobile ? monthStr : `${monthStr} ${year}`;
       }),
       data: sortedEntries.map(([, count]) => count),
@@ -280,18 +274,18 @@ export function HabitAnalytics({ colorTheme, completions }: HabitAnalyticsProps)
 
   return (
     <div className="w-full">
-      <h2 className="mb-4 text-lg font-semibold">Analysis</h2>
+      <h2 className="mb-4 text-lg font-semibold">{t("title")}</h2>
       {/* Grid layout for analytics charts with responsive design */}
       <div className="grid w-full grid-cols-1 gap-4 sm:grid-cols-2">
         {/* Streak History Chart */}
-        <div className="h-[200px] w-full max-w-[300px] rounded-lg border p-2 pb-6 sm:h-[240px] sm:max-w-none sm:p-4 sm:pb-8">
-          <h3 className="mb-2 text-sm text-muted-foreground">Streak History</h3>
+        <div className="h-[200px] w-full max-w-[300px] rounded-lg bg-secondary p-2 pb-6 sm:h-[240px] sm:max-w-none sm:p-4 sm:pb-8">
+          <h3 className="mb-2 text-sm text-muted-foreground">{t("streakHistory")}</h3>
           <Bar
             data={{
               labels: streakData.labels,
               datasets: [
                 {
-                  label: "Active Streaks",
+                  label: t("activeStreaks"),
                   data: streakData.activeData,
                   backgroundColor: `rgb(${getChartRGBValues(colorTheme, 500)})`,
                   borderColor: `rgb(${getChartRGBValues(colorTheme, 600)})`,
@@ -306,7 +300,7 @@ export function HabitAnalytics({ colorTheme, completions }: HabitAnalyticsProps)
                   barPercentage: 0.9,
                 },
                 {
-                  label: "Off Days",
+                  label: t("offDays"),
                   data: streakData.offData,
                   backgroundColor: `rgb(${getChartRGBValues(colorTheme, 500)} / 0.2)`,
                   borderColor: `rgb(${getChartRGBValues(colorTheme, 500)} / 0.5)`,
@@ -343,7 +337,7 @@ export function HabitAnalytics({ colorTheme, completions }: HabitAnalyticsProps)
                   stacked: true,
                   title: {
                     display: window?.innerWidth >= 640,
-                    text: "Start Date",
+                    text: t("startDate"),
                   },
                 },
                 y: {
@@ -351,7 +345,7 @@ export function HabitAnalytics({ colorTheme, completions }: HabitAnalyticsProps)
                   stacked: false,
                   title: {
                     display: window?.innerWidth >= 640,
-                    text: "Days",
+                    text: t("days"),
                   },
                 },
               },
@@ -360,8 +354,8 @@ export function HabitAnalytics({ colorTheme, completions }: HabitAnalyticsProps)
         </div>
 
         {/* Weekly Pattern Chart */}
-        <div className="h-[200px] w-full max-w-[300px] rounded-lg border p-2 pb-6 sm:h-[240px] sm:max-w-none sm:p-4 sm:pb-8">
-          <h3 className="mb-2 text-sm text-muted-foreground">Weekly Pattern</h3>
+        <div className="h-[200px] w-full max-w-[300px] rounded-lg bg-secondary p-2 pb-6 sm:h-[240px] sm:max-w-none sm:p-4 sm:pb-8">
+          <h3 className="mb-2 text-sm text-muted-foreground">{t("weeklyPattern")}</h3>
           <Line
             data={{
               labels: weeklyData.labels,
@@ -384,8 +378,8 @@ export function HabitAnalytics({ colorTheme, completions }: HabitAnalyticsProps)
         </div>
 
         {/* Monthly Progress Chart */}
-        <div className="h-[200px] w-full max-w-[300px] rounded-lg border p-2 pb-6 sm:h-[240px] sm:max-w-none sm:p-4 sm:pb-8">
-          <h3 className="mb-2 text-sm text-muted-foreground">Monthly Progress</h3>
+        <div className="h-[200px] w-full max-w-[300px] rounded-lg bg-secondary p-2 pb-6 sm:h-[240px] sm:max-w-none sm:p-4 sm:pb-8">
+          <h3 className="mb-2 text-sm text-muted-foreground">{t("monthlyProgress")}</h3>
           <Line
             data={{
               labels: monthlyData.labels,
@@ -405,8 +399,8 @@ export function HabitAnalytics({ colorTheme, completions }: HabitAnalyticsProps)
         </div>
 
         {/* Time of Day Chart */}
-        <div className="h-[200px] w-full max-w-[300px] rounded-lg border p-2 pb-6 sm:h-[240px] sm:max-w-none sm:p-4 sm:pb-8">
-          <h3 className="mb-2 text-sm text-muted-foreground">Time of Day</h3>
+        <div className="h-[200px] w-full max-w-[300px] rounded-lg bg-secondary p-2 pb-6 sm:h-[240px] sm:max-w-none sm:p-4 sm:pb-8">
+          <h3 className="mb-2 text-sm text-muted-foreground">{t("timeOfDay")}</h3>
           <Line
             data={{
               labels: timeData.labels,

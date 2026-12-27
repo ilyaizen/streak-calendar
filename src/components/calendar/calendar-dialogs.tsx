@@ -2,7 +2,13 @@ import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { useTranslations } from "next-intl";
 
 /**
@@ -35,7 +41,7 @@ const COLOR_VALUES = [
   { key: "fuchsia", value: "bg-fuchsia-500" },
   { key: "pink", value: "bg-pink-500" },
   { key: "rose", value: "bg-rose-500" },
-];
+] as const;
 
 /**
  * Predefined timer durations in minutes.
@@ -53,7 +59,7 @@ const TIMER_VALUES = [
   { key: "1hour", value: 60 },
   { key: "1_5hour", value: 90 },
   { key: "2hour", value: 120 },
-];
+] as const;
 
 function useColors() {
   const t = useTranslations("dialogs.colors");
@@ -205,7 +211,9 @@ export const NewHabitDialog = ({
             <Label>{t("habit.new.timer.label")}</Label>
             <Select
               value={timerDuration?.toString() ?? "none"}
-              onValueChange={(value) => onTimerDurationChange(value === "none" ? undefined : parseInt(value))}
+              onValueChange={(value) =>
+                onTimerDurationChange(value === "none" ? undefined : parseInt(value))
+              }
             >
               <SelectTrigger>
                 <SelectValue placeholder={t("habit.new.timer.placeholder")} />

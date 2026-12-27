@@ -3,14 +3,15 @@ import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import { getCompletionColorClass } from "@/lib/colors";
 import { cn } from "@/lib/utils";
-import { format } from "date-fns";
 import { Loader2 } from "lucide-react";
 import { useTranslations } from "next-intl";
+import { monthNameKey, weekdayKey } from "@/i18n/keys";
 import { memo, useState } from "react";
 
 import { Id } from "@server/convex/_generated/dataModel";
+import { parseDayKey } from "@server/convex/lib/local_day";
 
-import { XIcon } from "../ui/x-icon";
+import { BrandMark } from "../ui/brand-mark";
 
 /**
  * DayCell Component
@@ -68,9 +69,9 @@ export const DayCell = memo(
     const colorMatch = colorClass.match(/bg-(\w+)-500/);
     const fillClass = count > 0 && colorMatch ? getCompletionColorClass(colorClass, count) : "";
 
-    const dateObj = new Date(date);
+    const dateObj = parseDayKey(date);
     const formattedDate = t("dateFormat.short", {
-      month: t(`monthNames.${format(dateObj, "MMMM").toLowerCase()}`),
+      month: t(`monthNames.${monthNameKey(dateObj)}`),
       day: dateObj.getDate(),
     });
 
@@ -86,9 +87,9 @@ export const DayCell = memo(
     };
 
     const iconSizeClasses = {
-      small: "!h-[24px] !w-[24px]",
-      medium: "!h-[36px] !w-[36px]",
-      large: "!h-[48px] !w-[48px]",
+      small: "h-[24px]! w-[24px]!",
+      medium: "h-[36px]! w-[36px]!",
+      large: "h-[48px]! w-[48px]!",
     };
 
     const loaderSizeClasses = {
@@ -110,24 +111,30 @@ export const DayCell = memo(
                     "inline-flex items-center justify-center rounded-full",
                     sizeClasses[size],
                     count === 0 ? "bg-muted" : "bg-transparent",
-                    disabled ? "cursor-not-allowed !bg-zinc-100 dark:!bg-zinc-800" : "",
-                    "relative p-0"
+                    disabled ? "cursor-not-allowed bg-secondary" : "",
+                    "relative p-0 focus-visible:outline-2 focus-visible:outline-ring"
                   )}
+                  aria-label={completionText}
                   disabled={disabled}
                 >
                   {isUpdating ? (
-                    <Loader2 className={cn("animate-spin text-muted-foreground", loaderSizeClasses[size])} />
+                    <Loader2
+                      className={cn("animate-spin text-muted-foreground", loaderSizeClasses[size])}
+                    />
                   ) : count > 0 ? (
                     <div className="absolute">
-                      <XIcon key={`${count}-${fillClass}`} className={`${iconSizeClasses[size]} ${fillClass}`} />
+                      <BrandMark
+                        key={`${count}-${fillClass}`}
+                        className={`${iconSizeClasses[size]} ${fillClass}`}
+                      />
                     </div>
                   ) : (
                     <span
-                      className={`absolute inset-0 flex items-center justify-center text-xs font-medium ${
-                        disabled ? "text-zinc-500/30" : "text-zinc-600/50 dark:text-zinc-400/50"
-                      } ${size === "small" ? "scale-90" : ""}`}
+                      className={`absolute inset-0 flex items-center justify-center text-xs font-medium text-muted-foreground ${
+                        size === "small" ? "scale-90" : ""
+                      }`}
                     >
-                      {label ?? new Date(date).getDate()}
+                      {label ?? parseDayKey(date).getDate()}
                     </span>
                   )}
                 </button>
@@ -139,14 +146,14 @@ export const DayCell = memo(
             {/* Popover menu for updating completion count */}
             <PopoverContent
               align="center"
-              className="w-auto rounded-[15px] border bg-white/60 px-4 py-2 backdrop-blur-sm dark:bg-black/60"
+              className="w-auto rounded-lg border bg-popover px-4 py-2 shadow-sheet"
             >
               <div className="flex flex-col items-center gap-2">
                 {/* Display full date in popover */}
                 <div className="text-xs">
                   {t("dateFormat.long", {
-                    weekday: t(`weekDays.${format(dateObj, "eee").toLowerCase()}`),
-                    month: t(`monthNames.${format(dateObj, "MMMM").toLowerCase()}`),
+                    weekday: t(`weekDays.${weekdayKey(dateObj)}`),
+                    month: t(`monthNames.${monthNameKey(dateObj)}`),
                     day: dateObj.getDate(),
                   })}
                 </div>

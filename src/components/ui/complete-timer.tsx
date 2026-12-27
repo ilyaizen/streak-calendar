@@ -1,12 +1,16 @@
 "use client";
 
+/* oxlint-disable anti-slop/no-shape-in-symbol-names -- canvas-confetti API names (shapeFromPath, shapes option) */
+
 import { Button } from "@/components/ui/button";
-import { xIconPath } from "@/components/ui/x-icon";
+import { brandMarkPath } from "@/components/ui/brand-mark";
+import { useBrand } from "@/lib/use-brand";
 import confettiLib from "canvas-confetti";
 import { useMutation, useQuery } from "convex/react";
 import { Timer } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { currentTimeZone } from "@server/convex/lib/local_day";
 
 import { api } from "@server/convex/_generated/api";
 import { Id } from "@server/convex/_generated/dataModel";
@@ -27,6 +31,12 @@ interface CompleteTimerProps {
   disabled?: boolean;
   habitId: Id<"habits">;
   variant?: "default" | "ghost";
+}
+
+function formatCountdown(totalSeconds: number): string {
+  const minutes = Math.floor(totalSeconds / 60);
+  const seconds = totalSeconds % 60;
+  return `${minutes}:${String(seconds).padStart(2, "0")}`;
 }
 
 /**
@@ -57,9 +67,12 @@ export function CompleteTimer({
   const schedule = useMutation(api.habits.scheduleHabitIncrement);
   const cancelSchedule = useMutation(api.habits.cancelScheduledIncrement);
   const habit = useQuery(api.habits.get, habitId ? { id: habitId } : "skip");
+  // Hide a stale countdown once the timer has been cleared
+  const remainingMs = habit?.timerEnd ? timeLeft : null;
 
   // Inside the component, add confetti shape memoization
-  const confettiShape = useMemo(() => confettiLib.shapeFromPath(xIconPath), []);
+  const brand = useBrand();
+  const confettiShape = useMemo(() => confettiLib.shapeFromPath(brandMarkPath(brand)), [brand]);
 
   /**
    * Starts the timer by scheduling a habit increment
@@ -80,6 +93,7 @@ export function CompleteTimer({
           habitId,
           durationMs,
           clientNow: Date.now(),
+          tz: currentTimeZone(),
         });
       } catch (error) {
         console.error("Schedule mutation failed:", error);
@@ -110,7 +124,6 @@ export function CompleteTimer({
   useEffect(() => {
     // Reset timer state if no timer end is set
     if (!habit?.timerEnd) {
-      setTimeLeft(null);
       hasCompletedRef.current = false;
       return;
     }
@@ -154,11 +167,13 @@ export function CompleteTimer({
       variant={variant}
       size="sm"
       className="h-6 w-full text-xs"
-      onClick={() => (!timeLeft ? handleStartTimer(timerDuration * 60 * 1000) : handleStopTimer())}
+      onClick={() =>
+        !remainingMs ? handleStartTimer(timerDuration * 60 * 1000) : handleStopTimer()
+      }
       disabled={disabled || isScheduling}
     >
-      {timeLeft !== null && timeLeft > 0 ? (
-        `${Math.ceil(timeLeft / 1000)}s`
+      {remainingMs !== null && remainingMs > 0 ? (
+        formatCountdown(Math.ceil(remainingMs / 1000))
       ) : isScheduling ? (
         t("scheduling")
       ) : count > 0 ? (

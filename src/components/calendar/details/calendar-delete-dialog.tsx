@@ -19,7 +19,12 @@ interface CalendarDeleteDialogProps {
   calendarName: string;
 }
 
-export function CalendarDeleteDialog({ open, onOpenChange, onConfirm, calendarName }: CalendarDeleteDialogProps) {
+export function CalendarDeleteDialog({
+  open,
+  onOpenChange,
+  onConfirm,
+  calendarName,
+}: CalendarDeleteDialogProps) {
   const t = useTranslations("dialogs");
 
   return (

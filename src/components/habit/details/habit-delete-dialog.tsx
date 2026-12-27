@@ -19,7 +19,12 @@ interface HabitDeleteDialogProps {
   habitName: string;
 }
 
-export function HabitDeleteDialog({ open, onOpenChange, onConfirm, habitName }: HabitDeleteDialogProps) {
+export function HabitDeleteDialog({
+  open,
+  onOpenChange,
+  onConfirm,
+  habitName,
+}: HabitDeleteDialogProps) {
   const t = useTranslations("dialogs");
 
   return (

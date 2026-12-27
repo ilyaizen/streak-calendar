@@ -32,15 +32,16 @@ yarn-error.log*
 
 # env files (can opt-in for committing if needed)
 .env*
+# local stack secrets written by `pnpm dev:local`
+.env.dev-local
 
-# vercel
-.vercel
 
 # typescript
 *.tsbuildinfo
 next-env.d.ts
 
-.vercel
-pnpm-workspace.yaml
-pnpm-lock.yaml
 /.cursor
+scripts/migration/out/
+
+# design scratch
+.design/

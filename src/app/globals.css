@@ -1,29 +1,72 @@
-@tailwind base;
-@tailwind components;
-@tailwind utilities;
+@import "tailwindcss";
+@import "tw-animate-css";
 
+@config "../../tailwind.config.ts";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* Decoration colors are built from COLOR_VALUES at runtime (color.replace("bg-", "decoration-")),
+   so they never appear as literal class strings for the scanner to find. */
+@source inline("decoration-{red,orange,amber,yellow,lime,green,emerald,teal,cyan,sky,blue,indigo,violet,purple,fuchsia,pink,rose}-{200,300,400,500,600}");
+
+/*
+  The default border color has changed to `currentcolor` in Tailwind CSS v4,
+  so we've added these compatibility styles to make sure everything still
+  looks the same as it did with Tailwind CSS v3.
+
+  If we ever want to remove these styles, we need to add an explicit border
+  color utility to any element that depends on these defaults.
+*/
+@layer base {
+  *,
+  ::after,
+  ::before,
+  ::backdrop,
+  ::file-selector-button {
+    border-color: var(--color-gray-200, currentcolor);
+  }
+}
+
+/*
+  Coral theme ("warm stationery"). Tokens are OKLCH channel triplets
+  ("L C H") so tailwind.config.ts can wrap them in oklch(var(--x) / <alpha>).
+  Surfaces: --background is the desk, --card is the cotton sheet, --secondary
+  and --muted are paper. See DESIGN.md before changing any value.
+*/
 @layer base {
   :root {
-    --background: 0 0% 100%;
-    --foreground: 240 10% 3.9%;
-    --card: 0 0% 100%;
-    --card-foreground: 240 10% 3.9%;
-    --popover: 0 0% 100%;
-    --popover-foreground: 240 10% 3.9%;
-    --primary: 240 5.9% 10%;
-    --primary-foreground: 0 0% 98%;
-    --secondary: 240 4.8% 95.9%;
-    --secondary-foreground: 240 5.9% 10%;
-    --muted: 240 4.8% 95.9%;
-    --muted-foreground: 240 3.8% 46.1%;
-    --accent: 240 4.8% 95.9%;
-    --accent-foreground: 240 5.9% 10%;
-    --destructive: 0 84.2% 60.2%;
-    --destructive-foreground: 0 0% 98%;
-    --border: 240 5.9% 90%;
-    --input: 240 5.9% 90%;
-    --ring: 240 5.9% 10%;
-    --radius: 0.75rem;
+    --background: 94.3% 0.008 64;
+    --foreground: 21% 0.012 38;
+    --card: 98.8% 0.0045 80;
+    --card-foreground: 21% 0.012 38;
+    --popover: 98.8% 0.0045 80;
+    --popover-foreground: 21% 0.012 38;
+    --primary: 54% 0.165 29;
+    --primary-foreground: 98.8% 0.0045 80;
+    --secondary: 97% 0.006 55;
+    --secondary-foreground: 21% 0.012 38;
+    --muted: 91.5% 0.009 55;
+    --muted-foreground: 47% 0.013 45;
+    --accent: 91.5% 0.009 55;
+    --accent-foreground: 21% 0.012 38;
+    --destructive: 50% 0.19 27;
+    --destructive-foreground: 98.8% 0.0045 80;
+    --border: 87% 0.009 55;
+    --input: 62% 0.012 50;
+    --ring: 54% 0.165 29;
+    --radius: 0.625rem;
+
+    /* Brand and status accents. --coral-soft fills "done" cells; --paid marks settled days. */
+    --coral: 54% 0.165 29;
+    --coral-soft: 74% 0.125 30;
+    --paid: 55.5% 0.15 33;
+    --rule: 87% 0.009 55;
+    --rule-strong: 81% 0.011 55;
+
+    --shadow-edge: 0 1px 0 oklch(32% 0.03 50 / 0.08), 0 0 0 0.5px oklch(32% 0.03 50 / 0.18);
+    --shadow-sheet:
+      0 1px 0 oklch(32% 0.03 50 / 0.08), 0 0 0 0.5px oklch(32% 0.03 50 / 0.18),
+      0 10px 18px -12px oklch(32% 0.03 50 / 0.28);
 
     /* Activity Calendar Theme */
     --activity-level-0: hsl(var(--muted));
@@ -33,26 +76,61 @@
     --activity-level-4: rgb(239 68 68); /* red-500 */
   }
 
+  /*
+    Green brand (data-brand="green", set by lib/brand.ts). Only the brand tokens change;
+    the ".dark" variant is listed separately because it outranks the light one.
+    Light text on green meets AA; see DESIGN.md.
+  */
+  :root[data-brand="green"] {
+    --primary: 48% 0.13 152;
+    --ring: 48% 0.13 152;
+    --coral: 48% 0.13 152;
+    --coral-soft: 76% 0.12 152;
+  }
+  :root[data-brand="green"].dark {
+    --primary: 74% 0.13 152;
+    --ring: 74% 0.13 152;
+    --coral: 74% 0.13 152;
+    --coral-soft: 64% 0.14 152;
+  }
+
+  /* BrandMark renders both marks; the active brand shows one. */
+  :root:not([data-brand="green"]) .brand-mark-check,
+  :root[data-brand="green"] .brand-mark-x {
+    display: none;
+  }
+
   .dark {
-    --background: 240 10% 3.9%;
-    --foreground: 0 0% 98%;
-    --card: 240 10% 3.9%;
-    --card-foreground: 0 0% 98%;
-    --popover: 240 10% 3.9%;
-    --popover-foreground: 0 0% 98%;
-    --primary: 0 0% 98%;
-    --primary-foreground: 240 5.9% 10%;
-    --secondary: 240 3.7% 15.9%;
-    --secondary-foreground: 0 0% 98%;
-    --muted: 240 3.7% 15.9%;
-    --muted-foreground: 240 5% 64.9%;
-    --accent: 240 3.7% 15.9%;
-    --accent-foreground: 0 0% 98%;
-    --destructive: 0 62.8% 30.6%;
-    --destructive-foreground: 0 0% 98%;
-    --border: 240 3.7% 15.9%;
-    --input: 240 3.7% 15.9%;
-    --ring: 240 4.9% 83.9%;
+    --background: 18% 0.01 40;
+    --foreground: 94% 0.008 70;
+    --card: 26% 0.012 40;
+    --card-foreground: 94% 0.008 70;
+    --popover: 26% 0.012 40;
+    --popover-foreground: 94% 0.008 70;
+    --primary: 72% 0.12 30;
+    --primary-foreground: 18% 0.01 40;
+    --secondary: 22% 0.011 40;
+    --secondary-foreground: 94% 0.008 70;
+    --muted: 30% 0.012 40;
+    --muted-foreground: 69% 0.012 60;
+    --accent: 30% 0.012 40;
+    --accent-foreground: 94% 0.008 70;
+    --destructive: 70% 0.16 25;
+    --destructive-foreground: 18% 0.01 40;
+    --border: 36% 0.012 40;
+    --input: 55% 0.012 40;
+    --ring: 72% 0.12 30;
+
+    --coral: 72% 0.12 30;
+    --coral-soft: 62% 0.15 30;
+    --paid: 62% 0.14 33;
+    --rule: 36% 0.012 40;
+    --rule-strong: 44% 0.012 40;
+
+    --shadow-edge: 0 1px 0 oklch(0% 0 0 / 0.3), 0 0 0 0.5px oklch(100% 0 0 / 0.08);
+    --shadow-sheet:
+      0 1px 0 oklch(0% 0 0 / 0.3), 0 0 0 0.5px oklch(100% 0 0 / 0.08),
+      0 10px 18px -12px oklch(0% 0 0 / 0.5);
 
     /* Activity Calendar Theme - Dark Mode */
     --activity-level-0: hsl(var(--muted));
@@ -72,15 +150,12 @@
   }
 }
 
-/* RTL Support */
+/* RTL Support — structural rules kept as a no-op; `he` and `ar` return later.
+   The script-specific font stacks are gone with the Noto Hebrew/Arabic/SC
+   preloads and come back with them. */
 .rtl {
   direction: rtl;
   text-align: right;
-  font-family: var(--font-noto-arabic), var(--font-noto-hebrew), var(--font-noto), var(--font-inter), sans-serif;
-}
-
-.rtl .grid-background {
-  background-position: right top;
 }
 
 .rtl .ltr-only {
@@ -89,15 +164,6 @@
 
 [dir="ltr"] .rtl-only {
   display: none;
-}
-
-/* Grid Background */
-.grid-background {
-  background: linear-gradient(90deg, hsl(var(--border) / 50%) 1px, transparent 1px),
-    linear-gradient(hsl(var(--border) / 50%) 1px, transparent 1px);
-  background-size: 32px 32px;
-  background-position: 0 0;
-  background-attachment: fixed;
 }
 
 @keyframes completion {
@@ -115,11 +181,10 @@
   animation: completion 1s cubic-bezier(0, 0.7, 0.1, 1) forwards;
 }
 
-[dir="rtl"] {
-  font-family: var(--font-noto-arabic), var(--font-noto-hebrew), var(--font-noto-chinese), var(--font-noto),
-    var(--font-inter), sans-serif;
-}
-
-[lang="zh"] {
-  font-family: var(--font-noto-chinese), var(--font-noto), var(--font-inter), sans-serif;
+@media (prefers-reduced-motion: reduce) {
+  .animate-completion {
+    animation: none;
+    opacity: 1;
+    transform: none;
+  }
 }

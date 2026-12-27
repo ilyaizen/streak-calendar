@@ -1,5 +1,7 @@
 "use client";
 
+import { useBillingErrorToast } from "@/components/billing/billing-error-toast";
+import { CalendarLockProvider, ReadOnlyBadge, useIsCalendarLocked } from "@/components/calendar/calendar-lock";
 import { HabitActivityCalendar } from "@/components/habit/details/habit-activity-calendar";
 import { HabitBackNavigation } from "@/components/habit/details/habit-back-navigation";
 import { HabitDeleteDialog } from "@/components/habit/details/habit-delete-dialog";
@@ -9,10 +11,21 @@ import { SingleMonthCalendar } from "@/components/habit/details/single-month-cal
 import { useToast } from "@/hooks/use-toast";
 import { useRouter } from "@/i18n/routing";
 import { useMutation, useQuery } from "convex/react";
+import { useTranslations } from "next-intl";
 import { useEffect, useMemo, useState } from "react";
 
 import { api } from "@server/convex/_generated/api";
 import { Id } from "@server/convex/_generated/dataModel";
+import {
+  DAY_QUERY_MARGIN_MS,
+  addDays,
+  completionDayKey,
+  currentTimeZone,
+  dayEndMs,
+  dayStartMs,
+} from "@server/convex/lib/local_day";
+import { useTodayKey } from "@/hooks/use-today-key";
+import { completionTimeForDay } from "@/utils/completion-utils";
 
 /**
  * HabitDetails Component
@@ -51,6 +64,7 @@ interface HabitDetailsProps {
  * @returns Object containing blockSize, blockMargin, and showLabels settings
  */
 function getCalendarSize() {
+  // oxlint-disable-next-line anti-slop/no-runtime-typeof -- SSR guard: detects the environment, does not narrow a value
   if (typeof window === "undefined")
     return {
       blockSize: 8,
@@ -67,9 +81,11 @@ function getCalendarSize() {
 }
 
 export function HabitDetails({ habit, calendar }: HabitDetailsProps) {
+  const t = useTranslations("dialogs.habit.details");
   // Core hooks and state management
   const router = useRouter();
   const { toast } = useToast();
+  const tToast = useTranslations("toast");
   const [showDeleteAlert, setShowDeleteAlert] = useState(false);
   const [name, setName] = useState(habit.name);
   const [timerDuration, setTimerDuration] = useState<number | undefined>(habit.timerDuration);
@@ -101,19 +117,21 @@ export function HabitDetails({ habit, calendar }: HabitDetailsProps) {
    * Calculate the date range for habit completions
    * Shows data for the last year up to current date
    */
-  const dateRange = useMemo(() => {
-    const now = new Date();
-    const end = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 23, 59, 59, 999);
-    const start = new Date(end);
-    start.setFullYear(start.getFullYear() - 1);
-
+  const todayKey = useTodayKey();
+  const dayWindow = useMemo(() => {
+    const tz = currentTimeZone();
+    const startKey = addDays(todayKey, -365);
     return {
-      startDate: start.getTime(),
-      endDate: end.getTime(),
+      startKey,
+      todayKey,
+      range: {
+        startDate: dayStartMs(startKey, tz) - DAY_QUERY_MARGIN_MS,
+        endDate: dayEndMs(todayKey, tz) + DAY_QUERY_MARGIN_MS,
+      },
     };
-  }, []);
+  }, [todayKey]);
 
-  const completions = useQuery(api.habits.getCompletions, dateRange);
+  const completions = useQuery(api.habits.getCompletions, dayWindow.range);
 
   /**
    * Processes completion data into a format suitable for calendar visualization
@@ -122,18 +140,15 @@ export function HabitDetails({ habit, calendar }: HabitDetailsProps) {
   const calendarData = useMemo(() => {
     if (!completions?.completions) return [];
 
-    const dates = new Map();
-    const start = new Date(dateRange.startDate);
-    const end = new Date(dateRange.endDate);
-
-    for (let d = new Date(start); d <= end; d.setDate(d.getDate() + 1)) {
-      dates.set(d.toISOString().split("T")[0], 0);
+    const dates = new Map<string, number>();
+    for (let key = dayWindow.startKey; key <= dayWindow.todayKey; key = addDays(key, 1)) {
+      dates.set(key, 0);
     }
 
     completions.completions
       .filter((completion) => completion.habitId === habit._id)
       .forEach((completion) => {
-        const date = new Date(completion.completedAt).toISOString().split("T")[0];
+        const date = completionDayKey(completion);
         if (dates.has(date)) {
           dates.set(date, (dates.get(date) || 0) + 1);
         }
@@ -153,12 +168,14 @@ export function HabitDetails({ habit, calendar }: HabitDetailsProps) {
         level,
       };
     });
-  }, [completions, habit._id, dateRange]);
+  }, [completions, habit._id, dayWindow]);
 
   /**
    * Handles habit updates
    * Validates input and shows success/error toasts
    */
+  const showBillingError = useBillingErrorToast();
+
   const handleSave = async () => {
     if (!name.trim()) return;
     try {
@@ -169,11 +186,14 @@ export function HabitDetails({ habit, calendar }: HabitDetailsProps) {
         calendarId: selectedCalendarId,
         position,
       });
-      toast({ description: "Habit updated successfully" });
+      toast({ description: tToast("habit.updated") });
       router.push("/calendar");
     } catch (error) {
+      if (showBillingError(error)) return;
       toast({
-        description: `Failed to update habit: ${error instanceof Error ? error.message : "Unknown error"}`,
+        description: tToast("habit.updateFailed", {
+          message: error instanceof Error ? error.message : tToast("unknownError"),
+        }),
         variant: "destructive",
       });
     }
@@ -189,29 +209,38 @@ export function HabitDetails({ habit, calendar }: HabitDetailsProps) {
       router.replace("/calendar");
       await new Promise((resolve) => setTimeout(resolve, 0));
       await deleteHabit({ id: habit._id });
-      toast({ description: "Habit deleted", variant: "destructive" });
+      toast({ description: tToast("habit.deleted"), variant: "destructive" });
     } catch (error) {
       toast({
-        description: `Failed to delete habit: ${error instanceof Error ? error.message : "Unknown error"}`,
+        description: tToast("habit.deleteFailed", {
+          message: error instanceof Error ? error.message : tToast("unknownError"),
+        }),
         variant: "destructive",
       });
     }
   };
 
+  const locked = useIsCalendarLocked(calendar._id);
+
   return (
-    <>
+    <CalendarLockProvider value={locked}>
       <HabitBackNavigation />
 
       {/* Habit header with name and timer duration */}
-      <div className="text-center">
-        <h1 className="mb-8 text-2xl font-bold">
+      <header className="flex flex-col items-center gap-3 pb-6 text-center">
+        <h1 className="flex flex-wrap items-baseline justify-center gap-2 text-3xl font-semibold tracking-tight sm:text-4xl">
           {name}
-          {timerDuration && <span className="ml-2 text-muted-foreground">({timerDuration}m)</span>}
+          {timerDuration && (
+            <span className="rounded-full bg-secondary px-2.5 py-0.5 font-mono text-sm font-normal text-muted-foreground">
+              {timerDuration}m
+            </span>
+          )}
         </h1>
-      </div>
+        {locked && <ReadOnlyBadge />}
+      </header>
 
       {/* Main content layout with responsive grid */}
-      <div className="mx-auto max-w-[7xl] space-y-8 md:space-y-6 lg:flex lg:items-start lg:justify-center lg:space-x-6 lg:space-y-0">
+      <div className="mx-auto w-full max-w-6xl space-y-8 md:space-y-6 lg:flex lg:items-start lg:justify-center lg:space-x-6 lg:space-y-0">
         {/* Single month calendar view */}
         <div className="mx-auto w-full max-w-[300px] lg:mx-0 lg:w-[300px]">
           <SingleMonthCalendar
@@ -220,11 +249,13 @@ export function HabitDetails({ habit, calendar }: HabitDetailsProps) {
             completions={completions?.completions ?? []}
             onToggle={async (habitId, date, count) => {
               try {
-                const completedAt = new Date(date).getTime();
-                await markComplete({ habitId, completedAt, count });
+                await markComplete({ habitId, ...completionTimeForDay(date), count });
               } catch (error) {
+                if (showBillingError(error)) return;
                 toast({
-                  description: `Failed to update completion: ${error instanceof Error ? error.message : "Unknown error"}`,
+                  description: t("updateFailed", {
+                    message: error instanceof Error ? error.message : t("unknownError"),
+                  }),
                   variant: "destructive",
                 });
               }
@@ -271,6 +302,6 @@ export function HabitDetails({ habit, calendar }: HabitDetailsProps) {
         onConfirm={handleDelete}
         habitName={name}
       />
-    </>
+    </CalendarLockProvider>
   );
 }

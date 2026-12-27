@@ -1,10 +1,9 @@
 "use client";
 
 import { AuthenticationWrapper } from "@/components/authentication-wrapper";
+import { BillingPanel } from "@/components/billing/billing-panel";
 import { CalendarContainer } from "@/components/calendar/calendar-container";
 import { ImportExport } from "@/components/calendar/import-export";
-// DEPRECATED
-// import { YearlyOverview } from "@/components/calendar/yearly-overview";
 import { useCalendarData } from "@/hooks/use-calendar-data";
 import { useDateRange } from "@/hooks/use-date-range";
 import { useViewState } from "@/hooks/use-view-state";
@@ -18,21 +17,19 @@ import { memo, useMemo } from "react";
 
 // Memoize components to prevent unnecessary re-renders
 const MemoizedCalendarContainer = memo(CalendarContainer);
-// const MemoizedYearlyOverview = memo(YearlyOverview);
 
 export default function CalendarPage() {
   // Manage view state (monthRow/year) using custom hook
   const { view, setView } = useViewState();
   const isMonthView = view === "monthRow";
 
-  // Fetch date ranges for both views to prevent loading states during transitions
-  // Month view shows 40 days, year view shows 365 days
+  // STR-03: the grid view renders 365 day cells, but completions were only
+  // ever fetched for the 40-day row window — cells outside it rendered empty
+  // even when the user had history there. Fetch now always covers the widest
+  // visible range (the year window) so both views show real history.
   const monthData = useDateRange(40);
   const yearData = useDateRange(365);
-
-  // Fetch calendar data (habits, completions) for both views
-  const monthViewData = useCalendarData(monthData.startDate, monthData.today);
-  // const yearViewData = useCalendarData(yearData.startDate, yearData.today);
+  const viewData = useCalendarData(yearData.startDate, yearData.today);
 
   // Select appropriate days range based on current view
   const days = isMonthView ? monthData.days : yearData.days;
@@ -40,44 +37,38 @@ export default function CalendarPage() {
   // Memoize calendar data to prevent unnecessary re-renders
   const memoizedData = useMemo(
     () => ({
-      calendars: monthViewData.calendars || [],
-      habits: monthViewData.habits || [],
-      completions: monthViewData.completions || [],
+      calendars: viewData.calendars || [],
+      habits: viewData.habits || [],
+      completions: viewData.completions || [],
     }),
-    [monthViewData.calendars, monthViewData.habits, monthViewData.completions]
+    [viewData.calendars, viewData.habits, viewData.completions]
   );
 
   // Show loading state only during initial data fetch
-  const isLoading = !monthViewData.calendars || !monthViewData.habits || !monthViewData.completions;
+  const isLoading = !viewData.calendars || !viewData.habits || !viewData.completions;
 
   return (
-    <div className="container mx-auto max-w-7xl pt-16">
+    <div className="container mx-auto max-w-7xl px-4 pt-6 pb-12 sm:pt-10">
       <AuthenticationWrapper>
-        <>
-          {/* Yearly overview component showing habit completion heatmap */}
-          {/* <MemoizedYearlyOverview
-            completions={yearViewData.completions || []}
-            habits={memoizedData.habits}
-            calendars={memoizedData.calendars}
-            isLoading={isLoading}
-          /> */}
-          {/* Main calendar container with month/year view toggle */}
+        <div className="space-y-4">
+          <BillingPanel />
+          {/* Calendar switcher and the selected calendar's habits */}
           <MemoizedCalendarContainer
             calendarView={view}
             calendars={memoizedData.calendars}
             completions={memoizedData.completions}
             days={days}
             habits={memoizedData.habits}
-            monthViewData={monthViewData}
+            monthViewData={viewData}
             onViewChange={setView}
             view={view}
             isLoading={isLoading}
           />
-          {/* Import/Export functionality for calendar data */}
-          <div className="mx-4 my-8 justify-center">
+          {/* Import/Export is a secondary action */}
+          <div className="flex justify-end">
             <ImportExport />
           </div>
-        </>
+        </div>
       </AuthenticationWrapper>
     </div>
   );

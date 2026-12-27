@@ -1,14 +1,6 @@
-const config = {
-  providers: [
-    {
-      domain: "clerk.streakcalendar.com",
-      applicationID: "convex",
-    },
-    {
-      domain: "grand-jay-22.clerk.accounts.dev",
-      applicationID: "convex",
-    },
-  ],
-};
+import type { AuthConfig } from "convex/server";
+import { convexAuthProvider } from "@convex-dev/auth/server";
 
-export default config;
+export default {
+  providers: [convexAuthProvider()],
+} satisfies AuthConfig;

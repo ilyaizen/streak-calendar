@@ -8,7 +8,15 @@ import type {
 } from "canvas-confetti";
 import confettiLib from "canvas-confetti";
 import type { ReactNode } from "react";
-import React, { createContext, forwardRef, useCallback, useEffect, useImperativeHandle, useMemo, useRef } from "react";
+import React, {
+  createContext,
+  forwardRef,
+  useCallback,
+  useEffect,
+  useImperativeHandle,
+  useMemo,
+  useRef,
+} from "react";
 
 type Api = {
   fire: (options?: ConfettiOptions) => void;
@@ -23,11 +31,17 @@ type Props = React.ComponentPropsWithRef<"canvas"> & {
 
 export type ConfettiRef = Api | null;
 
-const ConfettiContext = createContext<Api>({} as Api);
+const ConfettiContext = createContext<Api | null>(null);
 
 // Define component first
 const ConfettiComponent = forwardRef<ConfettiRef, Props>((props, ref) => {
-  const { options, globalOptions = { resize: true, useWorker: true }, manualstart = false, children, ...rest } = props;
+  const {
+    options,
+    globalOptions = { resize: true, useWorker: true },
+    manualstart = false,
+    children,
+    ...rest
+  } = props;
   const instanceRef = useRef<ConfettiInstance | null>(null);
 
   const canvasRef = useCallback(

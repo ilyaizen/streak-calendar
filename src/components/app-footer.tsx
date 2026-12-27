@@ -1,71 +1,23 @@
 "use client";
 
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
-import { locales } from "@/i18n/settings";
-import { useLocale, useTranslations } from "next-intl";
-import Image from "next/image";
-import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { useTranslations } from "next-intl";
 
 /**
- * Application footer component with language switcher, social links, and credits.
- * Supports RTL languages and includes responsive design for mobile/desktop.
- * Uses Shadcn UI dropdowns and tooltips for enhanced UX.
+ * Application footer component with social links and credits.
+ * Uses Shadcn UI tooltips for enhanced UX.
+ *
+ * The language switcher is gone while the app is English-only; it returns with
+ * the other locales.
  */
-
-/**
- * Map of supported languages with their display names and flag images
- * Used for language switcher dropdown menu
- */
-const languageMap = {
-  de: { name: "Deutsch", flagSrc: "/flag-de.png" },
-  en: { name: "English", flagSrc: "/flag-us.png" },
-  es: { name: "Español", flagSrc: "/flag-es.png" },
-  fr: { name: "Français", flagSrc: "/flag-fr.png" },
-  ru: { name: "Русский", flagSrc: "/flag-ru.png" },
-  he: { name: "עברית", flagSrc: "/flag-il.png" },
-  ar: { name: "العربية", flagSrc: "/flag-sa.png" },
-  hi: { name: "हिन्दी", flagSrc: "/flag-in.png" },
-  zh: { name: "中文", flagSrc: "/flag-cn.png" },
-} as const;
 
 export function AppFooter() {
   const t = useTranslations("footer");
-  const pathname = usePathname();
-  const locale = useLocale();
-
-  /**
-   * Generates the redirected pathname when switching languages
-   * Preserves the current route while changing the locale segment
-   */
-  const redirectedPathname = (newLocale: string) => {
-    if (!pathname) return `/${newLocale}`;
-
-    // Get the segments and remove empty ones
-    const segments = pathname.split("/").filter(Boolean);
-
-    // Find the current locale index (it should be the first segment)
-    const localeIndex = segments.findIndex((segment) => locales.includes(segment as (typeof locales)[number]));
-
-    // Remove the current locale
-    if (localeIndex !== -1) {
-      segments.splice(localeIndex, 1);
-    }
-
-    // Join remaining segments and add new locale
-    return `/${newLocale}${segments.length ? `/${segments.join("/")}` : ""}`;
-  };
 
   return (
-    <footer className="border-t border-border bg-background/30">
+    <footer className="border-t border-border bg-background">
       <TooltipProvider delayDuration={200}>
-        <div className="container relative mx-auto flex min-h-[4rem] flex-col items-center gap-4 px-3 py-4 md:h-16 md:flex-row md:justify-between md:gap-0 md:px-4 md:py-0">
+        <div className="container relative mx-auto flex min-h-16 flex-col items-center gap-4 px-3 py-4 md:h-16 md:flex-row md:justify-between md:gap-0 md:px-4 md:py-0">
           {/* Credits section with Cursor logo and author link */}
           <div className="text-center text-xs text-muted-foreground md:text-left md:text-sm">
             {t("madeWith")}{" "}
@@ -83,7 +35,10 @@ export function AppFooter() {
             {t("and")}{" "}
             <Tooltip>
               <TooltipTrigger asChild>
-                <span className="text-base font-extrabold text-destructive md:text-lg" aria-label={t("love")}>
+                <span
+                  className="text-base font-extrabold text-coral md:text-lg"
+                  aria-label={t("love")}
+                >
                   ♥️
                 </span>
               </TooltipTrigger>
@@ -149,61 +104,6 @@ export function AppFooter() {
                 <TooltipContent sideOffset={5}>X (Twitter)</TooltipContent>
               </Tooltip>
             </div>
-            {/* Divider between social links and language switcher */}
-            <div className="mx-3 h-4 w-px bg-border md:h-6" />
-            {/* Language switcher dropdown */}
-            <Tooltip>
-              <DropdownMenu>
-                <TooltipTrigger asChild>
-                  <DropdownMenuTrigger
-                    className="p-1 text-muted-foreground hover:text-foreground md:p-1.5"
-                    aria-label={t("changeLanguage")}
-                  >
-                    <svg
-                      xmlns="http://www.w3.org/2000/svg"
-                      viewBox="0 0 24 24"
-                      className="size-4 md:size-5"
-                      fill="none"
-                      stroke="currentColor"
-                      strokeWidth="2"
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                    >
-                      <path d="M4 5h7" />
-                      <path d="M9 3v2c0 4.418 -2.239 8 -5 8" />
-                      <path d="M5 9c0 2.144 2.952 3.908 6.7 4" />
-                      <path d="M12 20l4 -9l4 9" />
-                      <path d="M19.1 18h-6.2" />
-                    </svg>
-                  </DropdownMenuTrigger>
-                </TooltipTrigger>
-                {/* Language options with flags */}
-                <DropdownMenuContent align="end" className="min-w-[150px]">
-                  {locales.map((l) => (
-                    <DropdownMenuItem key={l} asChild>
-                      <Link
-                        href={redirectedPathname(l)}
-                        className={`flex w-full items-center gap-2 ${l === locale ? "font-medium" : ""}`}
-                        aria-label={`${t("changeLanguage")}: ${languageMap[l].name}`}
-                      >
-                        <Image
-                          src={languageMap[l].flagSrc}
-                          alt={l.toUpperCase()}
-                          className="size-4 rounded-[3px]"
-                          width={32}
-                          height={32}
-                          priority
-                          loading="eager"
-                          sizes="16px"
-                        />
-                        <span>{languageMap[l].name}</span>
-                      </Link>
-                    </DropdownMenuItem>
-                  ))}
-                </DropdownMenuContent>
-              </DropdownMenu>
-              <TooltipContent sideOffset={5}>{t("changeLanguage")}</TooltipContent>
-            </Tooltip>
           </div>
         </div>
       </TooltipProvider>

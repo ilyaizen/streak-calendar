@@ -1,8 +1,11 @@
 import { useConvexAuth, useMutation, useQuery } from "convex/react";
-import { useCallback, useEffect, useState } from "react";
 
 import { api } from "@server/convex/_generated/api";
+import { completionTimeForDay } from "@/utils/completion-utils";
 import { Doc, Id } from "@server/convex/_generated/dataModel";
+import { DAY_QUERY_MARGIN_MS } from "@server/convex/lib/local_day";
+
+const NO_COMPLETIONS: Doc<"completions">[] = [];
 
 /**
  * Custom hook for managing calendar-related data and operations in a habit tracking application.
@@ -21,8 +24,6 @@ import { Doc, Id } from "@server/convex/_generated/dataModel";
  */
 export function useCalendarData(startDate: Date, endDate: Date) {
   const { isAuthenticated } = useConvexAuth();
-  const [allCompletions, setAllCompletions] = useState<Doc<"completions">[]>([]);
-  const [isLoadingMore, setIsLoadingMore] = useState(false);
 
   // --- Database Queries ---
 
@@ -38,56 +39,24 @@ export function useCalendarData(startDate: Date, endDate: Date) {
    * Setting calendarId to undefined retrieves habits from all calendars
    * Habits are ordered by their position within each calendar
    */
-  const habitsQuery = useQuery(api.habits.list, isAuthenticated ? { calendarId: undefined } : "skip");
+  const habitsQuery = useQuery(
+    api.habits.list,
+    isAuthenticated ? { calendarId: undefined } : "skip"
+  );
 
   /**
-   * Fetches paginated habit completion records within the specified date range
-   * Converts JavaScript Date objects to Unix timestamps for the database query
-   * Returns a paginated response with completions array and pagination metadata
+   * Fetches completion records within the specified date range.
+   * The server returns the full range in one page (see getCompletions).
    */
   const completionsQuery = useQuery(
     api.habits.getCompletions,
     isAuthenticated
       ? {
-          startDate: startDate.getTime(),
-          endDate: endDate.getTime(),
-          limit: 100,
+          startDate: startDate.getTime() - DAY_QUERY_MARGIN_MS,
+          endDate: endDate.getTime() + DAY_QUERY_MARGIN_MS,
         }
       : "skip"
   );
-
-  // Initialize allCompletions with first page
-  useEffect(() => {
-    if (completionsQuery?.completions) {
-      setAllCompletions(completionsQuery.completions);
-    }
-  }, [completionsQuery?.completions]);
-
-  // Load more completions when available
-  const nextPageQuery = useQuery(
-    api.habits.getCompletions,
-    isAuthenticated && completionsQuery?.hasMore && !isLoadingMore
-      ? {
-          startDate: startDate.getTime(),
-          endDate: endDate.getTime(),
-          limit: 100,
-          cursor: completionsQuery?.cursor || undefined,
-        }
-      : "skip"
-  );
-
-  // Append next page when loaded
-  useEffect(() => {
-    if (nextPageQuery?.completions) {
-      setAllCompletions((prev) => [...prev, ...nextPageQuery.completions]);
-      setIsLoadingMore(false);
-    }
-  }, [nextPageQuery?.completions]);
-
-  const loadMoreCompletions = useCallback(() => {
-    if (!completionsQuery?.hasMore || isLoadingMore) return;
-    setIsLoadingMore(true);
-  }, [completionsQuery?.hasMore, isLoadingMore]);
 
   // --- Database Mutations ---
   // Initialize mutation functions for CRUD operations
@@ -126,7 +95,11 @@ export function useCalendarData(startDate: Date, endDate: Date) {
    * @param calendarId - Parent calendar ID
    * @param timerDuration - Optional duration in minutes for timed habits
    */
-  const handleAddHabit = async (name: string, calendarId: Id<"calendars">, timerDuration?: number) => {
+  const handleAddHabit = async (
+    name: string,
+    calendarId: Id<"calendars">,
+    timerDuration?: number
+  ) => {
     if (!name.trim()) return;
     await createHabit({
       name,
@@ -145,7 +118,12 @@ export function useCalendarData(startDate: Date, endDate: Date) {
    * @param colorTheme - New theme identifier
    * @param position - New position in the calendar list
    */
-  const handleEditCalendar = async (id: Id<"calendars">, name: string, colorTheme: string, position: number) => {
+  const handleEditCalendar = async (
+    id: Id<"calendars">,
+    name: string,
+    colorTheme: string,
+    position: number
+  ) => {
     if (!name.trim()) return;
     await updateCalendar({
       id,
@@ -207,33 +185,24 @@ export function useCalendarData(startDate: Date, endDate: Date) {
    * @param count - Target number of completions (0 removes all completions)
    */
   const handleToggleHabit = async (habitId: Id<"habits">, date: string, count: number) => {
-    // Check if the completion is for today
-    const today = new Date().toISOString().split("T")[0];
-    const isToday = date === today;
-
-    // Use current timestamp for today's completions, otherwise use the date's timestamp
-    const timestamp = isToday ? Date.now() : new Date(date).getTime();
-
     await markComplete({
       habitId,
-      completedAt: timestamp,
+      ...completionTimeForDay(date),
       count,
     });
   };
 
   // Loading state indicates if any required data is still being fetched
   // This helps prevent UI flicker and incomplete data display
-  const isLoading = calendarsQuery === undefined || habitsQuery === undefined || completionsQuery === undefined;
+  const isLoading =
+    calendarsQuery === undefined || habitsQuery === undefined || completionsQuery === undefined;
 
   return {
     isAuthenticated,
     isLoading,
-    isLoadingMore,
     calendars: calendarsQuery,
     habits: habitsQuery,
-    completions: allCompletions,
-    hasMoreCompletions: completionsQuery?.hasMore ?? false,
-    loadMoreCompletions,
+    completions: completionsQuery?.completions ?? NO_COMPLETIONS,
     handleAddCalendar,
     handleAddHabit,
     handleEditCalendar,

@@ -71,7 +71,7 @@ function MonthRowSkeleton() {
             <div className="absolute left-0 flex w-24 items-start md:w-48">
               <div className="relative flex items-center">
                 <Skeleton className="h-6 w-32" />
-                <div className="h-6 w-12 bg-gradient-to-r from-card to-transparent" />
+                <div className="h-6 w-12 bg-linear-to-r from-card to-transparent" />
               </div>
             </div>
 

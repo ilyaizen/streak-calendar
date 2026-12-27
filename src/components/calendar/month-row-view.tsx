@@ -90,8 +90,8 @@ export function MonthRowView({
         <div
           className={`absolute z-10 h-6 w-12 ${
             isRTL
-              ? "right-16 bg-gradient-to-l from-card to-transparent md:right-32"
-              : "left-16 bg-gradient-to-r from-card to-transparent md:left-32"
+              ? "right-16 bg-linear-to-l from-card to-transparent md:right-32"
+              : "left-16 bg-linear-to-r from-card to-transparent md:left-32"
           }`}
         />
         {/* Day name labels (Mo, Tu, We, etc.) */}
@@ -191,7 +191,7 @@ export function MonthRowView({
                     </div>
                     {/* Gradient fade effect for habit name */}
                     <div
-                      className={`h-6 w-12 ${isRTL ? "bg-gradient-to-l" : "bg-gradient-to-r"} from-card to-transparent`}
+                      className={`h-6 w-12 ${isRTL ? "bg-linear-to-l" : "bg-linear-to-r"} from-card to-transparent`}
                     />
                   </div>
                 </div>

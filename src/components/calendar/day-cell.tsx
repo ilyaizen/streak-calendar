@@ -86,9 +86,9 @@ export const DayCell = memo(
     };
 
     const iconSizeClasses = {
-      small: "!h-[24px] !w-[24px]",
-      medium: "!h-[36px] !w-[36px]",
-      large: "!h-[48px] !w-[48px]",
+      small: "h-[24px]! w-[24px]!",
+      medium: "h-[36px]! w-[36px]!",
+      large: "h-[48px]! w-[48px]!",
     };
 
     const loaderSizeClasses = {
@@ -110,7 +110,7 @@ export const DayCell = memo(
                     "inline-flex items-center justify-center rounded-full",
                     sizeClasses[size],
                     count === 0 ? "bg-muted" : "bg-transparent",
-                    disabled ? "cursor-not-allowed !bg-zinc-100 dark:!bg-zinc-800" : "",
+                    disabled ? "cursor-not-allowed bg-zinc-100! dark:bg-zinc-800!" : "",
                     "relative p-0"
                   )}
                   disabled={disabled}
@@ -144,7 +144,7 @@ export const DayCell = memo(
             {/* Popover menu for updating completion count */}
             <PopoverContent
               align="center"
-              className="w-auto rounded-[15px] border bg-white/60 px-4 py-2 backdrop-blur-sm dark:bg-black/60"
+              className="w-auto rounded-[15px] border bg-white/60 px-4 py-2 backdrop-blur-xs dark:bg-black/60"
             >
               <div className="flex flex-col items-center gap-2">
                 {/* Display full date in popover */}

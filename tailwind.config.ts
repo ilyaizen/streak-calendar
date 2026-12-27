@@ -1,21 +1,6 @@
 import type { Config } from "tailwindcss";
-import animate from "tailwindcss-animate";
 
 export default {
-  darkMode: ["class"],
-  content: [
-    "./src/pages/**/*.{js,ts,jsx,tsx,mdx}",
-    "./src/components/**/*.{js,ts,jsx,tsx,mdx}",
-    "./src/app/**/*.{js,ts,jsx,tsx,mdx}",
-  ],
-  safelist: [
-    // Preserve all color variations for habit completion squares
-    {
-      pattern:
-        /(bg|fill|decoration)-(red|orange|amber|yellow|lime|green|emerald|teal|cyan|sky|blue|indigo|violet|purple|fuchsia|pink|rose)-(200|300|400|500|600)(\/[0-9]+)?/,
-      variants: ["dark"],
-    },
-  ],
   theme: {
     extend: {
       fontFamily: {
@@ -70,5 +55,4 @@ export default {
       },
     },
   },
-  plugins: [animate],
 } satisfies Config;

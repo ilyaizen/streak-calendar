@@ -237,7 +237,7 @@ function MonthGridCalendar({
             {/* Month and year header */}
             <h3 className="font-medium">{`${monthName} ${year}`}</h3>
             {/* Calendar grid */}
-            <div className="grid grid-cols-7 gap-[1px]">
+            <div className="grid grid-cols-7 gap-px">
               {/* Day name labels */}
               {dayLabels.map((label) => (
                 <div key={label} className="text-center text-sm text-muted-foreground">

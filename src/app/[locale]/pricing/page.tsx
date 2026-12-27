@@ -128,7 +128,7 @@ function FrequencyToggle({
           {frequency === f && (
             <motion.span
               layoutId="pill"
-              className="absolute inset-0 z-0 rounded-md bg-background shadow-sm"
+              className="absolute inset-0 z-0 rounded-md bg-background shadow-xs"
               transition={{
                 type: "tween",
                 duration: 1,
@@ -191,7 +191,7 @@ export default function PricingPage() {
               className={`relative flex flex-col overflow-hidden border transition-all duration-300 ${
                 tier.isComingSoon
                   ? "border-2 border-primary shadow-lg hover:shadow-xl"
-                  : "shadow hover:shadow-lg"
+                  : "shadow-sm hover:shadow-lg"
               }`}
             >
               {/* Decorative gradient background for premium tiers */}
@@ -206,7 +206,7 @@ export default function PricingPage() {
               </CardHeader>
 
               {/* Card content with pricing and features */}
-              <CardContent className="relative z-10 flex-grow">
+              <CardContent className="relative z-10 grow">
                 {/* Animated price display with NumberFlow component */}
                 <div className="relative mb-6">
                   <div className="text-4xl font-medium">

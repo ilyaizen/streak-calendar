@@ -111,7 +111,7 @@ export function SingleMonthCalendar({
         </Button>
       </div>
       <div className="mx-auto w-fit">
-        <div className="grid grid-cols-7 gap-[1px]">
+        <div className="grid grid-cols-7 gap-px">
           {/* Weekday labels row */}
           {dayLabels.map((label) => (
             <div key={label} className="text-center text-xs text-muted-foreground">

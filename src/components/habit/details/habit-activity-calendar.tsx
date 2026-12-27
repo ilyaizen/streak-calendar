@@ -5,7 +5,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { getActivityCalendarTheme } from "@/lib/colors";
 import { motion } from "framer-motion";
 import { useRef } from "react";
-import ActivityCalendar from "react-activity-calendar";
+import { ActivityCalendar } from "react-activity-calendar";
 
 import { Id } from "@server/convex/_generated/dataModel";
 
@@ -83,8 +83,8 @@ export function HabitActivityCalendar({
               data={calendarData}
               showWeekdayLabels={true}
               blockRadius={20}
-              hideColorLegend={true}
-              hideTotalCount={true}
+              showColorLegend={false}
+              showTotalCount={false}
               weekStart={0} // Start week on Sunday
               blockSize={calendarSize.blockSize}
               blockMargin={calendarSize.blockMargin}

@@ -123,13 +123,18 @@ streak-calendar/
 └── tsconfig.json          # TypeScript configuration
 ```
 
+## Deployment
+
+Vercel builds Next.js. Convex and Convex Auth run separately on Hetzner.
+See the [deployment guide](docs/deployment.md) for routing, provider setup, and release checks.
+
 ## Contributing
 
 Streak Calendar is open source to encourage transparency and collaboration. Contributions and innovations from users are welcome, helping to continuously improve the tool and make it even more effective for everyone.
 
 ## Links
 
-- Website: [streakcalendar.com](https://streakcalendar.com)
+- Website: [Streak Calendar](https://streak-calendar-ilyaizen-projects.vercel.app)
 - Creator: [Ilya Aizenberg](https://github.com/ilyaizen)
 - Twitter/X: [@StreakCalendar](https://x.com/StreakCalendar)
 - Dev.to Article: [Building Streak Calendar: My Journey into Open-Source with the Help of AI](https://dev.to/ilyaizen/building-streak-calendar-my-journey-into-open-source-with-the-help-of-ai-1hbl)

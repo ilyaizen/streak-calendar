@@ -1,43 +1,65 @@
-# Deployment: Hetzner + Coolify + self-hosted Convex
+# Deployment: Vercel and Hetzner
 
-Use a fresh Convex volume. Do not point the new schema at the old cloud deployment.
-The app imports calendar JSON, not Convex backup ZIPs.
+Vercel builds and serves Next.js. The existing Hetzner host runs only the new Convex
+backend for Streak Calendar. Use a fresh volume, separate from LearnTube. Never point
+the new schema at the old cloud deployment. The app imports calendar JSON, not Convex ZIPs.
 
-## 1. Configure Coolify
+## 1. Prepare Vercel
 
-Use `docker-compose.yml` alone. Leave the `dashboard` profile disabled and do not generate
-extra domains. Coolify terminates TLS and routes to these container ports on its proxy network.
-Do not publish host ports or load `docker-compose.local.yml` on the server.
+Record the current deployment ID for rollback. Keep Git disconnected until the production
+settings are ready. Remove the project's old Convex Cloud build override before reconnecting:
+older branches lack `vercel.json`. The new build runs `pnpm build`, never `convex deploy`.
+Use Node 22 and enable Corepack so Vercel uses the pnpm version in `package.json`.
 
-| Host | Service | Port |
-| --- | --- | --- |
-| `streaks.learntube.online` | `app` | 3000 |
-| `streaks-api.learntube.online` | `convex-backend` | 3210 |
-| `streaks-site.learntube.online` | `convex-backend` | 3211 |
+Set these values in the target Vercel environment. The existing Vercel alias is an example.
+Use the exact app origin without `/en` or a trailing slash. Match it to `SITE_URL` in section 4.
 
-Check host capacity before building. Confirm DNS points to the intended host before enabling TLS.
-Keep the app private during sandbox testing. Providers need access to the callback and webhook routes.
+```dotenv
+ENABLE_EXPERIMENTAL_COREPACK=1
+NEXT_PUBLIC_CONVEX_URL=https://streaks-api.learntube.online
+NEXT_PUBLIC_SITE_URL=https://streak-calendar-ilyaizen-projects.vercel.app
+```
 
-## 2. Set service variables
+Rebuild after changing either public URL. Replace the old cloud URL in every environment
+that will build this branch. Keep Clerk credentials, `CONVEX_DEPLOY_KEY`, the self-hosted
+admin key and provider secrets out of the new builds. Preview builds must not write to
+production. Use a stable protected preview origin and a sandbox backend for sign-in tests.
+Random preview origins are not on the OAuth allowlist.
 
-Generate `INSTANCE_SECRET` once with `openssl rand -hex 32`. Keep it in a password manager.
-Supply it only to the backend at runtime. Never pass it to the app build. Leave
-`DO_NOT_REQUIRE_SSL` unset. Set these non-secret variables:
+## 2. Prepare Hetzner
+
+Point `streaks-api.learntube.online` and `streaks-site.learntube.online` at the server.
+Confirm DNS before starting the HTTPS routers. The Hetzner override reuses the existing
+Traefik proxy on the external `coolify` network. It routes the API and WebSockets to
+port 3210 and HTTP actions to port 3211. Do not publish host ports, enable the dashboard,
+load the local override, or build Next.js on this host.
+
+Copy `docker-compose.yml` and `docker-compose.hetzner.yml` from the same revision to a
+private directory on the server. Create `backend.env` there with mode `0600`.
+Generate `INSTANCE_SECRET` once with `openssl rand -hex 32` and back it up securely.
+Leave `DO_NOT_REQUIRE_SSL` unset.
 
 ```dotenv
 INSTANCE_NAME=streak-calendar
+INSTANCE_SECRET=<generated value>
 CONVEX_CLOUD_ORIGIN=https://streaks-api.learntube.online
 CONVEX_SITE_ORIGIN=https://streaks-site.learntube.online
-NEXT_PUBLIC_CONVEX_URL=https://streaks-api.learntube.online
-NEXT_PUBLIC_SITE_URL=https://streaks.learntube.online
 ```
-
-The two `NEXT_PUBLIC_*` values are build arguments and app runtime variables. Rebuild the app
-if either changes. `NEXT_PUBLIC_CONVEX_URL` must match `CONVEX_CLOUD_ORIGIN`.
 
 ## 3. Start the backend
 
-Deploy the stack. Confirm `https://streaks-api.learntube.online/version` responds over HTTPS.
+Check available memory and swap first. From that directory, run:
+
+```bash
+docker compose --env-file backend.env -f docker-compose.yml -f docker-compose.hetzner.yml up -d --wait convex-backend
+docker stats --no-stream streak-calendar-convex-backend-1
+curl -fsS https://streaks-api.learntube.online/version
+```
+
+The backend has a 512 MiB memory limit and no extra swap allowance. Check memory,
+restart count and `OOMKilled` during deployment and sign-in tests. If the backend restarts
+or neighboring services degrade, stop only `convex-backend` with the same Compose files.
+Keep its volume. Do not restart the shared proxy.
 Run `./generate_admin_key.sh` inside `convex-backend` in a private terminal. Store the last
 line in a password manager. Never put the admin key in the app, an image, or a ticket.
 
@@ -59,7 +81,7 @@ Put the following variables in a private dotenv file **outside the checkout**. R
 placeholders with real values. Keep all Polar values in the same environment.
 
 ```dotenv
-SITE_URL=https://streaks.learntube.online
+SITE_URL=https://streak-calendar-ilyaizen-projects.vercel.app
 RESEND_API_KEY=<sending key>
 AUTH_EMAIL_FROM="Streak Calendar <login@your-verified-domain>"
 AUTH_GOOGLE_CLIENT_ID=<client id>
@@ -101,7 +123,8 @@ Review any generated changes on the feature branch. Close the session when finis
 
 ## 7. Check the release
 
-Check `/sign-in` over HTTPS and confirm the browser connects to `wss://streaks-api.learntube.online`.
+Build a protected Vercel preview from the tested revision. Check `/sign-in` over HTTPS
+and confirm the browser connects to `wss://streaks-api.learntube.online`.
 Test Google, GitHub, and email links separately. Confirm the account menu shows the verified
 email after a reload. Start a timed habit, reload, and check that it finishes once.
 Complete a Polar sandbox purchase and cancellation. Check the plan and calendar access after each webhook.
@@ -117,7 +140,7 @@ pnpm exec convex export --include-file-storage --path "$HOME/streak-$(date +%F-%
 ```
 
 Keep backups off the server. Test a restore on a scratch deployment. For a filesystem backup,
-stop the backend first and identify the actual volume mounted at `/convex/data` in Coolify.
+stop the backend first and identify the actual volume mounted at `/convex/data` with Docker.
 
 ## 9. Local smoke test
 

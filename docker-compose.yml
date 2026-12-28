@@ -1,13 +1,5 @@
-# Self-hosted stack for Coolify: Convex backend, Convex dashboard, and the Next app.
-#
-# Every value comes from the environment (Coolify UI, or --env-file locally).
-# Use --env-file locally to avoid loading old cloud credentials from .env.
-# Only docker-compose.local.yml publishes ports. See docs/deployment.md.
-#
-# Public URLs: CONVEX_CLOUD_ORIGIN is the Convex API origin the browser and
-# CLI reach (port 3210 inside the container); CONVEX_SITE_ORIGIN serves HTTP
-# actions (sign-in callbacks, Polar webhook; port 3211). Each needs its own
-# HTTPS domain in Coolify.
+# Self-hosted Convex only. Next.js builds on Vercel.
+# Add the Hetzner or local override and pass --env-file explicitly. See docs/deployment.md.
 
 name: streak-calendar
 
@@ -52,25 +44,6 @@ services:
     environment:
       # The dashboard asks for the admin key at login; it is never stored here.
       NEXT_PUBLIC_DEPLOYMENT_URL: ${CONVEX_CLOUD_ORIGIN:?CONVEX_CLOUD_ORIGIN is required}
-    depends_on:
-      convex-backend:
-        condition: service_healthy
-
-  app:
-    build:
-      context: .
-      args:
-        # Inlined into the browser bundle at build time: changing either value
-        # requires a rebuild, not just a restart.
-        NEXT_PUBLIC_CONVEX_URL: ${NEXT_PUBLIC_CONVEX_URL:?NEXT_PUBLIC_CONVEX_URL is required}
-        NEXT_PUBLIC_SITE_URL: ${NEXT_PUBLIC_SITE_URL:?NEXT_PUBLIC_SITE_URL is required}
-    image: streak-calendar-app:${APP_IMAGE_TAG:-local}
-    restart: unless-stopped
-    expose:
-      - "3000"
-    environment:
-      NEXT_PUBLIC_CONVEX_URL: ${NEXT_PUBLIC_CONVEX_URL:?NEXT_PUBLIC_CONVEX_URL is required}
-      NEXT_PUBLIC_SITE_URL: ${NEXT_PUBLIC_SITE_URL:?NEXT_PUBLIC_SITE_URL is required}
     depends_on:
       convex-backend:
         condition: service_healthy

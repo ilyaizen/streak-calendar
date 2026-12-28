@@ -129,8 +129,6 @@ async function up() {
       CONVEX_CLOUD_ORIGIN: CONVEX_API,
       CONVEX_SITE_ORIGIN: CONVEX_SITE,
       DO_NOT_REQUIRE_SSL: "true",
-      NEXT_PUBLIC_CONVEX_URL: CONVEX_API,
-      NEXT_PUBLIC_SITE_URL: `http://localhost:${APP_PORT_START}`,
     });
   }
   const values = readEnvFile();

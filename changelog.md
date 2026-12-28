@@ -9,7 +9,7 @@ All notable changes to this project will be documented in this file.
 - Sign-in moved from Clerk to Convex Auth (Google, GitHub, or email link). Existing accounts
   and their data are not carried over; sign up again.
 - Billing moved to Polar: four calendars free, then $3/month.
-- Hosting moved off Vercel to a self-hosted Convex and Next.js deployment on Coolify.
+- Vercel builds only Next.js. Deploy Convex and Convex Auth separately on Hetzner.
 
 ### Added
 
@@ -38,9 +38,9 @@ All notable changes to this project will be documented in this file.
 
 ### Changed
 
-- Keep the Convex dashboard off by default. Coolify routes to container ports without publishing host ports. Local development binds to loopback only.
+- Cap Convex at 512 MiB on Hetzner. Route HTTPS through Traefik without publishing host ports. Keep the dashboard off by default and bind local ports to loopback.
 - Upgraded to Next.js 16.5, Tailwind CSS 4, and Convex Auth 2.1.0.
-- Removed Clerk and the Vercel deployment configuration.
+- Removed Clerk and the Convex Cloud deploy step from the app build.
 - **Collapsed the UI to English.** next-intl and the `[locale]` segment stay, so the other
   locales can return without moving every route; their message files are removed from the
   working tree and remain in git history.
@@ -51,7 +51,7 @@ All notable changes to this project will be documented in this file.
 - `<html>` and `<body>` are both rendered by `src/app/layout.tsx`. They were split across the
   root and locale layouts, so no single component owned the document shell.
 - `metadataBase` and the Open Graph URL are env-driven via `NEXT_PUBLIC_SITE_URL` (falling
-  back to `VERCEL_URL`, then localhost). They were hard-coded to the expired
+  back to localhost). They were hard-coded to the expired
   `www.streakcalendar.com`.
 - Font preloading is down to Inter and Noto Sans from five families. Noto Hebrew, Arabic and
   SC were preloaded for every visitor and return with their locales.

@@ -1,0 +1,23 @@
+# Only the backend joins the existing Traefik network. No host ports or Next.js build.
+services:
+  convex-backend:
+    mem_limit: 512m
+    memswap_limit: 512m
+    networks: [coolify]
+    labels:
+      traefik.enable: "true"
+      traefik.docker.network: coolify
+      traefik.http.routers.streaks-api.rule: Host(`streaks-api.learntube.online`)
+      traefik.http.routers.streaks-api.entrypoints: https
+      traefik.http.routers.streaks-api.tls.certresolver: letsencrypt
+      traefik.http.routers.streaks-api.service: streaks-api
+      traefik.http.services.streaks-api.loadbalancer.server.port: "3210"
+      traefik.http.routers.streaks-site.rule: Host(`streaks-site.learntube.online`)
+      traefik.http.routers.streaks-site.entrypoints: https
+      traefik.http.routers.streaks-site.tls.certresolver: letsencrypt
+      traefik.http.routers.streaks-site.service: streaks-site
+      traefik.http.services.streaks-site.loadbalancer.server.port: "3211"
+
+networks:
+  coolify:
+    external: true

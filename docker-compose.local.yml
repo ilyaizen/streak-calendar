@@ -1,4 +1,4 @@
-# Only the workstation needs host ports. Coolify routes to container ports directly.
+# Only the workstation needs host ports. Next.js runs outside Docker.
 services:
   convex-backend:
     ports:
@@ -7,6 +7,3 @@ services:
   convex-dashboard:
     ports:
       - "127.0.0.1:${CONVEX_DASHBOARD_PORT:-6791}:6791"
-  app:
-    ports:
-      - "127.0.0.1:${APP_PORT:-3000}:3000"

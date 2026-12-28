@@ -55,7 +55,7 @@ cp .env.example .env.local
 
 # Provision the Convex backend and generate convex/_generated
 # Leave this running in its own terminal; it watches convex/ and pushes changes
-npx convex dev
+pnpm exec convex dev
 
 # Start the development server (separate terminal)
 pnpm dev
@@ -65,12 +65,12 @@ Visit `http://localhost:3000` to see the app running.
 
 ### Run everything locally (no accounts)
 
-With Docker Desktop running, `pnpm dev:local` starts a local Convex backend in Docker and the app, with no external accounts. Run `pnpm dev:local:link` to get the sign-in link after requesting one, and `pnpm dev:local:down` to stop the backend (data is kept). See `docs/deployment.md`, section 10.
+With Docker Desktop running, `pnpm dev:local` starts a local Convex backend in Docker and the app, with no external accounts. Run `pnpm dev:local:link` to get the sign-in link after requesting one, and `pnpm dev:local:down` to stop the backend (data is kept). See `docs/deployment.md`, section 9.
 
-`npx convex dev` prints a deployment URL — put it in `.env.local` as
+`pnpm exec convex dev` prints a deployment URL — put it in `.env.local` as
 `NEXT_PUBLIC_CONVEX_URL`. Convex reads its own environment separately from
 `.env.local`. Auth secrets (OAuth client IDs and secrets, `RESEND_API_KEY`,
-`SITE_URL`) live on the Convex deployment itself, set with `npx convex env set`;
+`SITE_URL`) live on the Convex deployment itself, set with `pnpm exec convex env set`;
 see `.env.example`.
 
 ### Checks
@@ -123,13 +123,18 @@ streak-calendar/
 └── tsconfig.json          # TypeScript configuration
 ```
 
+## Deployment
+
+Vercel builds Next.js. Convex and Convex Auth run separately on Hetzner.
+See the [deployment guide](docs/deployment.md) for routing, provider setup, and release checks.
+
 ## Contributing
 
 Streak Calendar is open source to encourage transparency and collaboration. Contributions and innovations from users are welcome, helping to continuously improve the tool and make it even more effective for everyone.
 
 ## Links
 
-- Website: [streakcalendar.com](https://streakcalendar.com)
+- Website: [Streak Calendar](https://streak-calendar-ilyaizen-projects.vercel.app)
 - Creator: [Ilya Aizenberg](https://github.com/ilyaizen)
 - Twitter/X: [@StreakCalendar](https://x.com/StreakCalendar)
 - Dev.to Article: [Building Streak Calendar: My Journey into Open-Source with the Help of AI](https://dev.to/ilyaizen/building-streak-calendar-my-journey-into-open-source-with-the-help-of-ai-1hbl)

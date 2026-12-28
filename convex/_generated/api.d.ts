@@ -15,10 +15,8 @@ import type * as calendars from "../calendars.js";
 import type * as entitlements from "../entitlements.js";
 import type * as habits from "../habits.js";
 import type * as http from "../http.js";
-import type * as legacy from "../legacy.js";
 import type * as lib_calendar_access from "../lib/calendar_access.js";
 import type * as lib_local_day from "../lib/local_day.js";
-import type * as migrations from "../migrations.js";
 import type * as users from "../users.js";
 
 import type {
@@ -35,10 +33,8 @@ declare const fullApi: ApiFromModules<{
   entitlements: typeof entitlements;
   habits: typeof habits;
   http: typeof http;
-  legacy: typeof legacy;
   "lib/calendar_access": typeof lib_calendar_access;
   "lib/local_day": typeof lib_local_day;
-  migrations: typeof migrations;
   users: typeof users;
 }>;
 

@@ -2,7 +2,7 @@
 // No external accounts. Sign-in emails never leave the machine: the Resend key
 // is a placeholder, and `link` reads the email body from the local backend.
 //
-// Usage: node scripts/dev-local.mjs [up|link|down]   (see docs/deployment.md, section 10)
+// Usage: node scripts/dev-local.mjs [up|link|down]   (see docs/deployment.md, section 9)
 
 import { spawnSync, spawn } from "node:child_process";
 import { randomBytes } from "node:crypto";
@@ -65,7 +65,7 @@ function dockerRunning() {
 }
 
 function compose(args, options = {}) {
-  return spawnSync("docker", ["compose", "--env-file", envFile, ...args], {
+  return spawnSync("docker", ["compose", "-f", "docker-compose.yml", "-f", "docker-compose.local.yml", "--env-file", envFile, ...args], {
     cwd: root,
     stdio: options.capture ? ["ignore", "pipe", "inherit"] : "inherit",
     encoding: "utf8",
@@ -129,8 +129,6 @@ async function up() {
       CONVEX_CLOUD_ORIGIN: CONVEX_API,
       CONVEX_SITE_ORIGIN: CONVEX_SITE,
       DO_NOT_REQUIRE_SSL: "true",
-      NEXT_PUBLIC_CONVEX_URL: CONVEX_API,
-      NEXT_PUBLIC_SITE_URL: `http://localhost:${APP_PORT_START}`,
     });
   }
   const values = readEnvFile();
@@ -166,7 +164,7 @@ async function up() {
   console.log("Sign-in emails: run `pnpm dev:local:link` to print the latest link.");
   console.log("Stop the stack with `pnpm dev:local:down` (data is kept). Ctrl+C stops the app only.\n");
 
-  const next = spawn(process.execPath, [nextBin, "dev", "-p", String(port)], {
+  const next = spawn(process.execPath, [nextBin, "dev", "-H", "localhost", "-p", String(port)], {
     cwd: root,
     env,
     stdio: "inherit",

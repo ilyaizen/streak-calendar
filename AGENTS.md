@@ -9,11 +9,11 @@
 ## Stack
 
 - Next.js 16 (App Router), React, TypeScript (strict)
-- Convex backend (self-hosted on Coolify) with Convex Auth 2.1.0: Google, GitHub, and email link
+- Convex backend on Hetzner with Convex Auth 2.1.0: Google, GitHub, and email link
 - Polar billing: 4 free calendars, then $3/month
 - Tailwind CSS 4 with shadcn/ui and Radix UI; "Coral" design system in `DESIGN.md`
 - next-intl (English only for now), next-themes, Vitest
-- Hosting: self-hosted, not Vercel
+- Next.js runs on Vercel. Deploy Convex separately, never from the Vercel build.
 
 ## Core Development Rules
 
@@ -162,7 +162,6 @@ convex/                  # Convex backend (schema, mutations, queries, scheduled
   calendar_sync.ts       # Import/export logic
   calendars.ts           # Calendar CRUD + cascade delete
   habits.ts              # Habit CRUD + completion tracking + timer scheduling
-  migrations.ts          # Schema migrations
   schema.ts              # Database schema (calendars, habits, completions)
 src/
   app/

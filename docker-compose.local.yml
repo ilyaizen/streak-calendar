@@ -1,0 +1,9 @@
+# Only the workstation needs host ports. Next.js runs outside Docker.
+services:
+  convex-backend:
+    ports:
+      - "127.0.0.1:${CONVEX_API_PORT:-3210}:3210"
+      - "127.0.0.1:${CONVEX_SITE_PORT:-3211}:3211"
+  convex-dashboard:
+    ports:
+      - "127.0.0.1:${CONVEX_DASHBOARD_PORT:-6791}:6791"

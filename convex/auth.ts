@@ -27,7 +27,6 @@ export const { startSignInWithGoogle, completeSignInWithGoogle } = setupGoogle(
   },
 ).attachUserCallbacks({
   createUser: internal.users.createUserGoogle,
-  onSignIn: internal.legacy.claimOnGoogleSignIn,
 });
 
 export const { startSignInWithGithub, completeSignInWithGithub } = setupGithub(
@@ -38,7 +37,6 @@ export const { startSignInWithGithub, completeSignInWithGithub } = setupGithub(
   },
 ).attachUserCallbacks({
   createUser: internal.users.createUserGithub,
-  onSignIn: internal.legacy.claimOnGithubSignIn,
 });
 
 export const { sendEmailMagicLink, signInWithEmailMagicLink } =
@@ -53,5 +51,5 @@ export const { sendEmailMagicLink, signInWithEmailMagicLink } =
     url: `${siteUrl}/sign-in-with-link`,
   }).attachUserCallbacks({
     createUser: internal.users.createUserEmailMagicLink,
-    onSignIn: internal.legacy.claimOnEmailMagicLinkSignIn,
+    onSignIn: internal.users.saveEmailOnMagicLinkSignIn,
   });

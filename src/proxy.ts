@@ -12,6 +12,13 @@ const intlMiddleware = createMiddleware(routing);
 const localePattern = `(?:/(${locales.join("|")}))?`;
 const protectedPath = new RegExp(`^${localePattern}/(?:calendars?|habits)(?:/.*)?$`);
 
+// Convex Auth OAuth callbacks land on the original redirectTo with a ticket
+// code (`convexAuthCode`) or an error (`convexAuthError`). The client redeems
+// the code and strips it from the URL, so the page has to render even though
+// the request is not authenticated yet. Bouncing it to /sign-in drops the code
+// and the sign-in never completes.
+const oauthCallbackParams = ["convexAuthCode", "convexAuthError"];
+
 export default convexAuthNextjsProxy(async (req, { isAuthenticated }) => {
   const { pathname, search } = req.nextUrl;
 
@@ -23,7 +30,15 @@ export default convexAuthNextjsProxy(async (req, { isAuthenticated }) => {
     return;
   }
 
-  if (protectedPath.test(pathname) && !(await isAuthenticated())) {
+  const isOAuthCallback = oauthCallbackParams.some((name) =>
+    req.nextUrl.searchParams.has(name)
+  );
+
+  if (
+    protectedPath.test(pathname) &&
+    !isOAuthCallback &&
+    !(await isAuthenticated())
+  ) {
     const locale = pathname.match(new RegExp(`^/(${locales.join("|")})(?=/|$)`))?.[1];
     const prefix = locale && locale !== defaultLocale ? `/${locale}` : "";
     const returnTo = encodeURIComponent(`${pathname}${search}`);

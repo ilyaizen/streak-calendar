@@ -1,8 +1,8 @@
 # Self-hosted stack for Coolify: Convex backend, Convex dashboard, and the Next app.
 #
 # Every value comes from the environment (Coolify UI, or --env-file locally).
-# Use `docker compose --env-file <file>` so the project's .env (which may hold
-# old cloud credentials) is never read. See docs/deployment.md.
+# Use --env-file locally to avoid loading old cloud credentials from .env.
+# Only docker-compose.local.yml publishes ports. See docs/deployment.md.
 #
 # Public URLs: CONVEX_CLOUD_ORIGIN is the Convex API origin the browser and
 # CLI reach (port 3210 inside the container); CONVEX_SITE_ORIGIN serves HTTP
@@ -19,9 +19,9 @@ services:
     restart: unless-stopped
     stop_grace_period: 10s
     stop_signal: SIGINT
-    ports:
-      - "${CONVEX_API_PORT:-3210}:3210"
-      - "${CONVEX_SITE_PORT:-3211}:3211"
+    expose:
+      - "3210"
+      - "3211"
     volumes:
       # SQLite database, file storage and exports. Back this volume up (see docs).
       - convex-data:/convex/data
@@ -46,8 +46,9 @@ services:
     restart: unless-stopped
     stop_grace_period: 10s
     stop_signal: SIGINT
-    ports:
-      - "${CONVEX_DASHBOARD_PORT:-6791}:6791"
+    profiles: ["dashboard"]
+    expose:
+      - "6791"
     environment:
       # The dashboard asks for the admin key at login; it is never stored here.
       NEXT_PUBLIC_DEPLOYMENT_URL: ${CONVEX_CLOUD_ORIGIN:?CONVEX_CLOUD_ORIGIN is required}
@@ -65,8 +66,8 @@ services:
         NEXT_PUBLIC_SITE_URL: ${NEXT_PUBLIC_SITE_URL:?NEXT_PUBLIC_SITE_URL is required}
     image: streak-calendar-app:${APP_IMAGE_TAG:-local}
     restart: unless-stopped
-    ports:
-      - "${APP_PORT:-3000}:3000"
+    expose:
+      - "3000"
     environment:
       NEXT_PUBLIC_CONVEX_URL: ${NEXT_PUBLIC_CONVEX_URL:?NEXT_PUBLIC_CONVEX_URL is required}
       NEXT_PUBLIC_SITE_URL: ${NEXT_PUBLIC_SITE_URL:?NEXT_PUBLIC_SITE_URL is required}

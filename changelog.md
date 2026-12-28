@@ -38,6 +38,7 @@ All notable changes to this project will be documented in this file.
 
 ### Changed
 
+- Keep the Convex dashboard off by default. Coolify routes to container ports without publishing host ports. Local development binds to loopback only.
 - Upgraded to Next.js 16.5, Tailwind CSS 4, and Convex Auth 2.1.0.
 - Removed Clerk and the Vercel deployment configuration.
 - **Collapsed the UI to English.** next-intl and the `[locale]` segment stay, so the other

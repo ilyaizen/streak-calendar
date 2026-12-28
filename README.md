@@ -55,7 +55,7 @@ cp .env.example .env.local
 
 # Provision the Convex backend and generate convex/_generated
 # Leave this running in its own terminal; it watches convex/ and pushes changes
-npx convex dev
+pnpm exec convex dev
 
 # Start the development server (separate terminal)
 pnpm dev
@@ -65,12 +65,12 @@ Visit `http://localhost:3000` to see the app running.
 
 ### Run everything locally (no accounts)
 
-With Docker Desktop running, `pnpm dev:local` starts a local Convex backend in Docker and the app, with no external accounts. Run `pnpm dev:local:link` to get the sign-in link after requesting one, and `pnpm dev:local:down` to stop the backend (data is kept). See `docs/deployment.md`, section 10.
+With Docker Desktop running, `pnpm dev:local` starts a local Convex backend in Docker and the app, with no external accounts. Run `pnpm dev:local:link` to get the sign-in link after requesting one, and `pnpm dev:local:down` to stop the backend (data is kept). See `docs/deployment.md`, section 9.
 
-`npx convex dev` prints a deployment URL — put it in `.env.local` as
+`pnpm exec convex dev` prints a deployment URL — put it in `.env.local` as
 `NEXT_PUBLIC_CONVEX_URL`. Convex reads its own environment separately from
 `.env.local`. Auth secrets (OAuth client IDs and secrets, `RESEND_API_KEY`,
-`SITE_URL`) live on the Convex deployment itself, set with `npx convex env set`;
+`SITE_URL`) live on the Convex deployment itself, set with `pnpm exec convex env set`;
 see `.env.example`.
 
 ### Checks

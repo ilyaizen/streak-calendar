@@ -28,6 +28,9 @@ All notable changes to this project will be documented in this file.
 
 ### Fixed
 
+- OAuth sign-in callbacks (`convexAuthCode` / `convexAuthError`) pass through the route
+  proxy so the callback page can redeem the ticket or show the error; it was bouncing the
+  request to `/sign-in` and dropping the code, so Google and GitHub sign-in never completed.
 - Completions are bucketed into the user's calendar day, not UTC. The client records the
   IANA zone (`tz`) with each completion, and timers count on the day they started. Rows
   written before this change have no zone and keep their UTC day, so no displayed day moves.
